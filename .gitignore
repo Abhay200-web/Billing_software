@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.spec.bak
+
+# Editors and OS
+.vscode/
+.idea/
+.vs/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Application data (database and backups live in the data folder, never in the repo)
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+backups/
+*.enc
+
+# Google and secrets
+credentials.json
+token.json
+client_secret*.json
+.env
+.env.*
+secrets.json
+*.pfx
+*.key
+
+# Client data and legacy files (never commit these)
+*.mdb
+*.accdb
+*.ldb
+*.laccdb
+*.exe
+*.dll
+*.ocx
+*.rar
+*.zip
+*.7z
+*.frm
+*.frx
+*.bas
+*.vbp
+*.bak
+*.log
+*.xls
+*.xlsx
+*.csv
+*.pdf
+tools/legacy-reference/
+
+# Golden fixtures are the only committed data files (anonymised, see CLAUDE.md rule 7)
+!tests/golden/
+!tests/golden/**

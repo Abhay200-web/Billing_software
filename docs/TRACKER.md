@@ -1,0 +1,421 @@
+# Project Tracker: Pharmacy Billing Rebuild (Python + SQLite)
+
+Owners: **Abhay** (Developer 1) and **Aby** (Developer 2).
+
+## How to use this file
+
+1. Pull `develop`. Find your name on the task you are working on.
+2. Build the task and write its tests.
+3. Commit with the task ID at the start of the message, for example `WP01-B2: add password hashing service`.
+4. In the **same commit**, tick **only your own** finished tasks: change `[ ]` to `[x]`. Never tick a task owned by the other developer.
+5. A task is **done** only when:
+   - its code runs, its tests pass, and `ruff check` is clean, and
+   - its PR is merged into `develop` and the other developer has approved it.
+6. A task you have started but not finished stays `[ ]`. Write the progress in the commit message.
+
+ID format: `WP<number>-<B|T|F><number>`
+- `B` = backend (services, database, reports, PDF, integrations, backup)
+- `T` = tests (written by the Pair)
+- `F` = frontend (Phase 4 only)
+
+Details of each requirement: `SRS.md` (FR-, BR-, NFR- IDs). Legacy form mapping: `legacy-form-inventory.md`. Legacy field names: `legacy-schema.md`.
+
+---
+
+## Start here
+
+Do these in this order. Everything else waits for them.
+
+| Step | Who | Task | Needs first |
+|---|---|---|---|
+| 1 | Abhay | WP00-1 (repo skeleton) | Repo created on GitHub (decision D10) |
+| 2 | Aby | WP00-2 (Python environment and app window) | WP00-1 pushed to `develop` |
+| 3 | Abhay | WP00-3 (database and migrations) | WP00-1 |
+| 4 | Aby | WP00-4 (CI) | WP00-2 |
+| 5 | Abhay | WP00-5 (branch protection) | WP00-1 |
+| 6 | Abhay | WP00-7 (anonymised golden fixtures) | Rules agreed (decision D12) |
+| 7 | Both | WP00-6 (decisions and client questions) | Open items in `docs/DECISIONS.md` |
+
+After step 3 both developers can start their WP1 and WP2 tasks. None of them depend on an open decision.
+
+Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work on any task that is not blocked. Do not start a blocked task until its decision is recorded.
+
+---
+
+## Phase 0: Setup (Week 1)
+
+- [ ] **WP00-1** `Abhay`: Create the repository skeleton.
+  - Do: create the folders in `FOLDER_STRUCTURE.md`, add `.gitignore`, `README.md`, `CLAUDE.md`, `requirements.txt`, `requirements-dev.txt`, `alembic.ini`, and the `docs/` files. Push to `develop`.
+  - Done when: Aby can clone the repo and see every file listed in `FOLDER_STRUCTURE.md`.
+- [ ] **WP00-2** `Aby`: Create the Python environment and the app skeleton.
+  - Do: create `.venv` with Python 3.11 (64-bit). Install `requirements-dev.txt`. Create the `pharmacy` package with `__main__.py` that opens an empty PySide6 window.
+  - Done when: `python -m pharmacy` opens the window on both PCs.
+- [ ] **WP00-3** `Abhay`: Set up the database and migrations.
+  - Do: create `pharmacy/db/engine.py` (SQLite file path from Settings, foreign keys on, WAL mode). Run `alembic init` against it. Create the empty first migration.
+  - Done when: `alembic upgrade head` creates an empty database file in the data folder.
+- [ ] **WP00-4** `Aby`: Set up continuous integration.
+  - Do: GitHub Actions workflow that installs `requirements-dev.txt`, runs `ruff check`, `ruff format --check`, and `pytest` on every PR to `develop`.
+  - Done when: a deliberately failing test makes the PR check fail.
+- [ ] **WP00-5** `Abhay`: Protect the `develop` branch.
+  - Do: in GitHub settings, require one approving review and passing checks before merge. Block direct pushes.
+  - Done when: a direct push to `develop` is rejected.
+- [ ] **WP00-6** `Both`: Confirm the decisions and send the client questions.
+  - Do: work through SRS section 11.1 (D1 to D11). Send the client the questions in SRS section 11.2. Record answers as they come in.
+  - Done when: every D item has a status and every Q item has an answer or is accepted on its default.
+
+- [ ] **WP00-7** `Abhay`: Anonymised golden fixtures.
+  - Do: apply the anonymisation rule in `docs/DECISIONS.md` (D12) to a copy of the current-year `DATAS.MDB`. Export 20 bills, 10 receipts, and 5 stock positions as CSV into `tests/golden/`. Replace customer names, addresses, phones, GSTINs, and emails. Keep amounts, dates, product codes, and quantities.
+  - Done when: the CSV files are in `tests/golden/`, a test loads them, and a search for real names finds nothing.
+
+**Gate G0:** the app opens on both PCs, the database migrates, CI runs, and the decisions are recorded.
+
+---
+
+## Phase 1: Backend core (Weeks 1 to 3)
+
+### WP1: Security, users, and log (FR-SEC-01 to FR-SEC-08)
+- [ ] **WP01-B1** `Abhay`: Users and roles.
+  - Do: SQLAlchemy models `User` (username, password hash, active flag, administrator flag) and `UserAccess` (user, screen code, allowed flag) in `pharmacy/db/models/security.py`. Alembic migration named `wp01_users`.
+  - Done when: an administrator can be created and a restricted user gets access rows.
+- [ ] **WP01-B2** `Abhay`: Password hashing and login.
+  - Do: `pharmacy/services/security/passwords.py` with PBKDF2-HMAC-SHA256 from `hashlib` (FR-SEC-03). `auth.py` checks username, password, and active flag, and counts failed attempts. Do not reuse the legacy cipher.
+  - Done when: tests cover correct, wrong, inactive, and locked-out users.
+- [ ] **WP01-B3** `Abhay`: Activity log service.
+  - Do: `pharmacy/services/security/activity.py`: `log(user, screen, action)` writes `ActivityLog` (FR-SEC-05). Used by login and by saves in later WPs. Also writes to the Python `logging` file for errors.
+  - Done when: a test shows a row with user, screen, action, and time.
+- [ ] **WP01-T1** `Aby`: Tests for WP1.
+  - Do: lockout tests, access-check tests, log tests. A first-run service that creates the first administrator when no user exists.
+  - Done when: tests pass in CI.
+
+### WP2: Settings, counters, money (FR-SET-01, FR-SET-02, BR-12, NFR-DAT-02)
+- [ ] **WP02-B1** `Aby`: Settings table and reader.
+  - Do: `Setting` model (key, value text). `pharmacy/services/settings.py` with typed getters and defaults: shop name, address lines, GSTIN, phones, drug licence numbers, printer mode, data folder, backup folder, export folder, expiry warning days (90), cess flag, Drive backup retention (12).
+  - Done when: a search test finds no drive letter or hardcoded path in `pharmacy/`.
+- [ ] **WP02-B2** `Aby`: Number generator.
+  - Do: `Counter` model and `pharmacy/services/numbering.py`: `next_number(counter_name)` increments inside a transaction. Counters: bill (cash and credit), credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note, return.
+  - Done when: a concurrency test (threads, separate sessions) never returns the same number.
+- [ ] **WP02-B3** `Aby`: Money module.
+  - Do: `pharmacy/common/money.py`: `to_paise(str_or_decimal)`, `from_paise(int)`, `round_half_up_paise(value)`, and the percentage helper. This is the only place rounding happens (BR-03, BR-04). Values are integers of paise in the database.
+  - Done when: unit tests cover half-up rounding at 0.005 boundaries and paise conversion.
+- [ ] **WP02-T1** `Abhay`: Tests for WP2.
+  - Do: settings defaults test, number generator tests, money tests.
+  - Done when: tests pass in CI.
+
+### WP3: Product and company masters (FR-MST-01 to FR-MST-07)
+- [ ] **WP03-B1** `Abhay`: Product model and service.
+  - Do: `Product` model with all fields in FR-MST-01 (money in paise). Migration `wp03_products`. `pharmacy/services/masters/products.py`: create, update, search, delete-if-unused. Duplicate codes rejected.
+  - Done when: service tests pass.
+- [ ] **WP03-B2** `Abhay`: Company, division, category, content, store.
+  - Do: one model and service per master, same pattern as products.
+  - Done when: each has create, edit, delete (blocked if used), and search.
+- [ ] **WP03-B3** `Abhay`: Tax master.
+  - Do: GST codes with CGST, SGST, IGST rates. Also CST and the legacy VAT 5% and 14% codes, kept for old-period reports (FR-TAX-02).
+  - Done when: `tax_for_code(code)` returns the right rates for each code in tests.
+- [ ] **WP03-B4** `Aby`: Store master and printed product list.
+  - Do: store CRUD. Product list data for printing (from `listreports.bas`), sorted by name.
+  - Done when: the list data is sorted and includes company and rate columns.
+- [ ] **WP03-T1** `Aby`: Tests for WP3.
+  - Do: validation tests (required fields, duplicate codes) and tax lookup tests.
+  - Done when: tests pass in CI.
+
+### WP4: Party masters (FR-MST-08 to FR-MST-16)
+- [ ] **WP04-B1** `Aby`: Customer model and service.
+  - Do: all fields in FR-MST-08, including credit limit, GSTIN, route, salesman, balances. Migration `wp04_customers`.
+  - Done when: a customer with a GSTIN that is not 15 characters is flagged, not blocked (BR-09).
+- [ ] **WP04-B2** `Aby`: Supplier, salesman, doctor, bank, account.
+  - Do: one model and service per master.
+  - Done when: each has create, edit, delete (blocked if used), and search.
+- [ ] **WP04-B3** `Aby`: Routes, route change, customer change.
+  - Do: route master. `move_customers_to_route(from, to)` and `rename_customer_on_bill(bill, new_name)` (FR-MST-12).
+  - Done when: moving a customer changes only the customer's route.
+- [ ] **WP04-B4** `Aby`: Free offers.
+  - Do: product-based free-quantity offer with dates and company (FR-MST-16). Offer lookup for a product on a date.
+  - Done when: an offer outside its dates is not returned.
+- [ ] **WP04-T1** `Abhay`: Tests for WP4.
+  - Do: validation tests and the customer search service (used by billing).
+  - Done when: tests pass in CI.
+
+### WP5: Stock and batch engine (FR-STK-01 to FR-STK-04, FR-PUR-09, FR-PUR-10, BR-01, BR-05)
+- [ ] **WP05-B1** `Abhay`: Batch model.
+  - Do: `Batch` with batch number, product, expiry, MRP, purchase rate, sales rate, PTR (all paise), stock, locked flag, entry date. Migration `wp05_batches`.
+  - Done when: a batch can be created and read with all fields.
+- [ ] **WP05-B2** `Abhay`: FIFO allocation.
+  - Do: `pharmacy/services/stock/allocation.py`: `allocate(product, quantity, today)` returns the batch slices, oldest entry first, skipping locked and expired (BR-01). Returns the expiry warning flag (BR-02).
+  - Done when: golden tests from WP05-T1 pass.
+- [ ] **WP05-B3** `Abhay`: Stock posting.
+  - Do: `pharmacy/services/stock/posting.py`: `post(movements)` changes batch stock and product total in one transaction (BR-05). Used by purchase, sale, and return services.
+  - Done when: a failed posting leaves stock unchanged (rollback test).
+- [ ] **WP05-B4** `Abhay`: Batch split, batch edit, verification, product transfer.
+  - Do: split a batch in two. Edit batch details (not locked). Stock verification (physical count against system). Product transfer with a log.
+  - Done when: each action has a test and writes an activity log row.
+- [ ] **WP05-T1** `Aby`: Golden tests for stock.
+  - Do: at least 10 FIFO and posting cases, with expected results worked out by hand from legacy data (`legacy-schema.md` tables, anonymised fixtures in `tests/golden/`).
+  - Done when: all cases pass.
+
+### WP6: Purchase (FR-PUR-01 to FR-PUR-08, FR-PUR-11)
+- [ ] **WP06-B1** `Aby`: Purchase entry.
+  - Do: purchase header and line models. Saving posts stock through `posting.py` (WP05-B3). Migration `wp06_purchase`.
+  - Done when: a purchase increases batch stock and product total.
+- [ ] **WP06-B2** `Aby`: Purchase edit and cancel.
+  - Do: edit at master and item level. Cancel reverses stock.
+  - Done when: edit and cancel leave stock equal to the expected value in tests.
+- [ ] **WP06-B3** `Aby`: Purchase return and cancel.
+  - Do: return to supplier reduces stock. Cancel of the return restores it.
+  - Done when: return and its cancel are tested.
+- [ ] **WP06-B4** `Aby`: Purchase order.
+  - Do: order to a company with lines, status, and print data.
+  - Done when: an order can be saved, printed, and cancelled.
+- [ ] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
+  - Do: payment entry with cheque details (FR-PUR-06). Supplier debit note with its number from the counter (FR-PUR-07). Supplier outstanding list (FR-PUR-08).
+  - Done when: a payment reduces the supplier outstanding amount.
+- [ ] **WP06-T1** `Abhay`: Tests for WP6.
+  - Do: stock-reversal tests for purchase cancel and return cancel.
+  - Done when: tests pass in CI.
+
+**Gate G1:** masters, stock, and purchase services pass their tests in CI.
+
+---
+
+## Phase 2: Backend sales (Weeks 3 to 6)
+
+### WP7: Billing (FR-BIL-01 to FR-BIL-19, FR-CUS-01)
+- [ ] **WP07-B1** `Abhay`: Bill calculation.
+  - Do: `pharmacy/services/billing/calculator.py` for lines and totals (BR-03, BR-04), all in paise.
+  - Done when: totals match the legacy bills in the golden tests (WP07-T1).
+- [ ] **WP07-B2** `Abhay`: Bill save.
+  - Do: cash bills are settled at save (BR-06); credit bills stay open. Uses `numbering.py` for the number, `allocation.py` for batches, `posting.py` for stock. Sets the KFC flag per BR-09 (decision Q1).
+  - Done when: saving a bill updates stock and creates the right receivable or settled amount.
+- [ ] **WP07-B3** `Abhay`: Bill edit and cancel.
+  - Do: before an edit, copy the old rows to `bill_edit_audit` (BR-08). Cancel reverses stock and marks the bill cancelled.
+  - Done when: audit rows exist after an edit, and cancel restores stock.
+- [ ] **WP07-B4** `Abhay`: Search services.
+  - Do: item search by code or name, and by company, supplier, or salesman. Bill and receipt search. Dummy bill (FR-BIL-16) that does not touch stock.
+  - Done when: search returns expected rows in tests.
+- [ ] **WP07-B5** `Abhay`: Print data for bills.
+  - Do: build the data for the GST invoice, simple bill, and copies (FR-BIL-17). Amount in words uses `rupees_in_words` from WP16-B2 (agree the function signature with Aby first). Bill format settings (FR-BIL-19).
+  - Done when: print data for one bill has all the fields of the legacy printout.
+- [ ] **WP07-T1** `Aby`: Golden bill tests.
+  - Do: take 20 real legacy bills (anonymised) and recreate them in tests. Check every line, tax, and total.
+  - Done when: all 20 pass.
+
+### WP8: Returns, notes, excess and shortage (FR-RET-01 to FR-RET-05, FR-BIL-08)
+- [ ] **WP08-B1** `Aby`: Sales return.
+  - Do: return linked to the original bill. Stock goes back in through `posting.py`.
+  - Done when: a return cannot exceed the quantity sold on the bill.
+- [ ] **WP08-B2** `Aby`: Damage, expiry, breakage return.
+  - Do: separate return type. Stock is written off, not returned to sale stock.
+  - Done when: stock for damaged goods is reduced and not added back.
+- [ ] **WP08-B3** `Aby`: Credit notes.
+  - Do: create, edit, cancel. Settle against bills (FR-RET-03). Adjust to bills.
+  - Done when: settlement reduces the customer balance and cancel reverses it.
+- [ ] **WP08-B4** `Aby`: Debit notes.
+  - Do: create, cancel, settle (FR-RET-04).
+  - Done when: settle and cancel are tested.
+- [ ] **WP08-B5** `Aby`: Excess and shortage entries.
+  - Do: entries with their own counters and copy data (FR-RET-05).
+  - Done when: an entry changes stock and creates a copy record.
+- [ ] **WP08-T1** `Abhay`: Tests for WP8.
+  - Do: credit settlement and balance tests, sales return limit test.
+  - Done when: tests pass in CI.
+
+### WP9: Receipts and receivables (FR-RCP-01 to FR-RCP-06, FR-REC-01 to FR-REC-05)
+- [ ] **WP09-B1** `Abhay`: Receipt entry.
+  - Do: cash, cheque, or DD. Cheque details. Bank charges. Link to bills paid (oldest first, decision Q15). Cancel.
+  - Done when: a receipt reduces the bill balance and cancel restores it.
+- [ ] **WP09-B2** `Abhay`: Cheques and mode-wise totals.
+  - Do: cheque cleared-date update. Not-deposited cheques list. Mode-wise receipt totals (FR-RCP-04).
+  - Done when: marking a cheque cleared updates the list.
+- [ ] **WP09-B3** `Abhay`: Outstanding, aging, customer ledger.
+  - Do: outstanding list, aging buckets 35, 60, 90, 90+ (FR-REC-02), customer ledger (FR-REC-03), receipt ledger and payment report.
+  - Done when: aging totals equal the outstanding total.
+- [ ] **WP09-B4** `Abhay`: Release list and credit-limit warning.
+  - Do: release list (FR-REC-04). Credit-limit warning at billing (decision Q5; default is warn only).
+  - Done when: the default behaviour is tested.
+- [ ] **WP09-T1** `Aby`: Tests for WP9.
+  - Do: receipt allocation tests and aging tests.
+  - Done when: tests pass in CI.
+
+### WP10: Claims, orders, acknowledgments, damage (FR-CLM-01, FR-CLM-02, FR-ORD-01, FR-ACK-01, FR-RET-06)
+- [ ] **WP10-B1** `Aby`: Expiry claims.
+  - Do: claim entry, adjustment, cancel, copy. Claim numbers from the claim counter (FR-CLM-01).
+  - Done when: each claim has a unique number and cancel is tested.
+- [ ] **WP10-B2** `Aby`: Expiry return to company and damage entry.
+  - Do: expiry return and its cancel (FR-CLM-02). Damage entry (FR-RET-06).
+  - Done when: stock is reduced and the cancel restores it.
+- [ ] **WP10-B3** `Aby`: Company-wise customer orders.
+  - Do: order entry grouped by company, copy, cancel, remove pending orders (FR-ORD-01).
+  - Done when: removing pending orders leaves completed orders untouched.
+- [ ] **WP10-B4** `Aby`: Acknowledgment slips.
+  - Do: issue, collect and return, returned-slip list, issue report (FR-ACK-01).
+  - Done when: a slip moves through issue, return, and report correctly.
+- [ ] **WP10-T1** `Abhay`: Tests for WP10.
+  - Do: claim and acknowledgment flow tests and counter tests.
+  - Done when: tests pass in CI.
+
+**Gate G2:** billing, returns, and receipts pass their golden tests (WP07-T1, WP05-T1).
+
+---
+
+## Phase 3: Reports, integrations, PDF, backup, migration (Weeks 6 to 9)
+
+### WP11: Sales reports (section 3.9, sales list)
+- [ ] **WP11-B1** `Abhay`: Report query layer.
+  - Do: `pharmacy/reports/sales.py` takes date range and filters (company, customer, salesman, area) and returns rows. Used by all sales reports.
+  - Done when: a filter combination returns the right rows in tests.
+- [ ] **WP11-B2** `Abhay`: Sales reports.
+  - Do: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise, customer-wise, customer-wise summary, customer-wise product-wise, regionwise and salesman-wise, less-margin, notewise sales return, sales return register and ledger.
+  - Done when: each report runs for a test period.
+- [ ] **WP11-B3** `Abhay`: Report menu pages and extra reports.
+  - Do: "More reports" and "Summary reports" pages. Billed items details. Credit-note adjusted bills. Company-wise customer-wise Excel data (for WP15-B3). Build `frmrptpurret` after decision Q14.
+  - Done when: each entry in the menu pages has a report.
+- [ ] **WP11-T1** `Aby`: Report tests.
+  - Do: compare report totals with legacy totals for one test period.
+  - Done when: totals match or the difference is written up for client sign-off.
+
+### WP12: Stock, purchase, free, excess reports (FR-STK-06 to FR-STK-09, FR-PUR-08)
+- [ ] **WP12-B1** `Aby`: Stock reports.
+  - Do: stock register, stock ledger, closing register, stock and sales status, division valuation.
+  - Done when: stock valuation totals match the legacy report for the same data.
+- [ ] **WP12-B2** `Aby`: Batch, expiry, zero-stock reports.
+  - Do: batch details, productwise batchwise, non-moving, short expiry, expiry, zero-stock report and reset.
+  - Done when: each report runs and the zero-stock reset is logged.
+- [ ] **WP12-B3** `Aby`: Purchase, free, excess reports.
+  - Do: purchase register, purchase ledger, purchase return ledger, supplier-wise purchase, free offers and comparison and free ledger, excess and shortage ledgers, sales-purchase-stock report.
+  - Done when: each report runs for a test period.
+- [ ] **WP12-T1** `Abhay`: Report tests.
+  - Do: stock valuation test and a free-offer report test.
+  - Done when: tests pass in CI.
+
+### WP13: Accounts, tax, daybook, BRS, Viva (FR-ACC-01 to FR-ACC-05, FR-TAX-01 to FR-TAX-03)
+- [ ] **WP13-B1** `Abhay`: Accounts transfer.
+  - Do: post the period's sales, purchases, receipts, and returns as ledger entries. Account mapping from the accounts table. Export format from decision Q17 (default CSV).
+  - Done when: total debits equal total credits for a test period.
+- [ ] **WP13-B2** `Abhay`: Daybook and transfer check.
+  - Do: temporary daybook for a date range (FR-ACC-03). Check transfer details (FR-ACC-02).
+  - Done when: daybook totals match the ledger entries.
+- [ ] **WP13-B3** `Abhay`: Bank reconciliation (BRS).
+  - Do: behaviour from the legacy `FRMBRS` form. Read the legacy code before building.
+  - Done when: the agreed behaviour is tested.
+- [ ] **WP13-B4** `Abhay`: Tax registers.
+  - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report, VAT 5% and 14% for old periods.
+  - Done when: tax totals match the legacy register for a test period.
+- [ ] **WP13-B5** `Abhay`: Viva transfer.
+  - Do: behaviour from decision Q2 (default: as legacy code reads). Build after the answer.
+  - Done when: the agreed behaviour is tested.
+- [ ] **WP13-T1** `Aby`: Ledger and tax tests.
+  - Do: debits equal credits test. Tax register test against legacy numbers.
+  - Done when: tests pass in CI.
+
+### WP14: Closing and backup (FR-CLS-01 to FR-CLS-03, FR-SYS-01, FR-BKP-01 to FR-BKP-10)
+- [ ] **WP14-B1** `Aby`: Daily sales closing.
+  - Do: show bill date, allow change to system date, close the day's sales, run the local backup (FR-BKP-01).
+  - Done when: a closed day rejects new bills dated on that day.
+- [ ] **WP14-B2** `Aby`: Monthly rollover.
+  - Do: LM2 ← LM1, LM1 ← OPENING, OPENING ← STOCK, LMSALE ← SALES (BR-10). Stamp the close date.
+  - Done when: rollover values match a hand-calculated example.
+- [ ] **WP14-B3** `Aby`: Year-end and compact.
+  - Do: financial year April to March (BR-13). Opening stock carries over. Old years readable (decision Q10). Compact and repair the database (FR-SYS-01), using SQLite `VACUUM` and `PRAGMA integrity_check`.
+  - Done when: opening stock for the new year equals closing stock of the old year, and the integrity check passes.
+- [ ] **WP14-B4** `Aby`: Local backup and restore.
+  - Do: `pharmacy/services/backup/local.py`. Uses SQLite's online backup API (FR-BKP-02) to the backup folder, with a timestamped name. Restore keeps a copy of the current database first (FR-BKP-07).
+  - Done when: a backup restores into an empty database with the same totals.
+- [ ] **WP14-B5** `Aby`: Google Drive connect.
+  - Do: `pharmacy/services/backup/gdrive.py`. OAuth 2.0 installed-app flow with `google-auth-oauthlib`, scope `drive.file` only (FR-BKP-03, FR-BKP-04). Refresh token stored in Windows Credential Manager via `keyring` (FR-BKP-09). Disconnect removes the token.
+  - Done when: a test account connects, reconnects after restart with no new sign-in, and disconnect clears the token.
+- [ ] **WP14-B6** `Aby`: Encrypted upload.
+  - Do: `pharmacy/services/backup/crypto.py`: zip the local backup, encrypt with AES (`cryptography`), key derived from the admin's password with PBKDF2 and a random salt stored in the file header. Upload to the `PharmacyBackups` folder in Drive (FR-BKP-05). Writes `backup_log` and an activity log row.
+  - Done when: a test upload is downloaded, decrypted, and matches the original bytes.
+- [ ] **WP14-B7** `Abhay`: Quarterly reminder and retention.
+  - Do: `pharmacy/services/backup/reminder.py` returns "days since last Drive backup" from `backup_log` (FR-BKP-06). Retention deletes the oldest app-created Drive files above the limit (FR-BKP-08). Upload failures produce a plain-language message (FR-BKP-10).
+  - Done when: the banner shows after 90 days in a test, and retention keeps exactly 12 files.
+- [ ] **WP14-B8** `Abhay`: Drive restore.
+  - Do: list app-created backups from Drive, download the chosen one, ask for the password, decrypt, and restore (FR-BKP-07).
+  - Done when: a Drive backup restores into a test database with the same totals.
+- [ ] **WP14-T1** `Abhay`: Tests for WP14.
+  - Do: monthly rollover test, local backup and restore test, crypto round-trip test, reminder and retention tests with a fake Drive client (no real Google calls in CI).
+  - Done when: tests pass in CI.
+
+### WP15: Integrations (FR-INT-01 to FR-INT-07, FR-STK-10)
+- [ ] **WP15-B1** `Abhay`: SMS.
+  - Do: SMS queue with retry. pyserial adapter for the GSM modem, or an SMS API adapter (choose after decision D9). Receipt SMS (FR-INT-01).
+  - Done when: a queued SMS is sent through a fake adapter in tests.
+- [ ] **WP15-B2** `Abhay`: Email.
+  - Do: `smtplib` sender with SMTP settings from Settings (FR-INT-02). Used for report and receipt PDFs.
+  - Done when: a test email goes through a local test SMTP server.
+- [ ] **WP15-B3** `Abhay`: Excel and CSV exports.
+  - Do: company-wise and area-wise stock and sales uploads (FR-STK-10). Company-wise customer-wise Excel (FR-INT-05), with openpyxl. E-Return file (FR-INT-03) after decision Q3.
+  - Done when: files open in Excel with the right columns.
+- [ ] **WP15-B4** `Abhay`: Online statement and OrderPro CSV.
+  - Do: online statement export (FR-INT-04). OrderPro tab data CSV (FR-INT-06), only if decision Q6 says in scope.
+  - Done when: the CSV matches the agreed format.
+- [ ] **WP15-T1** `Aby`: Integration tests.
+  - Do: export format tests with sample files. SMS and email tests with fake adapters.
+  - Done when: tests pass in CI.
+
+### WP16: Receipt PDF download (FR-PDF-01 to FR-PDF-05, the new feature)
+- [ ] **WP16-B1** `Aby`: Receipt PDF generator.
+  - Do: `pharmacy/pdf/receipt.py` with ReportLab: `build_receipt_pdf(receipt_id) -> bytes`. Contents as in FR-PDF-02. The same function is used for printing (FR-PDF-04).
+  - Done when: the PDF for one receipt shows every field in FR-PDF-02.
+- [ ] **WP16-B2** `Aby`: Amount in words.
+  - Do: port `RUPEES.bas` to `pharmacy/common/rupees.py`: `rupees_in_words(paise: int) -> str`, Indian numbering (lakh, crore), paise part included. At least 10 golden tests (0, 1, 100, 1,000, 1,00,000, 1,00,00,000, paise cases).
+  - Done when: all golden cases pass.
+- [ ] **WP16-T1** `Abhay`: PDF tests.
+  - Do: read the text back from the PDF (pypdf) and check totals match the database. Visual check by both devs against the legacy receipt copy.
+  - Done when: totals match and the client approves the layout.
+
+### WP17: Data migration from legacy (NFR-DAT-04, section 6.3)
+- [ ] **WP17-B1** `Aby`: Migration map.
+  - Do: write `docs/migration-map.md` mapping each legacy table and field in `legacy-schema.md` to the new table and column. Start in Week 3. Mark each table "migrated" or "not migrated (decision Q9)".
+  - Done when: every legacy table has a mapping or a decision.
+- [ ] **WP17-B2** `Aby`: Migration tool.
+  - Do: `pharmacy/migration/` reads copies of the financial-year `.MDB` files through pyodbc (read only, `READONLY=True`). Imports masters, batches, opening stock, open receivables, and bill history by year. Writes a log of every row skipped.
+  - Done when: a dry run on the copies completes with a report.
+- [ ] **WP17-B3** `Aby`: Password migration.
+  - Do: the legacy shift cipher is decoded once during migration, then re-hashed with PBKDF2 (FR-SEC-03). Each migrated user must change their password at first login.
+  - Done when: a migrated user can log in and is asked to change the password.
+- [ ] **WP17-T1** `Abhay`: Reconciliation.
+  - Do: `scripts/reconcile.py` compares row counts and totals for every migrated table with the legacy copy. Writes a report.
+  - Done when: every difference is explained in the report.
+
+**Gate G3:** backend freeze. Every backend task above is ticked and merged. Migration dry run passes. Local and Drive backups pass their tests.
+
+---
+
+## Phase 4: Frontend (Weeks 10 to 11, last)
+
+Frontend starts only after Gate G3. Each screen is built by the WP's lead. The Pair reviews the PR and builds the shared controls used by that screen. Screens use PySide6 widgets and call services only; no SQL and no business rules in the UI.
+
+- [ ] **WP01-F1** `Abhay`: Login window, main window with menu, and user management screens (FR-SEC-01, FR-SEC-02, FR-SEC-04, FR-SEC-06). Menu shows only screens the user can access.
+- [ ] **WP02-F1** `Aby`: Settings screen (FR-SET-01). Folders picked with a folder dialog, not typed.
+- [ ] **WP03-F1** `Abhay`: Product, company, category, content, tax, store screens. Each with a table, an edit form, and a print button for the list.
+- [ ] **WP04-F1** `Aby`: Customer, supplier, salesman, route, doctor, bank, offer screens. Route change and customer change screens.
+- [ ] **WP05-F1** `Abhay`: Batch edit and split, stock verification, product transfer screens.
+- [ ] **WP06-F1** `Aby`: Purchase entry, edit, cancel, return, order, payment, supplier debit note screens.
+- [ ] **WP07-F1** `Abhay`: Billing screen (keyboard first, NFR-USA-01), bill search, bill edit and cancel, bill print and preview, item search popup, tear-off print steps.
+- [ ] **WP08-F1** `Aby`: Sales return, damage return, credit and debit note screens (with settlement), excess and shortage screens.
+- [ ] **WP09-F1** `Abhay`: Receipt entry, cheque screen, mode-wise receipt, outstanding, aging, customer ledger, release list screens.
+- [ ] **WP10-F1** `Aby`: Claim, expiry return, order entry, acknowledgment screens.
+- [ ] **WP11-F1** `Abhay`: Sales report viewer with filters, print, and Excel or CSV export.
+- [ ] **WP12-F1** `Aby`: Stock and purchase report viewer with filters, print, and export.
+- [ ] **WP13-F1** `Abhay`: Accounts transfer, daybook, BRS, tax register, Viva screens.
+- [ ] **WP14-F1** `Aby`: Daily and monthly closing screens, year-end screen, compact and repair action.
+- [ ] **WP14-F2** `Abhay`: Backup screen. Buttons: "Back up now (local)", "Connect Google Drive", "Back up to Google Drive", "Restore". Shows last backup date and the quarterly banner (FR-BKP-06). Password entry dialog for encryption.
+- [ ] **WP15-F1** `Abhay`: SMS, email, and export screens.
+- [ ] **WP16-F1** `Aby`: "Download PDF" button on the receipt view and receipt search. Save dialog with the default filename from FR-PDF-03.
+- [ ] **WP17-F1** `Aby`: Migration screen: pick the copy folder, run the dry run, view the reconciliation report.
+
+**Gate G4:** every legacy form in `legacy-form-inventory.md` has a screen, or is listed in SRS section 11.2 as removed by written client decision.
+
+---
+
+## Phase 5: Testing, printing, and handover (Weeks 12 to 13)
+
+- [ ] **WP18-1** `Abhay`: UAT scripts. One test script per module, based on the golden tests. Client signs off each script.
+- [ ] **WP18-2** `Aby`: Bug fixes from UAT. One bug per commit, with the bug ID in the message.
+- [ ] **WP18-3** `Abhay`: Printing tests. Compare printed bills, receipts, and reports with the sample printed bills on the real printers (laser A4 and dot-matrix or thermal, decision D9).
+- [ ] **WP18-4** `Aby`: Installer. PyInstaller bundle wrapped by Inno Setup. Creates the data folder, asks for shop settings, creates the first administrator (NFR-INS-01). Updates keep the data (NFR-INS-02).
+- [ ] **WP18-5** `Aby`: User guide, one page per module, with screenshots from the new system. Includes the backup page and the Drive backup steps.
+- [ ] **WP18-6** `Abhay`: Live migration on the client's PC, reconciliation report signed off. First local and Drive backup done with the admin present.
+- [ ] **WP18-7** `Both`: Handover. Client trained. Legacy `Pharmacy.exe` kept as read-only reference for one month.
+
+**Final gate:** UAT signed off, printing checked on real printers, installer works on a clean PC, live data migrated and reconciled, first Google Drive backup restored into a test database, handover done.

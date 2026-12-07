@@ -1,0 +1,87 @@
+# Open decisions
+
+These are the things that still need a decision from the owners (Abhay and Aby) or from the client. Each one says which tasks it blocks. Detailed wording is in `SRS.md` section 11.
+
+**Rule:** a task that is not blocked can start now. A blocked task waits until its decision is recorded in this file. Record the answer here, with the date, in the same commit as any doc change that depends on it.
+
+---
+
+## 1. Decide before Day 1
+
+These block the first tasks in `TRACKER.md` ("Start here").
+
+| # | Decision | Recommendation | Owner | Blocks | Answer | Date |
+|---|---|---|---|---|---|---|
+| D10 | Repo visibility | Private GitHub repo. Abhay creates it and adds Aby as collaborator | Abhay | WP00-1 | | |
+| D6 | Python version | Python 3.11 64-bit (already installed on this PC) | Both | WP00-2 | | |
+| D8 | Default data folder | `C:\ProgramData\PrincipBilling\`, changeable in Settings | Both | WP00-3 (default value only) | | |
+| D13 | Legacy source copy on each dev PC | Copy the legacy source folder (`SPSURGICALS-ARANATTUKARA`, without the `.MDB` files) to a read-only folder on each dev PC, so Claude can read the forms when building a screen | Both | Frontend tasks (Phase 4) and WP13-B3 (BRS). Not needed for WP1 to WP4 | | |
+
+---
+
+## 2. Decide before the blocked task starts
+
+| # | Decision | Recommendation | Owner | Blocks | Answer | Date |
+|---|---|---|---|---|---|---|
+| D12 | Anonymisation rule for golden test data | Replace customer names, addresses, phones, GSTINs, emails with made-up values of the same shape. Keep amounts, dates, product codes, and quantities, because the tests need them | Abhay | WP00-7, WP05-T1, WP07-T1, WP09-T1 | | |
+| D2 | Backup password: who holds it | Admin keeps it in a password manager, plus a sealed written copy at the shop. Without it, Drive backups cannot be opened | Both, with the client | WP14-B6, WP14-B8 | | |
+| D3 | Google Cloud project owner | Create the project and OAuth "Desktop app" client ID with the shop's Google account if they have one. Share the client secret file privately, never through git | Abhay | WP14-B5 | | |
+| D5 | Number of Drive backups kept | 12 (setting in Settings, changeable) | Both | WP14-B7 | | |
+| D9 | Printer and GSM modem models | Client to give the make and model of the thermal or dot-matrix printer, and the GSM modem if SMS is wanted | Both, with the client | WP15-B1, WP18-3 | | |
+| D11 | PySide6 licence check | PySide6 is LGPL. Check the terms for a closed shop product before shipping | Abhay | WP18-4 (installer) | | |
+| D7 | Installer approach | PyInstaller bundle, wrapped with Inno Setup | Aby | WP18-4 | | |
+
+---
+
+## 3. Decide before go-live
+
+| # | Decision | Recommendation | Owner | Blocks | Answer | Date |
+|---|---|---|---|---|---|---|
+| D1 | One PC, or several PCs at the same time | Start with one PC. SQLite is safe for one PC. Several PCs writing to one file over a network share can corrupt it. If several PCs are needed, one PC hosts the database (or move to a server database later) | Both, with the client (Q7) | Go-live setup. The database layer is kept behind SQLAlchemy, so the choice can be made later without a rewrite | | |
+| D4 | Google consent screen set to "In production" | Yes, before go-live. In "Testing" mode the login expires after 7 days. Confirm Google's current rules when setting it up | Abhay | WP18 go-live | | |
+
+---
+
+## 4. Client questions
+
+The full text of each question is in `SRS.md` section 11.2. Each one has a default. The build can proceed on the default. Send these to the client now. A changed answer is a change request.
+
+| # | Question (short) | Default until answered | Blocks | Answer | Date |
+|---|---|---|---|---|---|
+| Q7 | How many PCs use the database at once? | One PC | D1 | | |
+| Q9 | Which `.MDB` files are the real data? What are `XXDATAS*`, `START`, `OLD DATAS`, `1.MDB`? | Migrate only the financial-year files (SRS 6.3) | WP17-B2 | | |
+| Q1 | What does KFC mean, and when does the cess apply? | Flag set per BR-09 when cess setting is on | WP07-B2 | | |
+| Q5 | Does billing block customers over the credit limit, or only warn? | Warn only | WP09-B4 | | |
+| Q6 | Is the OrderPro handheld app in scope? | Only the CSV export | WP15-B4 | | |
+| Q8 | Which invoice fields are legally required? | Legacy GST invoice fields | WP07-B5, WP16-B1 | | |
+| Q2 | Viva transfer: what is transferred, and to whom? | As the legacy code reads | WP13-B5 | | |
+| Q3 | E-Return: who receives `ESALES.XLS`, and in what format? | Generate the file, do not send | WP15-B3 | | |
+| Q4 | Release customers: what does release or hold mean? | Report list only | WP09-B4 | | |
+| Q10 | Year-end: must OPENING and LM1 carry over exactly? Must old years stay readable? | Carry over exactly. Old years stay readable | WP14-B3, WP17 | | |
+| Q11 | Due-bill check (`billduecheck.bas`): what does it check? | Warning list on the billing screen | WP09-B3 | | |
+| Q12 | Form `MEDICAL`: what is it, and is it still used? | Not built | WP01 | | |
+| Q13 | Leftover forms (Form1, Form3, CASH, Copy of frmreceiptentry, FrmCopy): remove? | Not built | Inventory | | |
+| Q14 | Report `frmrptpurret` (title "BILLWISE SALES"): which report? | Billwise sales | WP11-B3 | | |
+| Q15 | Receipt allocation: which bills does a receipt pay first? | Oldest first | WP09-B1 | | |
+| Q16 | Email: which SMTP account, and what is sent? | Settings field; send receipt and report PDFs when asked | WP15-B2 | | |
+| Q17 | Accounts package: format of the transfer file? | CSV: date, account code, debit, credit, narration | WP13-B1 | | |
+| Q18 | Legacy duplicate modules: which behaviour is correct? | The copy the legacy forms call most | WP02, WP05 | | |
+
+---
+
+## 5. Planning items (owners)
+
+| # | Item | Owner | When |
+|---|---|---|---|
+| P1 | Re-estimate the tasks now that the stack is Python. Aby's backend load went up by about 2.5 days with the Google Drive backup | Both | End of Week 2 |
+| P2 | Get the client's printed samples (bills, receipts, reports) as scans or photos, kept outside the repo | Abhay | Before WP18-3 (printing) |
+| P3 | Decide who sends the client questions, and when the client must answer by | Abhay | Week 1 |
+
+---
+
+## How to close a decision
+
+1. Write the answer in the **Answer** column, with the date.
+2. If the answer changes a rule, update `SRS.md` (and its version number) in the same commit, and tick nothing that the change makes untrue.
+3. If a task was waiting on it, the owner of that task can start it on the next pull.
+4. If the answer is "no" to a feature, record it here and in `SRS.md` section 11.2, with the client's written approval.

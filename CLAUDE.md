@@ -1,0 +1,75 @@
+# CLAUDE.md: rules for this project
+
+Read this file first. Then read `docs/TRACKER.md` and `docs/SRS.md`. The business rules and the list of tasks come from those two files, not from memory or guesswork.
+
+## What this project is
+
+A Windows desktop billing and stock system for a pharmacy and surgical distributor. It rebuilds a VB6 + Access application (`Pharmacy.exe`) in Python 3.11, PySide6, and SQLite. Two developers work on it: **Abhay** (Developer 1) and **Aby** (Developer 2). The person you are working with is one of them. Ask which one if it is not clear, and only work on that person's tasks.
+
+## Stack (do not change without a decision in SRS section 11.1)
+
+- Python 3.11, 64-bit
+- UI: PySide6 (Qt). Only in `pharmacy/ui/`.
+- Database: SQLite through SQLAlchemy 2.x. Migrations with Alembic.
+- PDF: ReportLab. Excel: openpyxl. CSV: standard library `csv`.
+- Google Drive: google-api-python-client, google-auth-oauthlib, keyring for token storage, cryptography for backup encryption.
+- Legacy data (migration only): pyodbc with the Microsoft Access driver, read only.
+- Tests: pytest. Lint and format: ruff.
+
+## Hard rules
+
+1. **Money is integer paise.** Never use `float` for money. Convert and round only through `pharmacy/common/money.py`. A bill total must equal the legacy total to the paisa.
+2. **No business rules in the UI.** The UI calls services. Services hold the rules.
+3. **No SQL strings.** Use SQLAlchemy ORM or Core expressions with bound parameters.
+4. **No hardcoded paths.** Paths come from Settings. Never write `D:\`, `E:\`, `C:\` or a user's name into code.
+5. **The legacy folder is read only.** Never edit, move, or delete anything under `REDIS\`. Never copy legacy code into `pharmacy/`. Read legacy code only to understand behaviour.
+6. **Never open a legacy `.MDB` for writing.** Always `READONLY=True`, and use copies.
+7. **Client data never goes into git.** No `.mdb`, real bills, real customer names, real GSTINs, passwords, tokens, or `credentials.json`. Golden fixtures in `tests/golden/` must be anonymised first.
+8. **Every business rule has a test.** Write the test in the same commit as the rule.
+9. **Google calls never run in tests.** Use the fake client in `tests/backup/`.
+10. **Logging of key actions.** Any service that saves or cancels a business document writes an activity log row (`services/security/activity.py`).
+
+## Git and task workflow
+
+- Work on a branch named `wp/<nn>-<name>`, for example `wp/01-security`. Never commit to `develop` directly.
+- Commit message starts with the task ID: `WP01-B2: add PBKDF2 password hashing`.
+- Run `ruff check .`, `ruff format --check .` and `pytest` before every commit. Fix failures. Do not skip tests.
+- In the **same commit**, tick **only the finished tasks owned by the current developer** in `docs/TRACKER.md`: change `[ ]` to `[x]`. Never tick the other developer's task, and never tick a task that is not fully done and tested.
+- Do not push, merge, or open a PR unless the developer asks. When asked to push, push the branch, not `develop`.
+- One task per commit where possible. Keep commits small.
+
+## When asked "what's left?"
+
+1. Find the current developer's name.
+2. List their tasks in `docs/TRACKER.md` that are still `[ ]`, in phase order.
+3. Check the status of each: does the code exist, do tests exist, do they pass? Report what is done but unticked, and what is not started.
+4. Do not tick anything that is not verified.
+
+## When a decision is still open
+
+`docs/DECISIONS.md` lists every decision that is still open, and the tasks each one blocks. Before starting a task, check whether it is blocked. If it is, do not build the blocked part. Build the rest of the task, and say in the commit message and in your reply which part was left out and why.
+
+## When a rule is unclear
+
+1. Look in `docs/SRS.md`. Check the FR, BR, and NFR IDs, and the legacy reference in `docs/legacy-form-inventory.md` and `docs/legacy-feature-documentation.md`.
+2. If the question is a client question (SRS section 11.2), use the default assumption written there, and mark the code with a comment: `# ASSUMPTION Q5: warn only; see SRS 11.2`.
+3. If the question is an internal decision (SRS section 11.1), do not decide. Ask in chat.
+4. Never invent a business rule. If the legacy code and the SRS disagree, say so and ask.
+
+## Legacy reference (for reading, not copying)
+
+- Legacy forms and modules: `docs/legacy-form-inventory.md` maps every form to a WP. The source files are on the dev PC in the legacy folder, not in this repo.
+- Legacy table and field names: `docs/legacy-schema.md`.
+- Legacy bugs to avoid: `docs/legacy-feature-documentation.md` section 7 (weak password cipher, hardcoded paths, Double money, duplicated logic in forms, SQL by string concatenation).
+
+## Code style
+
+- Type hints on all public functions. Docstrings only where the behaviour is not obvious.
+- Names follow the legacy meaning in the SRS, in English. Example: `allocate_batches`, not `FIFO_fn`.
+- Keep functions short. A service method is one unit of work: it commits or rolls back as a whole.
+- Errors shown to users use `pharmacy/common/errors.py` types and plain-language messages.
+- No `print()` in code. Use `logging`.
+
+## Done means
+
+A task is done when: the code is written, its tests exist and pass, `ruff` is clean, the behaviour matches the SRS ID it implements, and the tick is in the same commit. The PR is then reviewed by the other developer. Only after the merge is it done for the team.
