@@ -1,9 +1,15 @@
-"""Shared fixtures: a temporary database for each test."""
+"""Shared fixtures: a temporary database for each test.
+
+- engine, session: an empty database, for engine-level tests.
+- migrated_engine, migrated_session: the real schema, built by running every
+  Alembic migration. Use these for model and service tests.
+"""
 
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from alembic import command
 from alembic.config import Config
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
@@ -43,4 +49,18 @@ def engine(db_url: str) -> Iterator[Engine]:
 @pytest.fixture
 def session(engine: Engine) -> Iterator[Session]:
     with make_session_factory(engine)() as session:
+        yield session
+
+
+@pytest.fixture
+def migrated_engine(db_url: str) -> Iterator[Engine]:
+    command.upgrade(alembic_config(db_url), "head")
+    engine = create_db_engine(db_url)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def migrated_session(migrated_engine: Engine) -> Iterator[Session]:
+    with make_session_factory(migrated_engine)() as session:
         yield session

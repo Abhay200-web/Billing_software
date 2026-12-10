@@ -74,7 +74,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 ## Phase 1: Backend core (Weeks 1 to 3)
 
 ### WP1: Security, users, and log (FR-SEC-01 to FR-SEC-08)
-- [ ] **WP01-B1** `Abhay`: Users and roles.
+- [x] **WP01-B1** `Abhay`: Users and roles.
   - Do: SQLAlchemy models `User` (username, password hash, active flag, administrator flag) and `UserAccess` (user, screen code, allowed flag) in `pharmacy/db/models/security.py`. Alembic migration named `wp01_users`.
   - Done when: an administrator can be created and a restricted user gets access rows.
 - [ ] **WP01-B2** `Abhay`: Password hashing and login.

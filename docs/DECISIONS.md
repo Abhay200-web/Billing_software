@@ -55,7 +55,7 @@ The full text of each question is in `SRS.md` section 11.2. Each one has a defau
 | Q6 | Is the OrderPro handheld app in scope? | Only the CSV export | WP15-B4 | The OrderPro app is still in use. Keep its export | 2026-12-10 |
 | Q8 | Which invoice fields are legally required? | Legacy GST invoice fields | WP07-B5, WP16-B1 | Open: Abhay will show the invoice and we decide then | |
 | Q2 | Viva transfer: what is transferred, and to whom? | As the legacy code reads | WP13-B5 | Viva means money received by bank account transfer | 2026-12-10 |
-| Q3 | E-Return: who receives `ESALES.XLS`, and in what format? | Generate the file, do not send | WP15-B3 | | |
+| Q3 | E-Return: who receives `ESALES.XLS`, and in what format? | Generate the file, do not send | WP15-B3 | Client does not know. Not built for now; built later as a change request if the client asks | 2026-12-10 |
 | Q4 | Release customers: what does release or hold mean? | Report list only | WP09-B4 | Release means the customer is removed; hold means the customer is put on hold. Exact behaviour to confirm when WP09-B4 starts | 2026-12-10 |
 | Q10 | Year-end: must OPENING and LM1 carry over exactly? Must old years stay readable? | Carry over exactly. Old years stay readable | WP14-B3, WP17 | | |
 | Q11 | Due-bill check (`billduecheck.bas`): what does it check? | Warning list on the billing screen | WP09-B3 | Warn about the customer's bills that are due for payment | 2026-12-10 |
@@ -65,7 +65,7 @@ The full text of each question is in `SRS.md` section 11.2. Each one has a defau
 | Q15 | Receipt allocation: which bills does a receipt pay first? | Oldest first | WP09-B1 | Oldest bills first | 2026-12-10 |
 | Q16 | Email: which SMTP account, and what is sent? | Settings field; send receipt and report PDFs when asked | WP15-B2 | The shop's own Gmail account. Bills and invoices are sent as PDF | 2026-12-10 |
 | Q17 | Accounts package: format of the transfer file? | CSV: date, account code, debit, credit, narration | WP13-B1 | Client does not know. Build it as the legacy app does | 2026-12-10 |
-| Q18 | Legacy duplicate modules: which behaviour is correct? | The copy the legacy forms call most | WP02, WP05 | | |
+| Q18 | Legacy duplicate modules: which behaviour is correct? | The copy the legacy forms call most | WP02, WP05 | Follow the newer copy of each duplicated module | 2026-12-10 |
 
 ---
 
