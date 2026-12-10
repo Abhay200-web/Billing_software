@@ -13,7 +13,7 @@ These block the first tasks in `TRACKER.md` ("Start here").
 | # | Decision | Recommendation | Owner | Blocks | Answer | Date |
 |---|---|---|---|---|---|---|
 | D10 | Repo visibility | Private GitHub repo. Abhay creates it and adds Aby as collaborator | Abhay | WP00-1 | Private repo created by Abhay | 2026-12-07 |
-| D6 | Python version | Python 3.11 64-bit (already installed on this PC) | Both | WP00-2 | | |
+| D6 | Python version | Python 3.11 64-bit (already installed on this PC) | Both | WP00-2 | Use Python 3.11 (64-bit) on both development PCs. | 2026-12-10 |
 | D8 | Default data folder | On first run the app asks for the data folder, changeable in Settings | Both | WP00-3 (default value only) | Suggest `Billing Software` on the first drive that is not the Windows drive (`D:\Billing Software\` on the shop PC). Never named after the client. The path is worked out at run time, never written in code | 2026-12-10 |
 | D13 | Legacy source copy on each dev PC | Copy the legacy source folder (`SPSURGICALS-ARANATTUKARA`, without the `.MDB` files) to a read-only folder on each dev PC, so Claude can read the forms when building a screen | Both | Frontend tasks (Phase 4) and WP13-B3 (BRS). Not needed for WP1 to WP4 | | |
 
