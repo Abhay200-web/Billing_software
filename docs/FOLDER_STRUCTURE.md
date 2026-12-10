@@ -146,4 +146,4 @@ NewApp/
 4. **Tests sit next to the code they test.** Each `pharmacy/services/<module>/` folder has a matching `tests/core/<module>/` folder.
 5. **Nothing from the legacy folder goes into this repo.** No `.MDB`, `.exe`, `.rar`, `.zip`, `.frm`, or `.bas` file. Legacy copies go in `tools/legacy-reference/`, which git ignores. The golden fixtures in `tests/golden/` are anonymised before they are committed.
 6. **Secrets.** `credentials.json` (Google OAuth client secret), `token.json`, `.env`, and any file with a real password are never committed. Google refresh tokens live in Windows Credential Manager.
-7. **Data folder.** The database and backups are created in the data folder set in Settings (default `C:\ProgramData\PrincipBilling\`), never inside the repo.
+7. **Data folder.** The database and backups are created in the data folder set in Settings (chosen on first run; suggested `Billing Software` on the first drive that is not the Windows drive, decision D8), never inside the repo.

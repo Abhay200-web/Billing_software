@@ -12,9 +12,9 @@ These block the first tasks in `TRACKER.md` ("Start here").
 
 | # | Decision | Recommendation | Owner | Blocks | Answer | Date |
 |---|---|---|---|---|---|---|
-| D10 | Repo visibility | Private GitHub repo. Abhay creates it and adds Aby as collaborator | Abhay | WP00-1 | | |
+| D10 | Repo visibility | Private GitHub repo. Abhay creates it and adds Aby as collaborator | Abhay | WP00-1 | Private repo created by Abhay | 2026-12-07 |
 | D6 | Python version | Python 3.11 64-bit (already installed on this PC) | Both | WP00-2 | | |
-| D8 | Default data folder | `C:\ProgramData\PrincipBilling\`, changeable in Settings | Both | WP00-3 (default value only) | | |
+| D8 | Default data folder | On first run the app asks for the data folder, changeable in Settings | Both | WP00-3 (default value only) | Suggest `Billing Software` on the first drive that is not the Windows drive (`D:\Billing Software\` on the shop PC). Never named after the client. The path is worked out at run time, never written in code | 2026-12-10 |
 | D13 | Legacy source copy on each dev PC | Copy the legacy source folder (`SPSURGICALS-ARANATTUKARA`, without the `.MDB` files) to a read-only folder on each dev PC, so Claude can read the forms when building a screen | Both | Frontend tasks (Phase 4) and WP13-B3 (BRS). Not needed for WP1 to WP4 | | |
 
 ---
@@ -23,11 +23,11 @@ These block the first tasks in `TRACKER.md` ("Start here").
 
 | # | Decision | Recommendation | Owner | Blocks | Answer | Date |
 |---|---|---|---|---|---|---|
-| D12 | Anonymisation rule for golden test data | Replace customer names, addresses, phones, GSTINs, emails with made-up values of the same shape. Keep amounts, dates, product codes, and quantities, because the tests need them | Abhay | WP00-7, WP05-T1, WP07-T1, WP09-T1 | | |
-| D2 | Backup password: who holds it | Admin keeps it in a password manager, plus a sealed written copy at the shop. Without it, Drive backups cannot be opened | Both, with the client | WP14-B6, WP14-B8 | | |
-| D3 | Google Cloud project owner | Create the project and OAuth "Desktop app" client ID with the shop's Google account if they have one. Share the client secret file privately, never through git | Abhay | WP14-B5 | | |
+| D12 | Anonymisation rule for golden test data | Replace customer names, addresses, phones, GSTINs, emails with made-up values of the same shape. Keep amounts, dates, product codes, and quantities, because the tests need them | Abhay | WP00-7, WP05-T1, WP07-T1, WP09-T1 | Still open. Old bills are used only as anonymised test examples, never as data in the new software (Q9) | |
+| D2 | Backup password: who holds it | Admin keeps it in a password manager, plus a sealed written copy at the shop. Without it, Drive backups cannot be opened | Both, with the client | WP14-B6, WP14-B8 | The shop keeps the backup password written in their own book (or a book we give them) | 2026-12-10 |
+| D3 | Google Cloud project owner | Create the project and OAuth "Desktop app" client ID with the shop's Google account if they have one. Share the client secret file privately, never through git | Abhay | WP14-B5 | Use the shop's own Gmail account. If they have none, we create one for them | 2026-12-10 |
 | D5 | Number of Drive backups kept | 12 (setting in Settings, changeable) | Both | WP14-B7 | | |
-| D9 | Printer and GSM modem models | Client to give the make and model of the thermal or dot-matrix printer, and the GSM modem if SMS is wanted | Both, with the client | WP15-B1, WP18-3 | | |
+| D9 | Printer and GSM modem models | Client to give the make and model of the thermal or dot-matrix printer, and the GSM modem if SMS is wanted | Both, with the client | WP15-B1, WP18-3 | Printer: an ordinary A4 colour printer. Everything prints on A4 through Windows printing; no dot-matrix or thermal layouts. GSM modem: not asked yet | 2026-12-10 (printer only) |
 | D11 | PySide6 licence check | PySide6 is LGPL. Check the terms for a closed shop product before shipping | Abhay | WP18-4 (installer) | | |
 | D7 | Installer approach | PyInstaller bundle, wrapped with Inno Setup | Aby | WP18-4 | | |
 
@@ -37,7 +37,7 @@ These block the first tasks in `TRACKER.md` ("Start here").
 
 | # | Decision | Recommendation | Owner | Blocks | Answer | Date |
 |---|---|---|---|---|---|---|
-| D1 | One PC, or several PCs at the same time | Start with one PC. SQLite is safe for one PC. Several PCs writing to one file over a network share can corrupt it. If several PCs are needed, one PC hosts the database (or move to a server database later) | Both, with the client (Q7) | Go-live setup. The database layer is kept behind SQLAlchemy, so the choice can be made later without a rewrite | | |
+| D1 | One PC, or several PCs at the same time | Start with one PC. SQLite is safe for one PC. Several PCs writing to one file over a network share can corrupt it. If several PCs are needed, one PC hosts the database (or move to a server database later) | Both, with the client (Q7) | Go-live setup. The database layer is kept behind SQLAlchemy, so the choice can be made later without a rewrite | One PC at go-live, maybe a second later. Keep all code portable (SQLAlchemy only, no SQLite-only features). If a second PC is added, move to a server database hosted on one PC; never share the SQLite file over the network | 2026-12-10 |
 | D4 | Google consent screen set to "In production" | Yes, before go-live. In "Testing" mode the login expires after 7 days. Confirm Google's current rules when setting it up | Abhay | WP18 go-live | | |
 
 ---
@@ -48,23 +48,23 @@ The full text of each question is in `SRS.md` section 11.2. Each one has a defau
 
 | # | Question (short) | Default until answered | Blocks | Answer | Date |
 |---|---|---|---|---|---|
-| Q7 | How many PCs use the database at once? | One PC | D1 | | |
-| Q9 | Which `.MDB` files are the real data? What are `XXDATAS*`, `START`, `OLD DATAS`, `1.MDB`? | Migrate only the financial-year files (SRS 6.3) | WP17-B2 | | |
+| Q7 | How many PCs use the database at once? | One PC | D1 | One PC now; maybe a second PC later, so design with several PCs in mind | 2026-12-10 |
+| Q9 | Which `.MDB` files are the real data? What are `XXDATAS*`, `START`, `OLD DATAS`, `1.MDB`? | Migrate only the financial-year files (SRS 6.3) | WP17-B2 | Client does not know. The new software starts with an empty database and the shop types in all data. No migration: WP17 is not needed (tracker change to agree with Aby). Opening stock and opening balance entry are needed instead | 2026-12-10 |
 | Q1 | What does KFC mean, and when does the cess apply? | Flag set per BR-09 when cess setting is on | WP07-B2 | | |
 | Q5 | Does billing block customers over the credit limit, or only warn? | Warn only | WP09-B4 | | |
-| Q6 | Is the OrderPro handheld app in scope? | Only the CSV export | WP15-B4 | | |
-| Q8 | Which invoice fields are legally required? | Legacy GST invoice fields | WP07-B5, WP16-B1 | | |
-| Q2 | Viva transfer: what is transferred, and to whom? | As the legacy code reads | WP13-B5 | | |
+| Q6 | Is the OrderPro handheld app in scope? | Only the CSV export | WP15-B4 | The OrderPro app is still in use. Keep its export | 2026-12-10 |
+| Q8 | Which invoice fields are legally required? | Legacy GST invoice fields | WP07-B5, WP16-B1 | Open: Abhay will show the invoice and we decide then | |
+| Q2 | Viva transfer: what is transferred, and to whom? | As the legacy code reads | WP13-B5 | Viva means money received by bank account transfer | 2026-12-10 |
 | Q3 | E-Return: who receives `ESALES.XLS`, and in what format? | Generate the file, do not send | WP15-B3 | | |
-| Q4 | Release customers: what does release or hold mean? | Report list only | WP09-B4 | | |
+| Q4 | Release customers: what does release or hold mean? | Report list only | WP09-B4 | Release means the customer is removed; hold means the customer is put on hold. Exact behaviour to confirm when WP09-B4 starts | 2026-12-10 |
 | Q10 | Year-end: must OPENING and LM1 carry over exactly? Must old years stay readable? | Carry over exactly. Old years stay readable | WP14-B3, WP17 | | |
-| Q11 | Due-bill check (`billduecheck.bas`): what does it check? | Warning list on the billing screen | WP09-B3 | | |
-| Q12 | Form `MEDICAL`: what is it, and is it still used? | Not built | WP01 | | |
+| Q11 | Due-bill check (`billduecheck.bas`): what does it check? | Warning list on the billing screen | WP09-B3 | Warn about the customer's bills that are due for payment | 2026-12-10 |
+| Q12 | Form `MEDICAL`: what is it, and is it still used? | Not built | WP01 | Not used. Dropped | 2026-12-10 |
 | Q13 | Leftover forms (Form1, Form3, CASH, Copy of frmreceiptentry, FrmCopy): remove? | Not built | Inventory | | |
-| Q14 | Report `frmrptpurret` (title "BILLWISE SALES"): which report? | Billwise sales | WP11-B3 | | |
-| Q15 | Receipt allocation: which bills does a receipt pay first? | Oldest first | WP09-B1 | | |
-| Q16 | Email: which SMTP account, and what is sent? | Settings field; send receipt and report PDFs when asked | WP15-B2 | | |
-| Q17 | Accounts package: format of the transfer file? | CSV: date, account code, debit, credit, narration | WP13-B1 | | |
+| Q14 | Report `frmrptpurret` (title "BILLWISE SALES"): which report? | Billwise sales | WP11-B3 | Client does not know. Build it as the legacy app does | 2026-12-10 |
+| Q15 | Receipt allocation: which bills does a receipt pay first? | Oldest first | WP09-B1 | Oldest bills first | 2026-12-10 |
+| Q16 | Email: which SMTP account, and what is sent? | Settings field; send receipt and report PDFs when asked | WP15-B2 | The shop's own Gmail account. Bills and invoices are sent as PDF | 2026-12-10 |
+| Q17 | Accounts package: format of the transfer file? | CSV: date, account code, debit, credit, narration | WP13-B1 | Client does not know. Build it as the legacy app does | 2026-12-10 |
 | Q18 | Legacy duplicate modules: which behaviour is correct? | The copy the legacy forms call most | WP02, WP05 | | |
 
 ---
