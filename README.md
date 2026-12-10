@@ -10,6 +10,7 @@ Developers: **Abhay** (Developer 1) and **Aby** (Developer 2).
 |---|---|
 | `CLAUDE.md` | Rules for working on this repo, including with Claude (Abhay) |
 | `AGENTS.md` | The same rules for Codex (Aby), plus what is already built and what not to touch |
+| `docs/HANDOFF.md` | News and to-dos between the two developers. Read it after every pull |
 | `docs/SRS.md` | What the system must do, and the decisions still open (section 11) |
 | `docs/TRACKER.md` | What to build, in which order, and who builds it. Start with "Start here" |
 | `docs/DECISIONS.md` | Open decisions for the owners and the client, and which tasks each one blocks |
@@ -45,7 +46,7 @@ Developers: **Abhay** (Developer 1) and **Aby** (Developer 2).
 
 ## Daily workflow
 
-1. **Pull** `develop`: `git checkout develop` then `git pull`.
+1. **Pull** `develop`: `git checkout develop` then `git pull`. Then read your section of `docs/HANDOFF.md`.
 2. **Pick your task** in `docs/TRACKER.md`. Only tasks with your name are yours.
 3. **Branch**: `git checkout -b wp/01-security` (use the number and name of your work package).
 4. **Build and test**: `pytest` and `ruff check .` must pass before each commit.
