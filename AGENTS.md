@@ -76,8 +76,12 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 | `tests/conftest.py` | `engine`, `session`: empty database. `migrated_engine`, `migrated_session`: the real schema, built by running every migration | Model and service tests use `migrated_session` |
 | `tests/core/db/test_migrations.py` | Guard tests: one migration head, and the migrations must match the models | If this fails, your model and your migration disagree. Fix them; do not change the test |
 | `pyproject.toml` | Ruff setting: `alembic` is the library, not our `alembic/` folder | Do not add other settings without agreement |
+| `pharmacy/common/errors.py` | `BusinessError` and its types: `InvalidInput`, `NotFound`, `NotAllowed`, `LoginFailed`, `AccountLocked`, `AccountInactive`. Each carries a plain-language `message` | Services raise these for anything the user must see. Add new types here; never create a second errors file |
+| `pharmacy/services/security/` | `passwords.py` (hashing), `auth.py` (`login`, `can_open`), `users.py` (user management, `create_first_administrator`) | WP01-T1 builds on `create_first_administrator()`; do not rewrite it |
+| Service pattern (`users.py`) | Each service function takes a `Session`, does one unit of work, and commits, or rolls back on any error | Follow the same pattern in every new service |
+| `tests/core/security/conftest.py` | Lowers password hashing rounds so tests stay fast, plus an `admin` fixture | Reuse it; do not hash at full strength in tests |
 
-**Coming next from Abhay (WP01-B2, in progress):** `pharmacy/common/errors.py` (business error types with plain-language messages), password hashing, login and lockout, a user management service, and a first-run helper that creates the first administrator. Once merged, use these error types; do not create a second errors file. If a task of Aby's needs them before then, ask Abhay.
+**Coming next from Abhay (WP01-B3):** the activity log service, `log(user, screen, action)` in `pharmacy/services/security/activity.py`. Every service that saves or cancels a business document must call it (CLAUDE.md rule 10). Until it is merged, leave a `# TODO WP01-B3: log` comment where the call will go.
 
 ## 5. How to add a table
 
@@ -99,7 +103,7 @@ Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 - **Several PCs later (D1, Q7).** One PC now, maybe two later. Keep code portable: SQLAlchemy only, no SQLite-only features in services, and document numbers issued inside a transaction.
 - **Printing (D9):** an ordinary A4 printer. Everything prints on A4. No dot-matrix or thermal layouts.
 - **Receipts pay the oldest bills first (Q15).** The due-bill check warns about bills due for payment (Q11).
-- **Login lockout (D14, being recorded in WP01-B2):** 5 wrong passwords in a row lock the account until an administrator unlocks it. The last active administrator is never locked.
+- **Login lockout and passwords (D14):** 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters.
 - **Duplicated legacy logic (Q18):** follow the newer copy.
 - **Email (Q16):** the shop's own Gmail. Bills and invoices go out as PDF.
 

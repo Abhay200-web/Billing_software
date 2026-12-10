@@ -3,10 +3,13 @@
 import re
 
 import pytest
+from alembic import command
 from sqlalchemy import delete, func, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 
+from pharmacy.db.engine import create_db_engine
 from pharmacy.db.models.security import User, UserAccess
+from tests.conftest import alembic_config
 
 
 def make_user(username: str = "admin", **fields) -> User:
@@ -117,5 +120,22 @@ def test_migration_creates_both_tables(migrated_engine):
         "is_active",
         "is_administrator",
         "failed_login_count",
+        "is_locked",
         "created_at",
     }
+
+
+def test_username_rule_survives_undoing_the_lock_migration(db_url):
+    """Undoing wp01_user_lock rebuilds the table; the lower(username) index stays."""
+    config = alembic_config(db_url)
+    command.upgrade(config, "head")
+    command.downgrade(config, "wp01_users")
+    engine = create_db_engine(db_url)
+    try:
+        with engine.connect() as connection:
+            names = connection.execute(
+                text("SELECT name FROM sqlite_master WHERE type = 'index'")
+            ).scalars()
+            assert "uq_users_username_lower" in set(names)
+    finally:
+        engine.dispose()
