@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.1 (Python + SQLite; draft until client sign-off) |
+| Version | 2.2 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-10 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -480,7 +480,7 @@ Each question has a default assumption. The build proceeds on the default until 
 |---|---|---|---|---|---|
 | Q1 | KFC flag: what it stands for and when the cess applies | Flag set per BR-09 when cess setting is on | WP7 | | Open |
 | Q2 | Viva transfer: what is transferred and to whom | Build as legacy code reads (reset T1/T2 counters, report) | WP13 | Money received by bank account transfer | Answered 2026-12-10 |
-| Q3 | E-Return: who receives `ESALES.XLS`, and what format | Generate the file; no sending | WP15 | | Open |
+| Q3 | E-Return: who receives `ESALES.XLS`, and what format | Generate the file; no sending | WP15 | Client does not know. Not built for now; a change request if asked | Deferred 2026-12-10 |
 | Q4 | Release customers: meaning of release or hold | Report list only; no billing block | WP9 | Release removes the customer; hold puts the customer on hold. Details to confirm at WP09-B4 | Answered 2026-12-10 |
 | Q5 | Credit limit: does billing block a customer over the limit | Warn only, do not block | WP7, WP9 | | Open |
 | Q6 | OrderPro handheld app: in scope or kept as-is | Keep the CSV export only (FR-SYS-02, FR-INT-06) | WP15 | Still in use; keep the export | Answered 2026-12-10 |
@@ -495,7 +495,7 @@ Each question has a default assumption. The build proceeds on the default until 
 | Q15 | Receipt allocation: which bills does a receipt pay first | Oldest bills first | WP9 | Oldest bills first | Answered 2026-12-10 |
 | Q16 | Email: which SMTP account, and what is sent | Settings field; send receipt and report PDFs when asked | WP15 | The shop's own Gmail; bills and invoices sent as PDF | Answered 2026-12-10 |
 | Q17 | Accounts package: format of the accounts transfer file | CSV with date, account code, debit, credit, narration | WP13 | Client does not know; build as the legacy app does | Answered 2026-12-10 |
-| Q18 | Legacy duplicate modules (PublicFunction and publicfunctions, GlobalValues and globalvariables): which behaviour is correct | Use the copy the legacy forms call most | WP2, WP5 | | Open |
+| Q18 | Legacy duplicate modules (PublicFunction and publicfunctions, GlobalValues and globalvariables): which behaviour is correct | Use the copy the legacy forms call most | WP2, WP5 | Follow the newer copy | Answered 2026-12-10 |
 
 Any feature the client removes must be recorded here, with the date and the client's written approval.
 

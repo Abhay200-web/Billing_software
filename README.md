@@ -8,7 +8,8 @@ Developers: **Abhay** (Developer 1) and **Aby** (Developer 2).
 
 | Read | Why |
 |---|---|
-| `CLAUDE.md` | Rules for working on this repo, including with Claude |
+| `CLAUDE.md` | Rules for working on this repo, including with Claude (Abhay) |
+| `AGENTS.md` | The same rules for Codex (Aby), plus what is already built and what not to touch |
 | `docs/SRS.md` | What the system must do, and the decisions still open (section 11) |
 | `docs/TRACKER.md` | What to build, in which order, and who builds it. Start with "Start here" |
 | `docs/DECISIONS.md` | Open decisions for the owners and the client, and which tasks each one blocks |
@@ -21,7 +22,7 @@ Developers: **Abhay** (Developer 1) and **Aby** (Developer 2).
 ## Setup (first day, on each PC)
 
 1. Install Python 3.11 (64-bit) from python.org. Tick "Add python.exe to PATH".
-2. Install the Microsoft Access Database Engine 64-bit driver (needed only for the migration).
+2. Optional: the Microsoft Access Database Engine 64-bit driver. There is no data migration (decision Q9); the driver is needed only to read legacy copies for anonymised test examples (WP00-7, Abhay).
 3. Clone the repo and switch to `develop`:
    ```
    git clone <repo-url>
