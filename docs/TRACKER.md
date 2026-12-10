@@ -47,13 +47,13 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP00-1** `Abhay`: Create the repository skeleton.
   - Do: create the folders in `FOLDER_STRUCTURE.md`, add `.gitignore`, `README.md`, `CLAUDE.md`, `requirements.txt`, `requirements-dev.txt`, `alembic.ini`, and the `docs/` files. Push to `develop`.
   - Done when: Aby can clone the repo and see every file listed in `FOLDER_STRUCTURE.md`.
-- [ ] **WP00-2** `Aby`: Create the Python environment and the app skeleton.
+- [x] **WP00-2** `Aby`: Create the Python environment and the app skeleton.
   - Do: create `.venv` with Python 3.11 (64-bit). Install `requirements-dev.txt`. Create the `pharmacy` package with `__main__.py` that opens an empty PySide6 window.
   - Done when: `python -m pharmacy` opens the window on both PCs.
 - [x] **WP00-3** `Abhay`: Set up the database and migrations.
   - Do: create `pharmacy/db/engine.py` (SQLite file path from Settings, foreign keys on, WAL mode). Run `alembic init` against it. Create the empty first migration.
   - Done when: `alembic upgrade head` creates an empty database file in the data folder.
-- [ ] **WP00-4** `Aby`: Set up continuous integration.
+- [x] **WP00-4** `Aby`: Set up continuous integration.
   - Do: GitHub Actions workflow that installs `requirements-dev.txt`, runs `ruff check`, `ruff format --check`, and `pytest` on every PR to `develop`.
   - Done when: a deliberately failing test makes the PR check fail.
 - [ ] **WP00-5** `Abhay`: Protect the `develop` branch.
