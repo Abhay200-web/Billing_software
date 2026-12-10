@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.2 (Python + SQLite; draft until client sign-off) |
+| Version | 2.3 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-10 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -101,7 +101,7 @@ Each requirement has an ID. The prefix is the module. "Legacy" points to the for
 
 | ID | Requirement | Legacy |
 |---|---|---|
-| FR-SEC-01 | The user logs in with username and password. Failed attempts are logged. | frmLogin, Logging.bas |
+| FR-SEC-01 | The user logs in with username and password. Failed attempts are logged. Lockout and password length follow decision D14. | frmLogin, Logging.bas |
 | FR-SEC-02 | Administrators see all screens. Restricted users see only the screens granted to them. | frmnewuser, frmOnewuser, FRMoUSER |
 | FR-SEC-03 | Passwords are stored as salted hashes (PBKDF2-HMAC-SHA256, from Python's standard library `hashlib`). The legacy shift cipher is not used. | PublicFunction.bas (Encryptpassword, decryptpassword) |
 | FR-SEC-04 | Administrators can create, edit, and deactivate users, and set the administrator flag and screen access. | frmnewuser, frmOnewuser |
@@ -471,6 +471,7 @@ The owner-facing list, with the tasks each item blocks, is `docs/DECISIONS.md`. 
 | D9 | Printer and modem models | Needed before WP15 and the final printing tests | Printer decided 2026-12-10: ordinary A4 colour printer. Modem open |
 | D10 | Repo visibility | Private GitHub repo. GitHub Actions free tier is enough | Decided 2026-12-07 |
 | D11 | PySide6 licence (LGPL) | Confirm the distribution terms are acceptable for a closed shop product | Open |
+| D14 | Login lockout and password length | 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters | Decided 2026-12-10 |
 
 ### 11.2 Client questions
 

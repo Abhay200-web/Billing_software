@@ -30,6 +30,7 @@ These block the first tasks in `TRACKER.md` ("Start here").
 | D9 | Printer and GSM modem models | Client to give the make and model of the thermal or dot-matrix printer, and the GSM modem if SMS is wanted | Both, with the client | WP15-B1, WP18-3 | Printer: an ordinary A4 colour printer. Everything prints on A4 through Windows printing; no dot-matrix or thermal layouts. GSM modem: not asked yet | 2026-12-10 (printer only) |
 | D11 | PySide6 licence check | PySide6 is LGPL. Check the terms for a closed shop product before shipping | Abhay | WP18-4 (installer) | | |
 | D7 | Installer approach | PyInstaller bundle, wrapped with Inno Setup | Aby | WP18-4 | | |
+| D14 | Login lockout and password length | 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters | Abhay | WP01-B2 | Agreed as recommended | 2026-12-10 |
 
 ---
 

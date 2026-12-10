@@ -99,7 +99,7 @@ Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 - **Several PCs later (D1, Q7).** One PC now, maybe two later. Keep code portable: SQLAlchemy only, no SQLite-only features in services, and document numbers issued inside a transaction.
 - **Printing (D9):** an ordinary A4 printer. Everything prints on A4. No dot-matrix or thermal layouts.
 - **Receipts pay the oldest bills first (Q15).** The due-bill check warns about bills due for payment (Q11).
-- **Login lockout (D14, being recorded in WP01-B2):** 5 wrong passwords in a row lock the account until an administrator unlocks it. The last active administrator is never locked.
+- **Login lockout and passwords (D14):** 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters.
 - **Duplicated legacy logic (Q18):** follow the newer copy.
 - **Email (Q16):** the shop's own Gmail. Bills and invoices go out as PDF.
 

@@ -54,6 +54,7 @@ NewApp/
 │   │   ├── security/
 │   │   │   ├── passwords.py               PBKDF2 hashing (WP01-B2)
 │   │   │   ├── auth.py                    Login, lockout, access checks (WP01-B2)
+│   │   │   ├── users.py                   User management for administrators, first-run administrator (WP01-B2)
 │   │   │   └── activity.py                Activity log writer (WP01-B3)
 │   │   ├── settings.py                    Typed settings reader and defaults (WP02-B1)
 │   │   ├── numbering.py                   Document number counters (WP02-B2)
