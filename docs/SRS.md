@@ -3,8 +3,8 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.0 (Python + SQLite; draft until client sign-off) |
-| Date | 2026-12-07 |
+| Version | 2.1 (Python + SQLite; draft until client sign-off) |
+| Date | 2026-12-10 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
 | Legacy system | `Pharmacy.exe`, VB6 + Microsoft Access (`.MDB`), 167 forms, 12 standard modules |
@@ -71,8 +71,8 @@ Every user has a username and a password. Passwords are never stored in a readab
 ### 2.3 Operating environment
 - Windows 10 or 11, 64-bit
 - Python 3.11 runtime, bundled in the installer (the client does not install Python)
-- SQLite database file, on the shop PC, in the data folder set in Settings (default `C:\ProgramData\PrincipBilling\`)
-- Laser A4 printer; dot-matrix or small thermal printer (ESC/POS) where the client uses them
+- SQLite database file, on the shop PC, in the data folder chosen on first run and kept in Settings (suggested: `Billing Software` on the first drive that is not the Windows drive, decision D8)
+- An ordinary A4 printer (colour or laser) through Windows printing. No dot-matrix or thermal layouts (decision D9)
 - GSM modem on a serial port, optional (SMS)
 - Internet connection only for the Google Drive backup. All other features work offline.
 
@@ -87,7 +87,7 @@ Multi-PC use: SQLite is a single-file database. It is safe for one PC. Several P
 
 ### 2.5 Assumptions and dependencies
 - The client provides the answers in section 11.2, or the default assumption in that table is used until they answer.
-- The legacy `.MDB` copies in the REDIS folder are the data to migrate (section 6.3).
+- The new software starts with an empty database. The shop types in all data; nothing is migrated from the `.MDB` files (decision Q9).
 - The sample printed bills are used as visual references for printed layouts (printing is tested last).
 - The legacy behaviour is correct unless the client says otherwise. Where the legacy code is buggy (feature doc section 7), the client decides.
 
@@ -376,7 +376,9 @@ Important for the client: the backup password is required for restore. If it is 
 
 The full legacy table and column list is in `legacy-schema.md`. The table-by-table mapping is written in WP17-B1 (`docs/migration-map.md`).
 
-### 6.3 Legacy data files (for migration only)
+### 6.3 Legacy data files (reference only)
+These files are not migrated (decision Q9): the new software starts empty. They are read, from copies, only to understand behaviour and to make anonymised test examples (WP00-7).
+
 The current year is `REDIS\REDIS\DATAS.MDB`. Financial years are in separate files:
 
 | File | Period (from bill dates) | Bills |
@@ -458,16 +460,16 @@ The owner-facing list, with the tasks each item blocks, is `docs/DECISIONS.md`. 
 
 | # | Decision | Recommendation | Status |
 |---|---|---|---|
-| D1 | Single PC or several PCs | Start with one PC (SQLite is safe there). If several PCs are needed, one PC runs the app as the database host, or move to a server database later | Open (needs Q7 answer) |
-| D2 | Backup password: who holds it, and how it is handed over | Admin keeps it in a password manager and a sealed note at the shop. Losing it means the Drive backup cannot be opened | Open |
-| D3 | Google Cloud project owner | One developer creates the project and OAuth client, using the shop's own Google account if possible, and shares the client ID file securely | Open |
+| D1 | Single PC or several PCs | Start with one PC (SQLite is safe there). If several PCs are needed, one PC runs the app as the database host, or move to a server database later | Decided 2026-12-10: one PC at go-live; code kept portable for a server database if a second PC is added |
+| D2 | Backup password: who holds it, and how it is handed over | Admin keeps it in a password manager and a sealed note at the shop. Losing it means the Drive backup cannot be opened | Decided 2026-12-10: written in the shop's own book |
+| D3 | Google Cloud project owner | One developer creates the project and OAuth client, using the shop's own Google account if possible, and shares the client ID file securely | Decided 2026-12-10: the shop's Gmail account (we create one if needed) |
 | D4 | Google consent screen: "In production" | Yes, set before go-live, to avoid 7-day token expiry | Open (confirm Google's current rules at setup) |
 | D5 | Backup retention | Keep the latest 12 Drive backups (FR-BKP-08) | Open |
 | D6 | Python version | 3.11 (installed here; matches the bundled runtime) | Proposed |
 | D7 | Installer approach | PyInstaller bundle, wrapped by Inno Setup | Proposed |
-| D8 | Default data folder | `C:\ProgramData\PrincipBilling\` | Proposed |
-| D9 | Printer and modem models | Needed before WP15 and the final printing tests | Open |
-| D10 | Repo visibility | Private GitHub repo. GitHub Actions free tier is enough | Proposed |
+| D8 | Default data folder | Asked on first run. Suggested: `Billing Software` on the first drive that is not the Windows drive (`D:\Billing Software\` on the shop PC). Never the client's name | Decided 2026-12-10 |
+| D9 | Printer and modem models | Needed before WP15 and the final printing tests | Printer decided 2026-12-10: ordinary A4 colour printer. Modem open |
+| D10 | Repo visibility | Private GitHub repo. GitHub Actions free tier is enough | Decided 2026-12-07 |
 | D11 | PySide6 licence (LGPL) | Confirm the distribution terms are acceptable for a closed shop product | Open |
 
 ### 11.2 Client questions
@@ -477,22 +479,22 @@ Each question has a default assumption. The build proceeds on the default until 
 | # | Question | Default until answered | Affects | Answer | Status |
 |---|---|---|---|---|---|
 | Q1 | KFC flag: what it stands for and when the cess applies | Flag set per BR-09 when cess setting is on | WP7 | | Open |
-| Q2 | Viva transfer: what is transferred and to whom | Build as legacy code reads (reset T1/T2 counters, report) | WP13 | | Open |
+| Q2 | Viva transfer: what is transferred and to whom | Build as legacy code reads (reset T1/T2 counters, report) | WP13 | Money received by bank account transfer | Answered 2026-12-10 |
 | Q3 | E-Return: who receives `ESALES.XLS`, and what format | Generate the file; no sending | WP15 | | Open |
-| Q4 | Release customers: meaning of release or hold | Report list only; no billing block | WP9 | | Open |
+| Q4 | Release customers: meaning of release or hold | Report list only; no billing block | WP9 | Release removes the customer; hold puts the customer on hold. Details to confirm at WP09-B4 | Answered 2026-12-10 |
 | Q5 | Credit limit: does billing block a customer over the limit | Warn only, do not block | WP7, WP9 | | Open |
-| Q6 | OrderPro handheld app: in scope or kept as-is | Keep the CSV export only (FR-SYS-02, FR-INT-06) | WP15 | | Open |
-| Q7 | How many PCs use the database at the same time | One PC | WP0, D1 | | Open |
-| Q8 | Which invoice fields are legally required (GST invoice) | Legacy GST invoice fields | WP7, WP16 | | Open |
-| Q9 | Which `.MDB` files are the real data, and what are the `XXDATAS*`, `START`, `OLD DATAS`, `1.MDB` copies | Migrate only the financial-year files in section 6.3 | WP17 | | Open |
+| Q6 | OrderPro handheld app: in scope or kept as-is | Keep the CSV export only (FR-SYS-02, FR-INT-06) | WP15 | Still in use; keep the export | Answered 2026-12-10 |
+| Q7 | How many PCs use the database at the same time | One PC | WP0, D1 | One PC now, maybe a second later | Answered 2026-12-10 |
+| Q8 | Which invoice fields are legally required (GST invoice) | Legacy GST invoice fields | WP7, WP16 | Abhay will show the invoice; decide then | Open |
+| Q9 | Which `.MDB` files are the real data, and what are the `XXDATAS*`, `START`, `OLD DATAS`, `1.MDB` copies | Migrate only the financial-year files in section 6.3 | WP17 | Client does not know. Start with an empty database; the shop types in all data. No migration | Answered 2026-12-10 (client to confirm in writing) |
 | Q10 | Year-end: must OPENING and LM1 carry over exactly, and must old years stay readable | Carry over exactly; old years stay readable through the migrated history | WP14, WP17 | | Open |
-| Q11 | Due-bill check (`billduecheck.bas`): what does it check, and when is it shown | Show a warning list on the billing screen | WP9 | | Open |
-| Q12 | Form `MEDICAL` ("Medical Shop Management"): purpose, and still used? | Not built | WP1 | | Open |
+| Q11 | Due-bill check (`billduecheck.bas`): what does it check, and when is it shown | Show a warning list on the billing screen | WP9 | Warn about bills that are due for payment | Answered 2026-12-10 |
+| Q12 | Form `MEDICAL` ("Medical Shop Management"): purpose, and still used? | Not built | WP1 | Not used | Removed 2026-12-10 (client to confirm in writing) |
 | Q13 | Leftover forms (Form1, Form3, CASH, Copy of frmreceiptentry, FrmCopy): can they be removed? | Not built | Inventory | | Open |
-| Q14 | Report `frmrptpurret` (title "BILLWISE SALES"): which report is it? | Built as billwise sales | WP11 | | Open |
-| Q15 | Receipt allocation: which bills does a receipt pay first | Oldest bills first | WP9 | | Open |
-| Q16 | Email: which SMTP account, and what is sent | Settings field; send receipt and report PDFs when asked | WP15 | | Open |
-| Q17 | Accounts package: format of the accounts transfer file | CSV with date, account code, debit, credit, narration | WP13 | | Open |
+| Q14 | Report `frmrptpurret` (title "BILLWISE SALES"): which report is it? | Built as billwise sales | WP11 | Client does not know; build as the legacy app does | Answered 2026-12-10 |
+| Q15 | Receipt allocation: which bills does a receipt pay first | Oldest bills first | WP9 | Oldest bills first | Answered 2026-12-10 |
+| Q16 | Email: which SMTP account, and what is sent | Settings field; send receipt and report PDFs when asked | WP15 | The shop's own Gmail; bills and invoices sent as PDF | Answered 2026-12-10 |
+| Q17 | Accounts package: format of the accounts transfer file | CSV with date, account code, debit, credit, narration | WP13 | Client does not know; build as the legacy app does | Answered 2026-12-10 |
 | Q18 | Legacy duplicate modules (PublicFunction and publicfunctions, GlobalValues and globalvariables): which behaviour is correct | Use the copy the legacy forms call most | WP2, WP5 | | Open |
 
 Any feature the client removes must be recorded here, with the date and the client's written approval.

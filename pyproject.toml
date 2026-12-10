@@ -1,0 +1,5 @@
+# Tool settings only. Packages are listed in requirements.txt and requirements-dev.txt.
+
+[tool.ruff.lint.isort]
+# The repo has an alembic/ folder (migrations); the alembic import is the library.
+known-third-party = ["alembic"]
