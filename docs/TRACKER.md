@@ -77,7 +77,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP01-B1** `Abhay`: Users and roles.
   - Do: SQLAlchemy models `User` (username, password hash, active flag, administrator flag) and `UserAccess` (user, screen code, allowed flag) in `pharmacy/db/models/security.py`. Alembic migration named `wp01_users`.
   - Done when: an administrator can be created and a restricted user gets access rows.
-- [ ] **WP01-B2** `Abhay`: Password hashing and login.
+- [x] **WP01-B2** `Abhay`: Password hashing and login.
   - Do: `pharmacy/services/security/passwords.py` with PBKDF2-HMAC-SHA256 from `hashlib` (FR-SEC-03). `auth.py` checks username, password, and active flag, and counts failed attempts (lockout: decision D14). `users.py`: user management service for administrators (FR-SEC-04): create, change password, switch on or off, administrator flag, screen access, unlock, and a first-run helper for the first administrator. Do not reuse the legacy cipher.
   - Done when: tests cover correct, wrong, inactive, and locked-out users, and the user management rules.
 - [ ] **WP01-B3** `Abhay`: Activity log service.

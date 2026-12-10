@@ -22,8 +22,9 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(default=True)
     is_administrator: Mapped[bool] = mapped_column(default=False)
-    # Wrong passwords in a row; WP01-B2 uses it for lockout.
+    # Wrong passwords in a row, and the lock they cause (decision D14).
     failed_login_count: Mapped[int] = mapped_column(default=0)
+    is_locked: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[dt.datetime] = mapped_column(LocalDateTime, default=local_now)
 
     access: Mapped[list[UserAccess]] = relationship(
