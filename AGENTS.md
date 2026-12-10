@@ -1,0 +1,132 @@
+# AGENTS.md: rules for Codex and other AI coding agents
+
+Read this file first, every session. It is for **Codex**, which **Aby (Developer 2)** uses. Abhay (Developer 1) uses Claude, which reads `CLAUDE.md`. Both files hold the same rules, so both tools build the project the same way.
+
+## 0. Who you work for, and what to read
+
+- You are working with **Aby (Developer 2)**. Work **only on tasks marked `Aby`** (or `Both`) in `docs/TRACKER.md`.
+- Read, in this order:
+  1. this file,
+  2. `CLAUDE.md`: every rule there applies to you too. Where it says "Claude", read "you".
+  3. `docs/TRACKER.md`: the tasks, and who owns each one,
+  4. `docs/DECISIONS.md`: what is decided, what is still open, and which tasks each open item blocks,
+  5. `docs/SRS.md`: the requirements (FR-, BR- and NFR- IDs),
+  6. `docs/FOLDER_STRUCTURE.md`: where each file goes.
+- Business rules come from those files, never from memory or guesswork. If something is not written there, **stop and ask Aby**. Do not invent a rule.
+
+## 1. Never do these
+
+| # | Never | Why |
+|---|---|---|
+| 1 | Commit or push to `develop` or `main`, or merge anything. Push a branch or open a PR only when Aby asks | Every change goes through a reviewed PR. Abhay reviews Aby's PRs |
+| 2 | Work on, edit, or tick a task owned by **Abhay** | Each developer ticks only their own tasks |
+| 3 | Tick a task that is not finished and tested | Ticked means: code written, tests pass, ruff clean |
+| 4 | Use `float` for money | Money is integer **paise**. Converting and rounding happen only in `pharmacy/common/money.py` (WP02-B3) |
+| 5 | Write SQL as text (f-strings, `+`, `%`, `text()` built from input) in app code | Use SQLAlchemy ORM or Core expressions only |
+| 6 | Write a fixed path (`C:\`, `D:\`, `E:\`, a user name) in code | Paths come from Settings or `pharmacy/db/engine.py`. A test checks the database code; WP02-B1 adds the check for all of `pharmacy/` |
+| 7 | Put business rules in `pharmacy/ui/` | The UI calls services. Services hold the rules. No PySide6 import in `services/` |
+| 8 | Edit, move, or delete anything in the legacy folder (`REDIS\`), or copy legacy VB6 code into `pharmacy/` | The legacy folder is read only, for understanding behaviour |
+| 9 | Commit client data: `.mdb`, real bills, real names, GSTINs, phone numbers, passwords, tokens, `credentials.json` | Client data never goes into git. Check `git status` before every commit |
+| 10 | Use the client's name in code, folders, or file names | The product name is **Billing Software** |
+| 11 | Edit a migration that is already merged into `develop` | Add a new migration instead. Merged ones may have run on someone's database |
+| 12 | Add, remove, or upgrade a package, or change the stack (Python 3.11, PySide6, SQLite, SQLAlchemy 2, Alembic, pytest, ruff) | That needs a decision by both developers (SRS 11.1) |
+| 13 | Change `CLAUDE.md`, `AGENTS.md`, `docs/SRS.md`, or `docs/DECISIONS.md` rules on your own | Both developers agree first |
+| 14 | Decide an open item in `docs/DECISIONS.md`, or build the part of a task it blocks | Build the rest, and say what was left out and why |
+| 15 | Add `Co-authored-by` lines, or AI tool names, to commits or PRs | Commits are authored by Aby's own git name and email only |
+| 16 | Skip, delete, or weaken a failing test to make the build pass | Fix the code, or ask |
+| 17 | Use `print()` in app code | Use `logging` |
+| 18 | Call Google APIs in tests | Use the fake client in `tests/backup/` |
+| 19 | Edit a shared file without Aby first telling Abhay (section 3) | Two people editing a shared file at once causes conflicts |
+
+## 2. Git workflow
+
+1. `git checkout develop` and `git pull` before starting a task.
+2. Create a branch: `wp/<nn>-<name>`, for example `wp/02-settings`.
+3. Build the task and its tests together. Every business rule has a test, in the same commit.
+4. Before every commit, all three must pass. Fix failures; never skip them:
+   ```
+   ruff check .
+   ruff format --check .
+   pytest
+   ```
+5. The commit message starts with the task ID: `WP02-B1: add settings table and reader`.
+6. In the **same commit**, tick only Aby's finished task in `docs/TRACKER.md` (`[ ]` to `[x]`).
+7. One task per commit where possible. Keep commits small.
+8. Push **the branch only**, and only when Aby asks. Aby opens the PR into `develop`. Abhay reviews it.
+
+## 3. Shared files: announce before editing
+
+Only one developer edits these at a time. Before changing one, Aby tells Abhay in chat. Merge the same day.
+
+- `pharmacy/db/engine.py`, `pharmacy/db/base.py`, `alembic/env.py`
+- `pharmacy/common/` (every file: `money.py`, `dates.py`, `errors.py`, ...)
+- `alembic/versions/` (new migrations: see section 5)
+- `tests/conftest.py`
+- `pharmacy/ui/app.py`, `pharmacy/ui/main_window.py`, `pharmacy/ui/common/` (Phase 4)
+
+## 4. What already exists: use it, do not rebuild it
+
+| Where | What | How to use it |
+|---|---|---|
+| `pharmacy/db/engine.py` | `create_db_engine(url)`, `make_session_factory(engine)`, `database_url(folder)`, `suggest_data_folder()` | Every SQLite connection gets foreign keys on and WAL mode. Never create an engine any other way |
+| `pharmacy/db/engine.py` | Data folder: `Billing Software` on the first local disk that is not the Windows drive (decision D8) | During development, set the environment variable `BILLING_DATA_DIR` to a scratch folder, so `alembic upgrade head` does not create the real data folder |
+| `pharmacy/db/base.py` | `Base` (every model inherits it), a fixed constraint naming convention, `LocalDateTime` column type, `local_now()` | Every date-time column uses `LocalDateTime` with `default=local_now`. It is stored as `YYYY-MM-DD HH:MM:SS` shop time (NFR-DAT-03) |
+| `pharmacy/db/models/security.py` | `User`, `UserAccess` (WP01-B1) | Reference users by `users.id` |
+| `pharmacy/db/models/__init__.py` | Imports every model module | Add your new model module here, or Alembic will not see it |
+| `tests/conftest.py` | `engine`, `session`: empty database. `migrated_engine`, `migrated_session`: the real schema, built by running every migration | Model and service tests use `migrated_session` |
+| `tests/core/db/test_migrations.py` | Guard tests: one migration head, and the migrations must match the models | If this fails, your model and your migration disagree. Fix them; do not change the test |
+| `pyproject.toml` | Ruff setting: `alembic` is the library, not our `alembic/` folder | Do not add other settings without agreement |
+
+**Coming next from Abhay (WP01-B2, in progress):** `pharmacy/common/errors.py` (business error types with plain-language messages), password hashing, login and lockout, a user management service, and a first-run helper that creates the first administrator. Once merged, use these error types; do not create a second errors file. If a task of Aby's needs them before then, ask Abhay.
+
+## 5. How to add a table
+
+1. Pull `develop` first, so your migration goes on top of the newest one.
+2. Write the model in the right file of `pharmacy/db/models/` (see `FOLDER_STRUCTURE.md`). Add the module to `pharmacy/db/models/__init__.py`.
+3. Money columns are `Integer`, and the name ends in `_paise`. Date-times use `LocalDateTime`.
+4. Generate the migration, with the file and revision named `wp<nn>_<name>`:
+   ```
+   alembic revision --autogenerate -m "settings and counters" --rev-id wp02_settings
+   ```
+5. Read the generated file and tidy it. Autogenerate **cannot** see expression indexes on SQLite (for example `lower(name)`): write those by hand, like `alembic/versions/wp01_users.py`.
+6. Run `pytest`. The guard tests check that there is one head and that migrations match the models.
+
+## 6. Decisions already made (do not contradict them)
+
+Full list in `docs/DECISIONS.md`. The ones that change how code is written:
+
+- **No data migration (Q9).** The new software starts with an **empty database**, and the shop types everything in. Do not build the `.MDB` import (WP17). Dropping WP17 from the tracker still needs both developers' agreement. You do not need the Access driver.
+- **Several PCs later (D1, Q7).** One PC now, maybe two later. Keep code portable: SQLAlchemy only, no SQLite-only features in services, and document numbers issued inside a transaction.
+- **Printing (D9):** an ordinary A4 printer. Everything prints on A4. No dot-matrix or thermal layouts.
+- **Receipts pay the oldest bills first (Q15).** The due-bill check warns about bills due for payment (Q11).
+- **Login lockout (D14, being recorded in WP01-B2):** 5 wrong passwords in a row lock the account until an administrator unlocks it. The last active administrator is never locked.
+- **Duplicated legacy logic (Q18):** follow the newer copy.
+- **Email (Q16):** the shop's own Gmail. Bills and invoices go out as PDF.
+
+## 7. Do not build (dropped or deferred)
+
+- WP17 data migration (Q9), and the `MEDICAL` form (Q12).
+- E-return file `ESALES.XLS` (Q3): deferred. It becomes a change request only if the client asks.
+- KFC cess (Q1): open. It is probably the Kerala Flood Cess, which ended in 2021. Do not build it until it is decided.
+- Credit limit (Q5): open. "Warn only" is the default until decided. Do not build a block.
+
+## 8. Handoffs and open points for Aby's tasks
+
+- **Your Phase 0 tasks first:** WP00-2 (environment, plus an empty PySide6 window from `python -m pharmacy`) and WP00-4 (GitHub Actions CI: ruff check, ruff format --check, pytest on every PR to `develop`).
+- **WP02-B1 (settings):** the data folder the user picks on first run must be remembered **outside** the database, because the database file lives inside that folder. Agree the approach with Abhay before building it.
+- **WP02-B3 (money):** this module is the only place rounding happens (half-up, BR-03, BR-04). Everyone else depends on it, so build it early.
+- **WP01-T1:** starts after Abhay's WP01-B2 and WP01-B3 are merged. Build on the first-run helper from WP01-B2; do not rewrite it.
+- **The store master is listed twice:** in WP03-B2 (Abhay) and in WP03-B4 (Aby). Agree who builds it before starting WP03-B4.
+- **Opening stock and opening balances:** needed because the shop starts empty (Q9). The tasks are not in the tracker yet. Wait until both developers agree.
+
+## 9. When something is unclear
+
+1. Look in `docs/SRS.md` (FR, BR and NFR IDs) and `docs/DECISIONS.md`.
+2. A client question (SRS 11.2) still open: use the written default, and mark the code `# ASSUMPTION Q5: warn only; see SRS 11.2`.
+3. An internal decision (SRS 11.1) still open: do not decide. Ask Aby.
+4. The legacy behaviour and the SRS disagree: say so, and ask.
+5. You cannot run the tests (for example, packages are not installed): say so. Never commit untested work.
+
+## 10. Keeping this file current
+
+When a rule, a shared helper, or a decision changes, update `AGENTS.md` and `CLAUDE.md` in the same commit, so both tools follow the same rules.

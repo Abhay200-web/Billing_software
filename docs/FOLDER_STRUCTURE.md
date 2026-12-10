@@ -5,7 +5,9 @@ The GitHub repository root is the `NewApp` folder. Paths below are relative to t
 ```
 NewApp/
 ├── README.md                              How to start and the team workflow
-├── CLAUDE.md                              Rules for AI-assisted work in this repo (read first)
+├── CLAUDE.md                              Rules for AI-assisted work in this repo (read first; Claude)
+├── AGENTS.md                              The same rules for Codex, plus what exists and what not to touch
+├── pyproject.toml                         Tool settings only (ruff)
 ├── requirements.txt                       Runtime packages
 ├── requirements-dev.txt                   Runtime plus test, lint, and packaging tools
 ├── alembic.ini                            Alembic configuration (WP00-3)
