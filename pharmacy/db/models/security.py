@@ -1,7 +1,8 @@
-"""Users and screen access (WP01-B1, FR-SEC-02, FR-SEC-04).
+"""Users, screen access, and the activity log (WP01, FR-SEC-02 to FR-SEC-06).
 
 Administrators see every screen. A restricted user sees only the screens with
-an allowed row in user_access. The activity log table is added in WP01-B3.
+an allowed row in user_access. activity_log records who did what, on which
+screen, and when (WP01-B3).
 """
 
 from __future__ import annotations
@@ -46,3 +47,23 @@ class UserAccess(Base):
     is_allowed: Mapped[bool] = mapped_column(default=True)
 
     user: Mapped[User] = relationship(back_populates="access")
+
+
+class ActivityLog(Base):
+    """One key action: who, on which screen, what, and when (FR-SEC-05)."""
+
+    __tablename__ = "activity_log"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Empty for a failed login with an unknown name. Kept if a user is deleted.
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    # The name as typed or as it was then, so old entries still read correctly.
+    username: Mapped[str] = mapped_column(String(50))
+    screen: Mapped[str] = mapped_column(String(50))
+    action: Mapped[str] = mapped_column(String(50))
+    details: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[dt.datetime] = mapped_column(
+        LocalDateTime, default=local_now, index=True
+    )

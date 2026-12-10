@@ -80,7 +80,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP01-B2** `Abhay`: Password hashing and login.
   - Do: `pharmacy/services/security/passwords.py` with PBKDF2-HMAC-SHA256 from `hashlib` (FR-SEC-03). `auth.py` checks username, password, and active flag, and counts failed attempts (lockout: decision D14). `users.py`: user management service for administrators (FR-SEC-04): create, change password, switch on or off, administrator flag, screen access, unlock, and a first-run helper for the first administrator. Do not reuse the legacy cipher.
   - Done when: tests cover correct, wrong, inactive, and locked-out users, and the user management rules.
-- [ ] **WP01-B3** `Abhay`: Activity log service.
+- [x] **WP01-B3** `Abhay`: Activity log service.
   - Do: `pharmacy/services/security/activity.py`: `log(user, screen, action)` writes `ActivityLog` (FR-SEC-05). Used by login and by saves in later WPs. Also writes to the Python `logging` file for errors.
   - Done when: a test shows a row with user, screen, action, and time.
 - [ ] **WP01-T1** `Aby`: Tests for WP1.
