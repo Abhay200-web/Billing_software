@@ -3,15 +3,22 @@
 Lockout (decision D14): 5 wrong passwords in a row lock the account until an
 administrator unlocks it. A correct login resets the count. The last
 available administrator is never locked, so the shop cannot lose all access.
-Writing login attempts to the activity log comes with WP01-B3.
+Every login, failed login, lock and log-off is written to the activity log.
+Passwords are never logged.
 """
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pharmacy.common.errors import AccountInactive, AccountLocked, LoginFailed
+from pharmacy.common.errors import (
+    AccountInactive,
+    AccountLocked,
+    BusinessError,
+    LoginFailed,
+)
 from pharmacy.db.models.security import User, UserAccess
-from pharmacy.services.security import passwords
+from pharmacy.services.security import activity, passwords
+from pharmacy.services.security.activity import FAILED_LOGIN, SCREEN_LOGIN
 from pharmacy.services.security.users import find_user, other_available_administrators
 
 MAX_FAILED_LOGINS = 5
@@ -20,28 +27,26 @@ MAX_FAILED_LOGINS = 5
 def login(session: Session, username: str, password: str) -> User:
     """Return the user when the login is allowed; raise a BusinessError if not.
 
-    The failed-login count and the lock are saved even when the login fails.
+    Every attempt is written to the activity log (FR-SEC-01). The failed-login
+    count, the lock and the log entry are saved even when the login fails.
     """
     try:
         user = find_user(session, username)
-        if user is None:
-            # Do the same work as a real check, so the time taken does not
-            # show which usernames exist.
-            passwords.verify_password(password, _dummy_hash())
-            raise LoginFailed()
-        if user.is_locked:
-            raise AccountLocked()
-        if not user.is_active:
-            raise AccountInactive()
-        if not passwords.verify_password(password, user.password_hash):
-            raise _record_failed_login(session, user)
-        user.failed_login_count = 0
-        if passwords.needs_rehash(user.password_hash):
-            user.password_hash = passwords.hash_password(password)
+        error = _check_login(session, user, username, password)
         session.commit()
-        return user
-    except (LoginFailed, AccountLocked, AccountInactive):
+    except Exception:
+        session.rollback()
         raise
+    if error is not None:
+        raise error
+    return user
+
+
+def log_off(session: Session, user: User) -> None:
+    """Record that the user logged off (FR-SEC-07)."""
+    try:
+        activity.log(session, user, SCREEN_LOGIN, activity.LOG_OFF)
+        session.commit()
     except Exception:
         session.rollback()
         raise
@@ -62,16 +67,51 @@ def can_open(session: Session, user: User, screen_code: str) -> bool:
     return bool(allowed)
 
 
+def _check_login(
+    session: Session, user: User | None, username: str, password: str
+) -> BusinessError | None:
+    """Check one attempt, update the user, add the log entries, return any error."""
+    if user is None:
+        # Do the same work as a real check, so the time taken does not
+        # show which usernames exist.
+        passwords.verify_password(password, _dummy_hash())
+        activity.log(
+            session,
+            None,
+            SCREEN_LOGIN,
+            FAILED_LOGIN,
+            "unknown user",
+            username=username.strip(),
+        )
+        return LoginFailed()
+    if user.is_locked:
+        activity.log(session, user, SCREEN_LOGIN, FAILED_LOGIN, "account locked")
+        return AccountLocked()
+    if not user.is_active:
+        activity.log(session, user, SCREEN_LOGIN, FAILED_LOGIN, "account switched off")
+        return AccountInactive()
+    if not passwords.verify_password(password, user.password_hash):
+        return _record_failed_login(session, user)
+    user.failed_login_count = 0
+    if passwords.needs_rehash(user.password_hash):
+        user.password_hash = passwords.hash_password(password)
+    activity.log(session, user, SCREEN_LOGIN, activity.LOGIN)
+    return None
+
+
 def _record_failed_login(session: Session, user: User) -> LoginFailed | AccountLocked:
-    """Count the wrong password, lock if needed, save, and return the error."""
+    """Count the wrong password, lock if needed (D14), and return the error."""
     user.failed_login_count += 1
+    attempt = f"wrong password ({user.failed_login_count} in a row)"
+    activity.log(session, user, SCREEN_LOGIN, FAILED_LOGIN, attempt)
     lock = user.failed_login_count >= MAX_FAILED_LOGINS and not (
         user.is_administrator and not other_available_administrators(session, user)
     )
     if lock:
         user.is_locked = True
-    session.commit()
-    return AccountLocked() if lock else LoginFailed()
+        activity.log(session, user, SCREEN_LOGIN, activity.ACCOUNT_LOCKED)
+        return AccountLocked()
+    return LoginFailed()
 
 
 _dummy_hashes: dict[int, str] = {}
