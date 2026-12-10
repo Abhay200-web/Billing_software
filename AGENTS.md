@@ -77,6 +77,7 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 | `tests/conftest.py` | `engine`, `session`: empty database. `migrated_engine`, `migrated_session`: the real schema, built by running every migration | Model and service tests use `migrated_session` |
 | `tests/core/db/test_migrations.py` | Guard tests: one migration head, and the migrations must match the models | If this fails, your model and your migration disagree. Fix them; do not change the test |
 | `pyproject.toml` | Ruff setting: `alembic` is the library, not our `alembic/` folder | Do not add other settings without agreement |
+| `.github/workflows/ci.yml` | CI (WP00-4): ruff check, ruff format --check and pytest on every PR to `develop`, on Windows | A PR is merged only when its check is green. Never weaken the workflow to make a PR pass |
 | `pharmacy/common/errors.py` | `BusinessError` and its types: `InvalidInput`, `NotFound`, `NotAllowed`, `LoginFailed`, `AccountLocked`, `AccountInactive`. Each carries a plain-language `message` | Services raise these for anything the user must see. Add new types here; never create a second errors file |
 | `pharmacy/services/security/` | `passwords.py` (hashing), `auth.py` (`login`, `can_open`), `users.py` (user management, `create_first_administrator`) | WP01-T1 builds on `create_first_administrator()`; do not rewrite it |
 | Service pattern (`users.py`) | Each service function takes a `Session`, does one unit of work, and commits, or rolls back on any error | Follow the same pattern in every new service |
@@ -97,7 +98,8 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
    alembic revision --autogenerate -m "settings and counters" --rev-id wp02_settings
    ```
 5. Read the generated file and tidy it. Autogenerate **cannot** see expression indexes on SQLite (for example `lower(name)`): write those by hand, like `alembic/versions/wp01_users.py`.
-6. Run `pytest`. The guard tests check that there is one head and that migrations match the models.
+6. **Adding a column to an existing table:** use `op.add_column(...)`, not `batch_alter_table`. A batch rebuild silently drops expression indexes such as `lower(username)` (this happened in WP01-B2 and a test caught it). Dropping a column needs a batch rebuild: drop such an index before it and create it again after, like `alembic/versions/wp01_user_lock.py`.
+7. Run `pytest`. The guard tests check that there is one head and that migrations match the models.
 
 ## 6. Decisions already made (do not contradict them)
 
