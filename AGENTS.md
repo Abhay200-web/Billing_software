@@ -7,11 +7,12 @@ Read this file first, every session. It is for **Codex**, which **Aby (Developer
 - You are working with **Aby (Developer 2)**. Work **only on tasks marked `Aby`** (or `Both`) in `docs/TRACKER.md`.
 - Read, in this order:
   1. this file,
-  2. `CLAUDE.md`: every rule there applies to you too. Where it says "Claude", read "you".
-  3. `docs/TRACKER.md`: the tasks, and who owns each one,
-  4. `docs/DECISIONS.md`: what is decided, what is still open, and which tasks each open item blocks,
-  5. `docs/SRS.md`: the requirements (FR-, BR- and NFR- IDs),
-  6. `docs/FOLDER_STRUCTURE.md`: where each file goes.
+  2. `docs/HANDOFF.md`, section **"For Aby"**: news and to-dos from Abhay. Do the open items that belong to the current task, and tell Aby about the rest,
+  3. `CLAUDE.md`: every rule there applies to you too. Where it says "Claude", read "you".
+  4. `docs/TRACKER.md`: the tasks, and who owns each one,
+  5. `docs/DECISIONS.md`: what is decided, what is still open, and which tasks each open item blocks,
+  6. `docs/SRS.md`: the requirements (FR-, BR- and NFR- IDs),
+  7. `docs/FOLDER_STRUCTURE.md`: where each file goes.
 - Business rules come from those files, never from memory or guesswork. If something is not written there, **stop and ask Aby**. Do not invent a rule.
 
 ## 1. Never do these
@@ -79,9 +80,12 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 | `pharmacy/common/errors.py` | `BusinessError` and its types: `InvalidInput`, `NotFound`, `NotAllowed`, `LoginFailed`, `AccountLocked`, `AccountInactive`. Each carries a plain-language `message` | Services raise these for anything the user must see. Add new types here; never create a second errors file |
 | `pharmacy/services/security/` | `passwords.py` (hashing), `auth.py` (`login`, `can_open`), `users.py` (user management, `create_first_administrator`) | WP01-T1 builds on `create_first_administrator()`; do not rewrite it |
 | Service pattern (`users.py`) | Each service function takes a `Session`, does one unit of work, and commits, or rolls back on any error | Follow the same pattern in every new service |
+| `pharmacy/services/security/activity.py` | `log(session, user, screen, action, details)`: the activity log (FR-SEC-05). `list_activity(...)`: viewer with filters, administrators only | **Every service that saves or cancels a business document calls `log()` before it commits** (CLAUDE.md rule 10). Never log a password |
+| `pharmacy/services/security/permissions.py` | `require_administrator(session, user)` | Use it in any service that only administrators may use |
+| `pharmacy/common/logging_setup.py` | `configure_logging(data_folder)`: log file `logsilling.log` in the data folder, rotated at 1 MB, 5 old files kept | Called once at app start (see `docs/HANDOFF.md`) |
 | `tests/core/security/conftest.py` | Lowers password hashing rounds so tests stay fast, plus an `admin` fixture | Reuse it; do not hash at full strength in tests |
 
-**Coming next from Abhay (WP01-B3):** the activity log service, `log(user, screen, action)` in `pharmacy/services/security/activity.py`. Every service that saves or cancels a business document must call it (CLAUDE.md rule 10). Until it is merged, leave a `# TODO WP01-B3: log` comment where the call will go.
+**WP1 backend is complete** (WP01-B1 to WP01-B3). News and to-dos from Abhay are in `docs/HANDOFF.md`.
 
 ## 5. How to add a table
 
@@ -116,6 +120,8 @@ Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 
 ## 8. Handoffs and open points for Aby's tasks
 
+Dated news and to-dos are in `docs/HANDOFF.md`. When you finish something another developer must know about, add an entry under "For Abhay" there, in the same branch. The points below are the lasting ones.
+
 - **Your Phase 0 tasks first:** WP00-2 (environment, plus an empty PySide6 window from `python -m pharmacy`) and WP00-4 (GitHub Actions CI: ruff check, ruff format --check, pytest on every PR to `develop`).
 - **WP02-B1 (settings):** the data folder the user picks on first run must be remembered **outside** the database, because the database file lives inside that folder. Agree the approach with Abhay before building it.
 - **WP02-B3 (money):** this module is the only place rounding happens (half-up, BR-03, BR-04). Everyone else depends on it, so build it early.
@@ -133,4 +139,4 @@ Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 
 ## 10. Keeping this file current
 
-When a rule, a shared helper, or a decision changes, update `AGENTS.md` and `CLAUDE.md` in the same commit, so both tools follow the same rules.
+When a rule, a shared helper, or a decision changes, update `AGENTS.md` and `CLAUDE.md` in the same commit, so both tools follow the same rules. News for the other developer goes in `docs/HANDOFF.md`.

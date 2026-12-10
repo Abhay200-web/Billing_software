@@ -4,6 +4,8 @@ Read this file first. Then read `docs/TRACKER.md` and `docs/SRS.md`. The busines
 
 `AGENTS.md` holds the same rules for Codex, which Aby uses. Its sections 4 to 8 (what already exists, how to add a table, decisions already made, what not to build, handoffs) apply to you too. When a rule, a shared helper, or a decision changes, update `CLAUDE.md` and `AGENTS.md` in the same commit.
 
+`docs/HANDOFF.md` holds dated news and to-dos between the two developers. Read the section for the current developer at the start of a session. Whenever a branch creates something the other developer must know (a new shared file, a migration, a call to add, a fix, a task now unblocked), add an entry for them in that file, in the same branch.
+
 ## What this project is
 
 A Windows desktop billing and stock system for a pharmacy and surgical distributor. It rebuilds a VB6 + Access application (`Pharmacy.exe`) in Python 3.11, PySide6, and SQLite. Two developers work on it: **Abhay** (Developer 1) and **Aby** (Developer 2). The person you are working with is one of them. Ask which one if it is not clear, and only work on that person's tasks.

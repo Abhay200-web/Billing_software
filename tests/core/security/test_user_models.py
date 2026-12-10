@@ -111,7 +111,7 @@ def test_deleting_a_user_removes_their_access_rows(migrated_session):
 
 def test_migration_creates_both_tables(migrated_engine):
     inspector = inspect(migrated_engine)
-    assert {"users", "user_access"} <= set(inspector.get_table_names())
+    assert {"users", "user_access", "activity_log"} <= set(inspector.get_table_names())
     columns = {column["name"] for column in inspector.get_columns("users")}
     assert columns == {
         "id",

@@ -19,6 +19,7 @@ NewApp/
 │   ├── SRS.md                             Software requirements specification
 │   ├── TRACKER.md                         Phase-by-phase task tracker (ticked by owners)
 │   ├── DECISIONS.md                       Open decisions for the owners and client, with the tasks they block
+│   ├── HANDOFF.md                         Dated news and to-dos between the two developers (read after each pull)
 │   ├── FOLDER_STRUCTURE.md                This file
 │   ├── migration-map.md                   Legacy table and field to new table and column (WP17-B1)
 │   ├── legacy-feature-documentation.md    Feature catalogue of the VB6 system (reference)
@@ -35,7 +36,8 @@ NewApp/
 │   │   ├── money.py                       Paise conversion and rounding. The only place rounding happens (WP02-B3)
 │   │   ├── rupees.py                      Amount in words, ported from RUPEES.bas (WP16-B2)
 │   │   ├── dates.py                       Financial year helpers, date formats (BR-13)
-│   │   └── errors.py                      Business error types shown to users in plain language
+│   │   ├── errors.py                      Business error types shown to users in plain language
+│   │   └── logging_setup.py               Log file in the data folder, rotated (WP01-B3)
 │   ├── db/                                Database access layer (SQLAlchemy)
 │   │   ├── engine.py                      Engine and session factory; SQLite pragmas (WP00-3)
 │   │   ├── base.py                        Declarative base and shared column types
@@ -55,7 +57,8 @@ NewApp/
 │   │   │   ├── passwords.py               PBKDF2 hashing (WP01-B2)
 │   │   │   ├── auth.py                    Login, lockout, access checks (WP01-B2)
 │   │   │   ├── users.py                   User management for administrators, first-run administrator (WP01-B2)
-│   │   │   └── activity.py                Activity log writer (WP01-B3)
+│   │   │   ├── activity.py                Activity log writer and viewer (WP01-B3)
+│   │   │   └── permissions.py             require_administrator() (WP01-B3)
 │   │   ├── settings.py                    Typed settings reader and defaults (WP02-B1)
 │   │   ├── numbering.py                   Document number counters (WP02-B2)
 │   │   ├── masters/                       products.py, companies.py, parties.py, stores.py, taxes.py, offers.py (WP3, WP4)
