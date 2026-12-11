@@ -41,6 +41,7 @@ NewApp/
 │   ├── db/                                Database access layer (SQLAlchemy)
 │   │   ├── engine.py                      Engine and session factory; SQLite pragmas (WP00-3)
 │   │   ├── base.py                        Declarative base and shared column types
+│   │   ├── unit_of_work.py                Save everything or nothing; used by every service (WP03-B2)
 │   │   └── models/                        One file per area. Shared file: see rules below
 │   │       ├── security.py                users, user_access, activity_log (WP1)
 │   │       ├── settings.py                settings, counters (WP2)
