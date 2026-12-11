@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.8 (Python + SQLite; draft until client sign-off) |
+| Version | 2.9 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-11 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -308,7 +308,7 @@ Important for the client: the backup password is required for restore. If it is 
 | BR-02 | If a batch **being sold** expires within the warning period (Settings, default 90 days), ask "Short expiry continue?". Default answer is No. | Legacy 4.2 (changed 2026-12-11: the legacy program warned about any batch of the item, even one not being sold or already expired) |
 | BR-03 | Line: taxable = quantity × rate; minus item discount % (rounded to 2 decimals); minus line discount % (rounded to 2 decimals); CGST = taxable × CGST% / 100 and SGST = taxable × SGST% / 100, each rounded to 2 decimals on its own; tax = CGST + SGST (D17). | Legacy 4.3 |
 | BR-04 | Bill: total = sum of taxable values; amount = taxable + tax; net = amount − bill discount. | Legacy 4.4 |
-| BR-05 | Stock on sale: quantity + free quantity is deducted from batch stock, and the product total is updated. | Legacy 4.5 |
+| BR-05 | Stock on sale: quantity + free quantity is deducted from batch stock, and the product total is updated. Every stock change goes through stock posting, which checks the stock again when the document is saved, refuses the whole document if any batch would go below zero, and writes the stock history (`stock_movements`). History rows are never edited or deleted: cancelling a document adds the opposite rows. | Legacy 4.5 |
 | BR-06 | Cash bills are settled at billing (SETTLED = Y, AMOUNTR = net). Credit bills stay open until receipts are allocated. | Legacy 4.6 |
 | BR-07 | All document numbers come from counters, never from a manual count or from the maximum existing number. | Legacy 4.7 |
 | BR-08 | Before a bill is edited, its rows are copied to the edit-audit tables. | Legacy 4.8 |
