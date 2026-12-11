@@ -94,7 +94,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP02-B2** `Aby`: Number generator.
   - Do: `Counter` model and `pharmacy/services/numbering.py`: `next_number(counter_name)` increments inside a transaction. Counters: bill (cash and credit), credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note, return.
   - Done when: a concurrency test (threads, separate sessions) never returns the same number.
-- [ ] **WP02-B3** `Aby`: Money module.
+- [x] **WP02-B3** `Aby`: Money module.
   - Do: `pharmacy/common/money.py`: `to_rupees(str_int_or_decimal) -> Decimal`, `round_rupees(value) -> Decimal` (half-up, 2 decimals), and the percentage helper. `float` is rejected. This is the only place rounding happens (BR-03, BR-04). Values are rupees in `Numeric(12, 2)` columns in the database (D15).
   - Done when: unit tests cover half-up rounding at 0.005 boundaries, conversion from text, and rejection of `float`.
 - [ ] **WP02-T1** `Abhay`: Tests for WP2.
