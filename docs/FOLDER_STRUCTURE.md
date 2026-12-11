@@ -35,7 +35,7 @@ NewApp/
 │   ├── common/                            Shared helpers with no database and no UI
 │   │   ├── money.py                       Rupee amounts (Decimal) and rounding. The only place rounding happens (WP02-B3)
 │   │   ├── rupees.py                      Amount in words, ported from RUPEES.bas (WP16-B2)
-│   │   ├── dates.py                       Financial year helpers, date formats (BR-13)
+│   │   ├── dates.py                       Expiry month helpers (WP05-B1), financial year helpers (BR-13)
 │   │   ├── errors.py                      Business error types shown to users in plain language
 │   │   └── logging_setup.py               Log file in the data folder, rotated (WP01-B3)
 │   ├── db/                                Database access layer (SQLAlchemy)
@@ -64,6 +64,7 @@ NewApp/
 │   │   ├── numbering.py                   Document number counters (WP02-B2)
 │   │   ├── masters/                       products.py, companies.py, categories.py, contents.py, parties.py, stores.py, taxes.py, offers.py (WP3, WP4)
 │   │   ├── stock/
+│   │   │   ├── batches.py                 Create and list batches (WP05-B1)
 │   │   │   ├── allocation.py              FIFO batch allocation and expiry warning (WP05-B2)
 │   │   │   ├── posting.py                 Stock posting in one transaction (WP05-B3)
 │   │   │   └── verification.py            Batch split, batch edit, stock verification, product transfer (WP05-B4)

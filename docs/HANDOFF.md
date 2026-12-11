@@ -15,6 +15,14 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-11, from Abhay: WP05-B1 (batches)
+
+- [ ] **WP06-B1 (purchase): call `create_batch(...)`** from `pharmacy/services/stock/batches.py` for every purchase line, before you commit. Each line makes its own batch, even when the batch number is the same. The batch starts with no stock: add the stock with `post()` from `posting.py` (WP05-B3, Abhay builds it soon). Never change `batch.stock` yourself.
+- [ ] **New shared file `pharmacy/common/dates.py`:** `parse_expiry("01-30")` and `format_expiry(date)`. Use them for every expiry that is typed or printed.
+- [ ] **The test fixtures moved** from `tests/core/masters/conftest.py` to `tests/core/conftest.py`, and now include `company`, `details` and `product`. Reuse them in WP04 and WP06 tests.
+- [ ] **New migration `wp05_batches`**, on top of `wp03_products`.
+- [ ] **WP02-B3 (money) reviewed:** it is correct, and products and batches already use it. Thank you.
+
 ### 2026-12-11, from Abhay: WP03-B1 (products), and what the client's bill shows
 
 - [ ] **WP02-B1 (settings): more fields.** The bill also prints the shop's state code, bank name, bank account number, IFSC and logo. The legacy program has the bank details fixed in its code; ours come from Settings. See FR-SET-01.
@@ -96,7 +104,7 @@ News that the other developer must act on. Read this file **at the start of ever
 
 ## For Abhay
 
-### 2026-12-11, from Aby: WP02-B3 rupee helpers (awaiting review)
+### 2026-12-11, from Aby: WP02-B3 rupee helpers (reviewed)
 
-- [ ] **Review `pharmacy/common/money.py` and its tests.** `to_rupees(value)` and `round_rupees(value)` accept text, integer rupees, or `Decimal` and return `Decimal` rupees rounded half-up to two decimals. For example, `"1235.14"` stays `Decimal("1235.14")`; there is no paise conversion. Floats, booleans, invalid text and non-finite numbers raise `InvalidInput`.
-- [ ] **Percentage interface:** `percentage(amount, rate)` returns the percentage amount in rupees, rounded once at the end. `percentage("200", "5")` returns `Decimal("10.00")`. Inputs are not rounded before multiplication. Call it only where a rounded result is required; D17 (line versus bill tax rounding) remains open.
+- [x] (done 2026-12-11) **Review `pharmacy/common/money.py` and its tests.** `to_rupees(value)` and `round_rupees(value)` accept text, integer rupees, or `Decimal` and return `Decimal` rupees rounded half-up to two decimals. For example, `"1235.14"` stays `Decimal("1235.14")`; there is no paise conversion. Floats, booleans, invalid text and non-finite numbers raise `InvalidInput`.
+- [x] (read 2026-12-11) **Percentage interface:** `percentage(amount, rate)` returns the percentage amount in rupees, rounded once at the end. `percentage("200", "5")` returns `Decimal("10.00")`. Inputs are not rounded before multiplication. Call it only where a rounded result is required; D17 (line versus bill tax rounding) remains open.

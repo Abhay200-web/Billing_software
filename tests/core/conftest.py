@@ -1,10 +1,13 @@
-"""Fixtures for the master data tests."""
+"""Fixtures shared by the service tests."""
 
 import pytest
 from sqlalchemy import Column, ForeignKey, Integer, Table, insert, select
 
 from pharmacy.db.base import Base
+from pharmacy.db.models.masters import Company, Product, Tax
 from pharmacy.db.models.security import ActivityLog, User
+from pharmacy.services.masters.companies import CompanyDetails, create_company
+from pharmacy.services.masters.products import ProductDetails, create_product
 
 
 @pytest.fixture
@@ -53,3 +56,27 @@ def logged(migrated_session):
         return [(row.username, row.screen, row.action, row.details) for row in rows]
 
     return read
+
+
+@pytest.fixture
+def company(migrated_session, user) -> Company:
+    return create_company(
+        migrated_session, user, "12", CompanyDetails("Sample Pharma", "SAMPLES")
+    )
+
+
+def tax_id(session, code: str) -> int:
+    return session.scalars(select(Tax.id).where(Tax.code == code)).one()
+
+
+@pytest.fixture
+def details(migrated_session) -> ProductDetails:
+    """The least a product needs."""
+    return ProductDetails(
+        name="Test Suture", tax_id=tax_id(migrated_session, "GST5"), hsn_code="30061010"
+    )
+
+
+@pytest.fixture
+def product(migrated_session, user, company, details) -> Product:
+    return create_product(migrated_session, user, company.id, "5", details)
