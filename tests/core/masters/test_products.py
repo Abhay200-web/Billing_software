@@ -4,10 +4,8 @@ from dataclasses import replace
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import select
 
 from pharmacy.common.errors import InvalidInput, NotAllowed, NotFound
-from pharmacy.db.models.masters import Company, Product, Tax
 from pharmacy.services.masters.categories import create_category
 from pharmacy.services.masters.companies import (
     CompanyDetails,
@@ -17,7 +15,6 @@ from pharmacy.services.masters.companies import (
 )
 from pharmacy.services.masters.contents import create_content
 from pharmacy.services.masters.products import (
-    ProductDetails,
     ProductPrices,
     create_product,
     delete_product,
@@ -27,30 +24,7 @@ from pharmacy.services.masters.products import (
     set_latest_prices,
     update_product,
 )
-
-
-@pytest.fixture
-def company(migrated_session, user) -> Company:
-    return create_company(
-        migrated_session, user, "12", CompanyDetails("Sample Pharma", "SAMPLES")
-    )
-
-
-def tax_id(session, code: str) -> int:
-    return session.scalars(select(Tax.id).where(Tax.code == code)).one()
-
-
-@pytest.fixture
-def details(migrated_session) -> ProductDetails:
-    """The least a product needs."""
-    return ProductDetails(
-        name="Test Suture", tax_id=tax_id(migrated_session, "GST5"), hsn_code="30061010"
-    )
-
-
-@pytest.fixture
-def product(migrated_session, user, company, details) -> Product:
-    return create_product(migrated_session, user, company.id, "5", details)
+from tests.core.conftest import tax_id
 
 
 def prices(**changes) -> ProductPrices:
@@ -212,7 +186,7 @@ def test_wrong_price_is_refused_and_changes_nothing(product):
         set_latest_prices(product, prices(ptr=Decimal("1.005")))
     with pytest.raises(InvalidInput, match="from 0 to"):
         set_latest_prices(product, prices(mrp=Decimal(-1)))
-    with pytest.raises(TypeError, match="Decimal"):
+    with pytest.raises(InvalidInput, match="exact number"):
         set_latest_prices(product, prices(mrp=10.5))
     assert product.mrp == 0
 
