@@ -95,15 +95,15 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: `Counter` model and `pharmacy/services/numbering.py`: `next_number(counter_name)` increments inside a transaction. Counters: bill (cash and credit), credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note, return.
   - Done when: a concurrency test (threads, separate sessions) never returns the same number.
 - [ ] **WP02-B3** `Aby`: Money module.
-  - Do: `pharmacy/common/money.py`: `to_paise(str_or_decimal)`, `from_paise(int)`, `round_half_up_paise(value)`, and the percentage helper. This is the only place rounding happens (BR-03, BR-04). Values are integers of paise in the database.
-  - Done when: unit tests cover half-up rounding at 0.005 boundaries and paise conversion.
+  - Do: `pharmacy/common/money.py`: `to_rupees(str_int_or_decimal) -> Decimal`, `round_rupees(value) -> Decimal` (half-up, 2 decimals), and the percentage helper. `float` is rejected. This is the only place rounding happens (BR-03, BR-04). Values are rupees in `Numeric(12, 2)` columns in the database (D15).
+  - Done when: unit tests cover half-up rounding at 0.005 boundaries, conversion from text, and rejection of `float`.
 - [ ] **WP02-T1** `Abhay`: Tests for WP2.
   - Do: settings defaults test, number generator tests, money tests.
   - Done when: tests pass in CI.
 
 ### WP3: Product and company masters (FR-MST-01 to FR-MST-07)
 - [ ] **WP03-B1** `Abhay`: Product model and service.
-  - Do: `Product` model with all fields in FR-MST-01 (money in paise). Migration `wp03_products`. `pharmacy/services/masters/products.py`: create, update, search, delete-if-unused. Duplicate codes rejected.
+  - Do: `Product` model with all fields in FR-MST-01 (money in rupees, D15). Migration `wp03_products`. `pharmacy/services/masters/products.py`: create, update, search, delete-if-unused. Duplicate codes rejected.
   - Done when: service tests pass.
 - [ ] **WP03-B2** `Abhay`: Company, division, category, content, store.
   - Do: one model and service per master, same pattern as products.
@@ -137,7 +137,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 
 ### WP5: Stock and batch engine (FR-STK-01 to FR-STK-04, FR-PUR-09, FR-PUR-10, BR-01, BR-05)
 - [ ] **WP05-B1** `Abhay`: Batch model.
-  - Do: `Batch` with batch number, product, expiry, MRP, purchase rate, sales rate, PTR (all paise), stock, locked flag, entry date. Migration `wp05_batches`.
+  - Do: `Batch` with batch number, product, expiry, MRP, purchase rate, sales rate, PTR (all in rupees, D15), stock, locked flag, entry date. Migration `wp05_batches`.
   - Done when: a batch can be created and read with all fields.
 - [ ] **WP05-B2** `Abhay`: FIFO allocation.
   - Do: `pharmacy/services/stock/allocation.py`: `allocate(product, quantity, today)` returns the batch slices, oldest entry first, skipping locked and expired (BR-01). Returns the expiry warning flag (BR-02).
@@ -180,7 +180,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 
 ### WP7: Billing (FR-BIL-01 to FR-BIL-19, FR-CUS-01)
 - [ ] **WP07-B1** `Abhay`: Bill calculation.
-  - Do: `pharmacy/services/billing/calculator.py` for lines and totals (BR-03, BR-04), all in paise.
+  - Do: `pharmacy/services/billing/calculator.py` for lines and totals (BR-03, BR-04), all in rupees as `Decimal` (D15).
   - Done when: totals match the legacy bills in the golden tests (WP07-T1).
 - [ ] **WP07-B2** `Abhay`: Bill save.
   - Do: cash bills are settled at save (BR-06); credit bills stay open. Uses `numbering.py` for the number, `allocation.py` for batches, `posting.py` for stock. Sets the KFC flag per BR-09 (decision Q1).
@@ -357,7 +357,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: `pharmacy/pdf/receipt.py` with ReportLab: `build_receipt_pdf(receipt_id) -> bytes`. Contents as in FR-PDF-02. The same function is used for printing (FR-PDF-04).
   - Done when: the PDF for one receipt shows every field in FR-PDF-02.
 - [ ] **WP16-B2** `Aby`: Amount in words.
-  - Do: port `RUPEES.bas` to `pharmacy/common/rupees.py`: `rupees_in_words(paise: int) -> str`, Indian numbering (lakh, crore), paise part included. At least 10 golden tests (0, 1, 100, 1,000, 1,00,000, 1,00,00,000, paise cases).
+  - Do: port `RUPEES.bas` to `pharmacy/common/rupees.py`: `rupees_in_words(amount: Decimal) -> str` (amount in rupees, D15), Indian numbering (lakh, crore), paise part included. At least 10 golden tests (0, 1, 100, 1,000, 1,00,000, 1,00,00,000, paise cases).
   - Done when: all golden cases pass.
 - [ ] **WP16-T1** `Abhay`: PDF tests.
   - Do: read the text back from the PDF (pypdf) and check totals match the database. Visual check by both devs against the legacy receipt copy.

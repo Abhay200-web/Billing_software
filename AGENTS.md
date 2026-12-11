@@ -22,7 +22,7 @@ Read this file first, every session. It is for **Codex**, which **Aby (Developer
 | 1 | Commit or push to `develop` or `main`, or merge anything. Push a branch or open a PR only when Aby asks | Every change goes through a reviewed PR. Abhay reviews Aby's PRs |
 | 2 | Work on, edit, or tick a task owned by **Abhay** | Each developer ticks only their own tasks |
 | 3 | Tick a task that is not finished and tested | Ticked means: code written, tests pass, ruff clean |
-| 4 | Use `float` for money | Money is integer **paise**. Converting and rounding happen only in `pharmacy/common/money.py` (WP02-B3) |
+| 4 | Use `float` for money | Money is in **rupees**, as `Decimal` with 2 decimals, not paise (decision D15). Converting and rounding happen only in `pharmacy/common/money.py` (WP02-B3) |
 | 5 | Write SQL as text (f-strings, `+`, `%`, `text()` built from input) in app code | Use SQLAlchemy ORM or Core expressions only |
 | 6 | Write a fixed path (`C:\`, `D:\`, `E:\`, a user name) in code | Paths come from Settings or `pharmacy/db/engine.py`. A test checks the database code; WP02-B1 adds the check for all of `pharmacy/` |
 | 7 | Put business rules in `pharmacy/ui/` | The UI calls services. Services hold the rules. No PySide6 import in `services/` |
@@ -92,7 +92,7 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 
 1. Pull `develop` first, so your migration goes on top of the newest one.
 2. Write the model in the right file of `pharmacy/db/models/` (see `FOLDER_STRUCTURE.md`). Add the module to `pharmacy/db/models/__init__.py`.
-3. Money columns are `Integer`, and the name ends in `_paise`. Date-times use `LocalDateTime`.
+3. Money columns are `Numeric(12, 2)` in rupees, with plain names such as `mrp` or `purchase_rate` (never `_paise`). Date-times use `LocalDateTime`.
 4. Generate the migration, with the file and revision named `wp<nn>_<name>`:
    ```
    alembic revision --autogenerate -m "settings and counters" --rev-id wp02_settings
@@ -106,6 +106,7 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 
 - **No data migration (Q9).** The new software starts with an **empty database**, and the shop types everything in. Do not build the `.MDB` import (WP17). Dropping WP17 from the tracker still needs both developers' agreement. You do not need the Access driver.
+- **Money is stored in rupees, not paise (D15).** `Decimal` in Python, `Numeric(12, 2)` in the database: `125.50` means Rs 125.50. Never `float`. Round to 2 decimals through `money.py` before saving, because SQLite does not round or reject extra decimals. Add up and compare calculated totals in Python, not in SQL: SQLite does decimal sums as floats, so `0.10 + 0.20 = 0.30` is false there.
 - **Several PCs later (D1, Q7).** One PC now, maybe two later. Keep code portable: SQLAlchemy only, no SQLite-only features in services, and document numbers issued inside a transaction.
 - **Printing (D9):** an ordinary A4 printer. Everything prints on A4. No dot-matrix or thermal layouts.
 - **Receipts pay the oldest bills first (Q15).** The due-bill check warns about bills due for payment (Q11).
