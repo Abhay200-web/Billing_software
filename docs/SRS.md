@@ -3,8 +3,8 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.3 (Python + SQLite; draft until client sign-off) |
-| Date | 2026-12-10 |
+| Version | 2.5 (Python + SQLite; draft until client sign-off) |
+| Date | 2026-12-11 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
 | Legacy system | `Pharmacy.exe`, VB6 + Microsoft Access (`.MDB`), 167 forms, 12 standard modules |
@@ -42,7 +42,7 @@ Out of scope for v1 unless the client confirms otherwise:
 | GST | Goods and Services Tax (CGST, SGST, IGST) |
 | CST | Central Sales Tax (legacy, still needed for old periods) |
 | KFC | Flag on a bill when the customer has no valid 15-character GSTIN. Meaning to confirm (Q1) |
-| Paise | The smallest unit of rupee (1 rupee = 100 paise). Money is stored as whole paise |
+| Paise | The smallest unit of rupee (1 rupee = 100 paise). Money is stored in rupees with 2 decimals, not in paise (D15) |
 | Financial year | 1 April to 31 March. One legacy database file per year |
 | WP | Work package: a module of work in the tracker |
 | LM1, LM2 | Last month's stock snapshots, rolled over at monthly close |
@@ -79,7 +79,7 @@ Every user has a username and a password. Passwords are never stored in a readab
 Multi-PC use: SQLite is a single-file database. It is safe for one PC. Several PCs writing to one file over a network share is **not** safe. See decision D1 (section 11.1).
 
 ### 2.4 Design constraints
-- **Money is stored as whole paise** (integer), never as a float. SQLite has no exact decimal type, and float rounding would cause paisa differences (legacy problem 7). Conversion to and from rupees happens in one module, `pharmacy/common/money.py`, and rounding rules are applied only there (BR-03, BR-04).
+- **Money is stored in rupees with 2 decimals**, not in paise (decision D15): `Decimal` in Python, `Numeric(12, 2)` in the database, never `float`. Amounts are converted and rounded in one module, `pharmacy/common/money.py`, and only there (BR-03, BR-04). SQLite has no exact decimal type, so amounts are rounded to 2 decimals before saving, and calculated totals are added up and compared in Python, not in SQL. Otherwise float rounding would cause paisa differences (legacy problem 7).
 - No drive letters or folder paths hardcoded in code. All paths come from Settings or the installer.
 - Business rules live in the service layer, not in the Qt views (NFR-MNT-02).
 - The legacy `.MDB` files are never modified. Migration reads copies only (NFR-DAT-04).
@@ -121,9 +121,9 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 
 | ID | Master | Key fields | Legacy |
 |---|---|---|---|
-| FR-MST-01 | Product | code, name, company, division, category, content (generic), pack size, strip size, HSN, rack no, MRP, purchase rate, sales rate, PTR, tax code, reorder level, lock flags | frmproduct, listreports |
-| FR-MST-02 | Company | name, address, phones, sold-to, group, owner code | frmcompany |
-| FR-MST-03 | Division | division per company, sales-tax split | DIVISIONMASTER |
+| FR-MST-01 | Product | code, name, company, division, category, content (generic), pack size, strip size, HSN, rack no, MRP, purchase rate, sales rate, PTR, tax code, reorder level, lock flags, company's own code for the product. Category and content are optional | frmproduct, listreports |
+| FR-MST-02 | Company | code (001 to 999, fixed after saving), name, short name (printed on bills), place, address, phone, account code, group, FTP folder | frmcompany |
+| FR-MST-03 | Division | number (1 to 39 within a company), name, FTP folder | DIVISIONMASTER |
 | FR-MST-04 | Category | product category | frmcategory |
 | FR-MST-05 | Content (generic) | generic or salt name linked to products | frmcontent |
 | FR-MST-06 | Tax | GST codes with CGST, SGST, IGST, plus CST and legacy VAT 5% and 14% (for old periods) | frmtax |
@@ -306,7 +306,7 @@ Important for the client: the backup password is required for restore. If it is 
 |---|---|---|
 | BR-01 | FIFO batch allocation: batches with stock > 0, not locked, not expired (or with no expiry), oldest entry date first. Stock is reduced from the batch that was selected. | Legacy 4.1 |
 | BR-02 | If any batch expires within the warning period (Settings, default 90 days), ask "Short expiry continue?". Default answer is No. | Legacy 4.2 |
-| BR-03 | Line: taxable = quantity × rate; minus item discount % (rounded to paise); minus line discount % (rounded to paise); tax = taxable × (CGST% + SGST%) / 100 (rounded to paise). | Legacy 4.3 |
+| BR-03 | Line: taxable = quantity × rate; minus item discount % (rounded to 2 decimals); minus line discount % (rounded to 2 decimals); tax = taxable × (CGST% + SGST%) / 100 (rounded to 2 decimals). | Legacy 4.3 |
 | BR-04 | Bill: total = sum of taxable values; amount = taxable + tax; net = amount − bill discount. | Legacy 4.4 |
 | BR-05 | Stock on sale: quantity + free quantity is deducted from batch stock, and the product total is updated. | Legacy 4.5 |
 | BR-06 | Cash bills are settled at billing (SETTLED = Y, AMOUNTR = net). Credit bills stay open until receipts are allocated. | Legacy 4.6 |
@@ -338,7 +338,7 @@ Important for the client: the backup password is required for restore. If it is 
 | NFR-USA-02 | Usability | Every screen has the same layout: menu on the left, data table, action buttons at the bottom. |
 | NFR-USA-03 | Usability | Error messages say what went wrong and what to do next, in plain English. |
 | NFR-DAT-01 | Data | Schema is versioned with Alembic migrations. Upgrades keep the data. |
-| NFR-DAT-02 | Data | Money is stored as integer paise and converted only in `pharmacy/common/money.py` (section 2.4). |
+| NFR-DAT-02 | Data | Money is stored in rupees with 2 decimals, and converted and rounded only in `pharmacy/common/money.py` (section 2.4, D15). |
 | NFR-DAT-03 | Data | Dates stored as ISO dates (YYYY-MM-DD). Times in local shop time. |
 | NFR-DAT-04 | Data | Legacy `.MDB` files are read only, from copies. The migration tool never writes to them. |
 | NFR-MNT-01 | Maintenance | No hardcoded drive letters or paths. All paths come from Settings. |
@@ -356,7 +356,7 @@ Important for the client: the backup password is required for restore. If it is 
 ### 6.1 Storage
 - One SQLite database file, in the data folder set in Settings.
 - SQLite settings on every connection: foreign keys on, WAL journal mode (so the backup and the app can run together).
-- Money: integer paise columns (names end in `_paise`).
+- Money: rupees, in `Numeric(12, 2)` columns with plain names such as `mrp` (D15).
 - Dates: `DATE` (ISO text). Date-times: UTC is not used; local shop time stored as text `YYYY-MM-DD HH:MM:SS`.
 
 ### 6.2 New schema (summary)
@@ -443,7 +443,7 @@ A feature is "done" only when its tests pass and the Pair has approved its PR.
 | Client answers are late | Billing rules get guessed | Assumption marked in section 11.2; affected WPs can proceed on the assumption |
 | Several PCs write to one SQLite file | Database corruption | Decision D1. Single-PC use is safe. Multi-PC needs a server database |
 | Legacy behaviour is wrong in places | New system copies bugs | Client decides each case; logged in section 11.2 |
-| Money rounding differs from legacy | Totals do not match | Golden tests on paise values; BR-12 |
+| Money rounding differs from legacy | Totals do not match | Golden tests that compare totals to the paisa; BR-12 |
 | Google OAuth in "Testing" mode | Login expires after 7 days | Set the consent screen to "In production" before go-live (D4) |
 | Backup password lost | Drive backups unreadable | Written handover; see D2 |
 | Estimates too low for about 150 screens | Schedule slips | Re-estimate end of Week 2; scope cuts only with client sign-off |
@@ -472,6 +472,7 @@ The owner-facing list, with the tasks each item blocks, is `docs/DECISIONS.md`. 
 | D10 | Repo visibility | Private GitHub repo. GitHub Actions free tier is enough | Decided 2026-12-07 |
 | D11 | PySide6 licence (LGPL) | Confirm the distribution terms are acceptable for a closed shop product | Open |
 | D14 | Login lockout and password length | 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters | Decided 2026-12-10 |
+| D15 | Store money in rupees or in paise | Rupees with 2 decimals: `Decimal` in Python, `Numeric(12, 2)` in the database. Never `float`, never whole paise | Decided 2026-12-11 |
 
 ### 11.2 Client questions
 

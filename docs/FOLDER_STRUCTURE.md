@@ -33,7 +33,7 @@ NewApp/
 │   ├── __init__.py
 │   ├── __main__.py                        Entry point: python -m pharmacy (WP00-2)
 │   ├── common/                            Shared helpers with no database and no UI
-│   │   ├── money.py                       Paise conversion and rounding. The only place rounding happens (WP02-B3)
+│   │   ├── money.py                       Rupee amounts (Decimal) and rounding. The only place rounding happens (WP02-B3)
 │   │   ├── rupees.py                      Amount in words, ported from RUPEES.bas (WP16-B2)
 │   │   ├── dates.py                       Financial year helpers, date formats (BR-13)
 │   │   ├── errors.py                      Business error types shown to users in plain language
@@ -41,6 +41,7 @@ NewApp/
 │   ├── db/                                Database access layer (SQLAlchemy)
 │   │   ├── engine.py                      Engine and session factory; SQLite pragmas (WP00-3)
 │   │   ├── base.py                        Declarative base and shared column types
+│   │   ├── unit_of_work.py                Save everything or nothing; used by every service (WP03-B2)
 │   │   └── models/                        One file per area. Shared file: see rules below
 │   │       ├── security.py                users, user_access, activity_log (WP1)
 │   │       ├── settings.py                settings, counters (WP2)
@@ -61,7 +62,7 @@ NewApp/
 │   │   │   └── permissions.py             require_administrator() (WP01-B3)
 │   │   ├── settings.py                    Typed settings reader and defaults (WP02-B1)
 │   │   ├── numbering.py                   Document number counters (WP02-B2)
-│   │   ├── masters/                       products.py, companies.py, parties.py, stores.py, taxes.py, offers.py (WP3, WP4)
+│   │   ├── masters/                       products.py, companies.py, categories.py, contents.py, parties.py, stores.py, taxes.py, offers.py (WP3, WP4)
 │   │   ├── stock/
 │   │   │   ├── allocation.py              FIFO batch allocation and expiry warning (WP05-B2)
 │   │   │   ├── posting.py                 Stock posting in one transaction (WP05-B3)

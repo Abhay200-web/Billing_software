@@ -13,26 +13,67 @@ News that the other developer must act on. Read this file **at the start of ever
 
 ## For Aby
 
-### 2026-12-10, from Abhay: WP01-B3 (activity log), branch `wp/01-activity-log`
+**Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
-- [ ] **Turn on the log file when the app starts.** In `pharmacy/ui/app.py` (your shared file), call `configure_logging(data_folder)` from `pharmacy/common/logging_setup.py` before the window opens. It writes `<data folder>\logs\billing.log`. Use `suggest_data_folder()` from `pharmacy/db/engine.py` until WP02-B1 remembers the chosen folder.
+### 2026-12-11, from Abhay: WP03-B2 (company, division, category, content)
+
+- [ ] **New shared file `pharmacy/db/models/masters.py`.** Your WP4 models (customers, suppliers, routes and so on) go in the same file. Tell Abhay in chat before you edit it.
+- [ ] **New migration `wp03_companies`.** Pull `develop` before you create a migration, so yours goes on top.
+- [ ] **Use the new shared helpers; do not write your own.** `unit_of_work()` in `pharmacy/db/unit_of_work.py` for every service that changes data, and `clean_text()`, `next_code()`, `get_or_not_found()`, `ensure_unused()` in `pharmacy/services/masters/_common.py` for every master.
+- [ ] **"Cannot delete if used" works by itself.** `ensure_unused()` finds every foreign key that points to the record. Do not add `ondelete` to a foreign key that means "uses", such as a customer's route. `ondelete="CASCADE"` is only for rows that belong to the record, such as a company's divisions.
+- [ ] **Store master:** left out of WP03-B2. Abhay proposes that you build it in WP03-B4. Please confirm in chat.
+- [ ] **WP03-T1:** most company, division, category and content cases already have tests in `tests/core/masters/`. Add the missing cases instead of repeating them.
+
+### 2026-12-11, from Abhay: money is stored in rupees, not paise (D15)
+
+- [ ] **The money rule changed. If you have started WP02-B3 with whole paise, change it before you go on.** `125.50` in the database means Rs 125.50.
+  - Python: `Decimal`. Database: `Numeric(12, 2)`. Never `float`. No `_paise` columns or function names.
+  - `money.py` now needs `to_rupees()`, `round_rupees()` (half-up, 2 decimals) and the percentage helper. The new wording is in `docs/TRACKER.md`, WP02-B3.
+  - Always round through `money.py` before saving. SQLite does not round or reject extra decimals: it stores `1.005` as it is.
+  - Add up and compare calculated totals in Python, not in SQL. SQLite does decimal sums as floats, so `0.10 + 0.20 = 0.30` is false there.
+  - WP16-B2: `rupees_in_words()` takes the amount in rupees as a `Decimal`.
+
+### 2026-12-10, from Abhay: after PRs #11 (WP00-4) and #13 (WP01-B3)
+
+- [ ] **Tick your finished tasks** in `docs/TRACKER.md`, in your next branch: **WP00-2** (app window, PR #7) and **WP00-4** (CI, PR #11). Both are merged, but not ticked. Only you may tick your tasks.
+- [ ] **WP00-4 "Done when" is not shown yet:** open a throwaway PR with a deliberately failing test, check that the CI check turns red, then close that PR without merging. Tick WP00-4 after that.
+- [ ] **Branch names:** PRs #7 and #11 came from `aby/features`. Use one branch per task, named `wp/<nn>-<name>`, created fresh from `develop` (for example `wp/02-money`). Do not reuse an old branch for a new task.
+- [ ] **CI works:** it ran on PR #13 and passed in about 2.5 minutes. From now on, a PR is merged only when its check is green.
+- [ ] **Your next tasks, in this order:**
+  1. **WP02-B3 (money)**: `pharmacy/common/money.py`, **rupees as `Decimal`, not paise** (D15, see the 2026-12-11 entry), half-up rounding (BR-03, BR-04). Everyone depends on it, so build it first.
+  2. **WP02-B1 (settings)**: first agree with Abhay how the chosen data folder is remembered outside the database (see "For both" below).
+  3. **WP02-B2 (numbering)**: document numbers issued inside a transaction, so two PCs never get the same number (decision D1).
+  4. **WP01-T1 (security tests)**: WP1 is complete on `develop`, so it can start any time.
+
+### 2026-12-10, from Abhay: WP01-B3 (activity log), merged in PR #13
+
+- [ ] **Turn on the log file when the app starts.** In `pharmacy/ui/app.py` (your shared file), call `configure_logging(data_folder)` from `pharmacy/common/logging_setup.py` before the window opens. It writes `<data folder>\logsilling.log`. Use `suggest_data_folder()` from `pharmacy/db/engine.py` until WP02-B1 remembers the chosen folder.
 - [ ] **Log every save and cancel in your services** (CLAUDE.md rule 10). Call `activity.log(session, user, screen, action, details)` from `pharmacy/services/security/activity.py`, **before** your service commits, so the entry is saved or undone together with the work. Example: `activity.log(session, user, "purchase", "Save purchase", "invoice 123")`. Never put a password in `details`.
-- [ ] **WP01-T1 can start once this branch is merged.** All three WP1 backend tasks (B1, B2, B3) will then be on `develop`. Build on `create_first_administrator()` in `users.py`. The log is part of WP01-T1 ("log tests"). Most cases already have tests in `tests/core/security/`, so add the cases that are missing instead of repeating them.
-- [ ] **New shared files:** `pharmacy/common/logging_setup.py` and `pharmacy/services/security/permissions.py` (`require_administrator()`, for any service that only administrators may use).
-- [ ] **New migration:** `wp01_activity_log`. Pull `develop` before you create a migration, so yours goes on top.
+- [ ] **WP01-T1:** build on `create_first_administrator()` in `users.py`; do not rewrite it. Most login, lockout and log cases already have tests in `tests/core/security/`, so add the missing cases instead of repeating them.
+- [ ] **New shared files:** `pharmacy/common/logging_setup.py`, `pharmacy/common/errors.py`, and `pharmacy/services/security/permissions.py` (`require_administrator()`, for any service that only administrators may use).
+- [ ] **New migrations:** `wp01_users`, `wp01_user_lock`, `wp01_activity_log`. Pull `develop` before you create a migration, so yours goes on top. Never edit these merged migrations.
 
 ### 2026-12-10, from Abhay: review of WP00-2 (PR #7)
 
-- [ ] **Tick WP00-2** in `docs/TRACKER.md`, in your next branch. It is merged, but not ticked. Only you may tick your tasks.
-- [ ] **Branch names:** use `wp/<nn>-<name>` (for example `wp/00-ci`), not `aby/features`. See `AGENTS.md` section 2.
 - [ ] **`requirements.lock.txt` starts with a hidden BOM character** (PowerShell adds it when it writes a file with `>`). pip copes, but please save it as plain UTF-8. For example: `python -m pip freeze | Out-File -Encoding utf8NoBOM requirements.lock.txt` in PowerShell 7, or write the file from Git Bash.
-- [ ] **Next task: WP00-4 (CI).** A GitHub Actions workflow that runs `ruff check .`, `ruff format --check .` and `pytest` on every PR to `develop`. Done when a deliberately failing test makes the PR check fail.
 
-### Still open (see `AGENTS.md` section 8)
+### Decided, so do not build or change it (details in `AGENTS.md` sections 6 and 7)
 
-- WP02-B1: agree with Abhay how the chosen data folder is remembered outside the database.
-- WP03-B4 and WP03-B2 both list the store master: agree who builds it.
-- Dropping WP17 and adding opening stock and opening balance tasks: to agree together.
+- **No data import from the old `.MDB` files (Q9).** The shop starts with an empty database and types everything in. Do not build WP17. You do not need the Access driver.
+- **Not built:** the `MEDICAL` form (Q12) and the e-return file (Q3, only if the client asks later).
+- **Open, so do not build yet:** KFC cess (Q1) and a credit-limit block (Q5: warn only until decided).
+- **Login rules (D14):** 5 wrong passwords lock the account until an administrator unlocks it; the last active administrator is never locked; passwords have at least 6 characters. Do not change them in WP01-T1; test them.
+- **Printing:** A4 only (D9). **Email:** the shop's own Gmail (Q16). **Duplicated legacy logic:** follow the newer copy (Q18).
+- **Product name:** "Billing Software". Never the client's name, anywhere.
+
+---
+
+## For both (to agree in chat, then record in `docs/DECISIONS.md`)
+
+- [ ] **Data folder memory (for WP02-B1):** the database lives inside the chosen data folder, so the folder's path must be stored outside the database (for example a small settings file in the user's app-data folder).
+- [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed.
+- [ ] **WP17:** drop the data-migration tasks from `TRACKER.md` (decision Q9).
+- [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`.
 
 ---
 

@@ -22,7 +22,7 @@ A Windows desktop billing and stock system for a pharmacy and surgical distribut
 
 ## Hard rules
 
-1. **Money is integer paise.** Never use `float` for money. Convert and round only through `pharmacy/common/money.py`. A bill total must equal the legacy total to the paisa.
+1. **Money is stored in rupees, not paise (decision D15).** Use `Decimal` in Python and `Numeric(12, 2)` in the database: `125.50` means Rs 125.50. Never use `float` for money, never store whole paise, and never name a column `_paise`. Round to 2 decimals before saving, only through `pharmacy/common/money.py`. Add up and compare calculated totals in Python, not in SQL, because SQLite does decimal sums as floats. A bill total must equal the legacy total to the paisa.
 2. **No business rules in the UI.** The UI calls services. Services hold the rules.
 3. **No SQL strings.** Use SQLAlchemy ORM or Core expressions with bound parameters.
 4. **No hardcoded paths.** Paths come from Settings. Never write `D:\`, `E:\`, `C:\` or a user's name into code.
