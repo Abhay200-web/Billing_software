@@ -7,15 +7,14 @@ out. Each function is one unit of work: it saves everything or nothing,
 including its activity log entry (FR-SEC-05).
 """
 
-from collections.abc import Iterable, Iterator, Mapping
-from contextlib import contextmanager
+from collections.abc import Iterable, Mapping
 
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import InvalidInput, NotAllowed, NotFound
 from pharmacy.db.models.security import User, UserAccess
+from pharmacy.db.unit_of_work import unit_of_work
 from pharmacy.services.security import activity
 from pharmacy.services.security.activity import SCREEN_USERS
 from pharmacy.services.security.passwords import hash_password, validate_new_password
@@ -50,7 +49,7 @@ def other_available_administrators(session: Session, user: User) -> int:
 
 def create_first_administrator(session: Session, username: str, password: str) -> User:
     """Create the first administrator. Allowed only while there are no users."""
-    with _unit_of_work(session, on_conflict=USERNAME_TAKEN_MESSAGE):
+    with unit_of_work(session, on_conflict=USERNAME_TAKEN_MESSAGE):
         if session.scalar(select(func.count()).select_from(User)):
             raise NotAllowed("The first administrator has already been created.")
         user = _add_user(session, username, password, is_administrator=True)
@@ -74,7 +73,7 @@ def create_user(
     screens: Iterable[str] = (),
 ) -> User:
     """Create a user. A restricted user may open only the given screens."""
-    with _unit_of_work(session, on_conflict=USERNAME_TAKEN_MESSAGE):
+    with unit_of_work(session, on_conflict=USERNAME_TAKEN_MESSAGE):
         actor = require_administrator(session, acting_user)
         user = _add_user(session, username, password, is_administrator)
         codes = dict.fromkeys(_screen(code) for code in screens)  # no repeats
@@ -93,7 +92,7 @@ def create_user(
 def change_password(
     session: Session, acting_user: User, user_id: int, new_password: str
 ) -> None:
-    with _unit_of_work(session):
+    with unit_of_work(session):
         actor = require_administrator(session, acting_user)
         validate_new_password(new_password)
         user = _get_user(session, user_id)
@@ -105,7 +104,7 @@ def change_password(
 
 def set_active(session: Session, acting_user: User, user_id: int, active: bool) -> None:
     """Switch a user on or off. A switched-off user keeps their history."""
-    with _unit_of_work(session):
+    with unit_of_work(session):
         actor = require_administrator(session, acting_user)
         user = _get_user(session, user_id)
         if not active:
@@ -118,7 +117,7 @@ def set_active(session: Session, acting_user: User, user_id: int, active: bool) 
 def set_administrator(
     session: Session, acting_user: User, user_id: int, is_administrator: bool
 ) -> None:
-    with _unit_of_work(session):
+    with unit_of_work(session):
         actor = require_administrator(session, acting_user)
         user = _get_user(session, user_id)
         if not is_administrator:
@@ -136,7 +135,7 @@ def set_screen_access(
     session: Session, acting_user: User, user_id: int, screens: Mapping[str, bool]
 ) -> None:
     """Replace the user's screen access with the given screens."""
-    with _unit_of_work(session):
+    with unit_of_work(session):
         actor = require_administrator(session, acting_user)
         user = _get_user(session, user_id)
         user.access.clear()
@@ -159,32 +158,12 @@ def set_screen_access(
 
 def unlock(session: Session, acting_user: User, user_id: int) -> None:
     """Unlock a user locked by wrong passwords, and reset the count (D14)."""
-    with _unit_of_work(session):
+    with unit_of_work(session):
         actor = require_administrator(session, acting_user)
         user = _get_user(session, user_id)
         user.is_locked = False
         user.failed_login_count = 0
         activity.log(session, actor, SCREEN_USERS, activity.UNLOCK, _about(user))
-
-
-@contextmanager
-def _unit_of_work(session: Session, on_conflict: str | None = None) -> Iterator[None]:
-    """Commit on success, roll back on any error.
-
-    on_conflict: the message to show when the database refuses a duplicate
-    (another PC saved the same username a moment earlier).
-    """
-    try:
-        yield
-        session.commit()
-    except IntegrityError:
-        session.rollback()
-        if on_conflict is None:
-            raise
-        raise InvalidInput(on_conflict) from None
-    except Exception:
-        session.rollback()
-        raise
 
 
 def _keep_an_administrator(session: Session, user: User) -> None:
