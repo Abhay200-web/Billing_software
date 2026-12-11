@@ -15,6 +15,15 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-11, from Abhay: WP03-B1 (products), and what the client's bill shows
+
+- [ ] **WP02-B1 (settings): more fields.** The bill also prints the shop's state code, bank name, bank account number, IFSC and logo. The legacy program has the bank details fixed in its code; ours come from Settings. See FR-SET-01.
+- [ ] **WP04-B1 (customers): two drug licence numbers** (legacy `Dlno1`, `Dlno2`, 25 characters each). They print on the bill. See FR-MST-08.
+- [ ] **WP06-B1 (purchase): call `set_latest_prices(product, ProductPrices(...))`** from `pharmacy/services/masters/products.py`, before you commit, so the prices are saved or undone with the purchase. Prices are not typed on the product. Also mark a purchase line when its price differs from the product's latest price, **before** you set the new one (legacy `MRPLOCK`, `PTRLOCK`, `PRATELOCK`).
+- [ ] **Tax rounding (D17): please confirm.** CGST and SGST are each rounded to 2 decimals on every line, then added. Your golden bill tests (WP07-T1) depend on it.
+- [ ] **WP03-B4 (printed product list) and WP03-T1 can start now.** A product has `product.company` and `product.tax`, and the four latest prices. Most cases already have tests in `tests/core/masters/`.
+- [ ] **New migration `wp03_products`**, on top of `wp03_taxes`.
+
 ### 2026-12-11, from Abhay: WP03-B3 (tax master)
 
 - [ ] **Use `tax_for_code(session, code)`** from `pharmacy/services/masters/taxes.py` for every tax rate, for example in purchase (WP06). It returns `TaxRates(cgst, sgst, igst)`: `Decimal` percentages, so `2.50` means 2.5%. Save the rates on each purchase line, so a later rate change does not alter old purchases.
@@ -79,7 +88,7 @@ News that the other developer must act on. Read this file **at the start of ever
 
 - [ ] **Data folder memory (for WP02-B1):** the database lives inside the chosen data folder, so the folder's path must be stored outside the database (for example a small settings file in the user's app-data folder).
 - [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed.
-- [ ] **Bill tax rounding (D17):** round the tax on each line (SRS), or only on the bill total (legacy billing screen). Needed before WP07-B1 and your golden bill tests (WP07-T1).
+- [ ] **Bill tax rounding (D17):** Abhay agreed to round CGST and SGST separately on each line, as the printed bill does. Aby to confirm before WP07-B1.
 - [ ] **WP17:** drop the data-migration tasks from `TRACKER.md` (decision Q9).
 - [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`.
 

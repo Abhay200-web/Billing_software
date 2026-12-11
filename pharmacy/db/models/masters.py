@@ -91,3 +91,36 @@ class Tax(Base):
     cgst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     sgst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     igst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+
+
+class Product(Base):
+    """An item the shop buys and sells (FR-MST-01, legacy PRODUCTMASTER)."""
+
+    __tablename__ = "products"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Company code (3 digits) + item number (4 digits). It never changes.
+    code: Mapped[str] = mapped_column(String(7), unique=True)
+    name: Mapped[str] = mapped_column(String(50))
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"))
+    division_id: Mapped[int | None] = mapped_column(ForeignKey("divisions.id"))
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"))
+    content_id: Mapped[int | None] = mapped_column(ForeignKey("contents.id"))
+    tax_id: Mapped[int] = mapped_column(ForeignKey("taxes.id"))
+    hsn_code: Mapped[str] = mapped_column(String(8))
+    mfr: Mapped[str] = mapped_column(String(5))  # the MFR column on the bill
+    packing: Mapped[str] = mapped_column(String(20), default="")
+    strip_size: Mapped[int] = mapped_column(default=1)  # units in one pack
+    rack_no: Mapped[str] = mapped_column(String(10), default="")
+    reorder_level: Mapped[int] = mapped_column(default=0)
+    no_expiry: Mapped[bool] = mapped_column(default=False)
+    company_own_code: Mapped[str] = mapped_column(String(15), default="")
+
+    # Latest prices in rupees, set by each purchase (decision D15).
+    mrp: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
+    purchase_rate: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
+    sales_rate: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
+    ptr: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
+
+    company: Mapped[Company] = relationship()
+    tax: Mapped[Tax] = relationship()
