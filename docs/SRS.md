@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.5 (Python + SQLite; draft until client sign-off) |
+| Version | 2.6 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-11 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -40,7 +40,7 @@ Out of scope for v1 unless the client confirms otherwise:
 | Batch | A stock lot of a product with its own batch number, expiry date, and rates |
 | FIFO | First in, first out: batches are sold in order of entry date |
 | GST | Goods and Services Tax (CGST, SGST, IGST) |
-| CST | Central Sales Tax (legacy, still needed for old periods) |
+| CST | Central Sales Tax (legacy; not used in the new system, D16) |
 | KFC | Flag on a bill when the customer has no valid 15-character GSTIN. Meaning to confirm (Q1) |
 | Paise | The smallest unit of rupee (1 rupee = 100 paise). Money is stored in rupees with 2 decimals, not in paise (D15) |
 | Financial year | 1 April to 31 March. One legacy database file per year |
@@ -126,7 +126,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 | FR-MST-03 | Division | number (1 to 39 within a company), name, FTP folder | DIVISIONMASTER |
 | FR-MST-04 | Category | product category | frmcategory |
 | FR-MST-05 | Content (generic) | generic or salt name linked to products | frmcontent |
-| FR-MST-06 | Tax | GST codes with CGST, SGST, IGST, plus CST and legacy VAT 5% and 14% (for old periods) | frmtax |
+| FR-MST-06 | Tax | code (fixed after saving), name, CGST, SGST and IGST rates. The user types one GST rate: CGST and SGST are half each, IGST is all of it. Two codes cannot have the same rate. Starts with 0%, 5% and 18%. No CST or VAT codes (D16) | frmtax |
 | FR-MST-07 | Store | godown or store master | frmstoremaster |
 | FR-MST-08 | Customer | code, name, address, place, area, route, salesman, phone, email, GSTIN, CST and KGST numbers, credit limit, doctor link, release flag | frmcustomer, listreports |
 | FR-MST-09 | Supplier | code, name, address, GSTIN, phones | frmsupplier |
@@ -236,7 +236,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 | FR-ACC-04 | Bank reconciliation (BRS). Behaviour to confirm from legacy. | FRMBRS |
 | FR-ACC-05 | Viva transfer: resets T1 and T2 counters on a date and reads sales and returns. Purpose is decision Q2. | FrmViva |
 | FR-TAX-01 | Sales register (sales tax), taxable purchases, taxwise purchases, taxable sales, less-discount items sales, complete taxable purchase. | frmrptsalesledST, frmrpttaxable, FrmRptTxblePurc |
-| FR-TAX-02 | VAT 5% and 14% split for old periods. | TAXMASTER (VAT5, VAT14) |
+| FR-TAX-02 | Not built (D16): VAT 5% and 14% split for old periods. The new system has no old periods. | TAXMASTER (VAT5, VAT14) |
 | FR-TAX-03 | Discount report (discount details). | FrmRptDiscount |
 
 ### 3.9 Reports (WP11, WP12)
@@ -473,6 +473,8 @@ The owner-facing list, with the tasks each item blocks, is `docs/DECISIONS.md`. 
 | D11 | PySide6 licence (LGPL) | Confirm the distribution terms are acceptable for a closed shop product | Open |
 | D14 | Login lockout and password length | 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters | Decided 2026-12-10 |
 | D15 | Store money in rupees or in paise | Rupees with 2 decimals: `Decimal` in Python, `Numeric(12, 2)` in the database. Never `float`, never whole paise | Decided 2026-12-11 |
+| D16 | VAT and CST codes in the tax master | Leave them out: the shop starts with an empty database (Q9), so there are no old periods | Decided 2026-12-11; client to confirm in writing |
+| D17 | Where bill tax is rounded: each line (BR-03), or only the bill total (legacy billing screen) | None yet. They can differ by a paisa | Open; needed before WP07-B1 |
 
 ### 11.2 Client questions
 
@@ -498,6 +500,8 @@ Each question has a default assumption. The build proceeds on the default until 
 | Q16 | Email: which SMTP account, and what is sent | Settings field; send receipt and report PDFs when asked | WP15 | The shop's own Gmail; bills and invoices sent as PDF | Answered 2026-12-10 |
 | Q17 | Accounts package: format of the accounts transfer file | CSV with date, account code, debit, credit, narration | WP13 | Client does not know; build as the legacy app does | Answered 2026-12-10 |
 | Q18 | Legacy duplicate modules (PublicFunction and publicfunctions, GlobalValues and globalvariables): which behaviour is correct | Use the copy the legacy forms call most | WP2, WP5 | Follow the newer copy | Answered 2026-12-10 |
+| Q19 | Does the shop sell to customers outside Kerala (IGST)? | Bills charge CGST and SGST, as the legacy program does | WP7 | | Open |
+| Q20 | Is 12% GST still right for any product? | Start with 0%, 5% and 18%; the shop can add 12% | Go-live | | Open |
 
 Any feature the client removes must be recorded here, with the date and the client's written approval.
 

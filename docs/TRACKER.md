@@ -108,8 +108,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP03-B2** `Abhay`: Company, division, category, content, store.
   - Do: one model and service per master, same pattern as products.
   - Done when: each has create, edit, delete (blocked if used), and search.
-- [ ] **WP03-B3** `Abhay`: Tax master.
-  - Do: GST codes with CGST, SGST, IGST rates. Also CST and the legacy VAT 5% and 14% codes, kept for old-period reports (FR-TAX-02).
+- [x] **WP03-B3** `Abhay`: Tax master.
+  - Do: GST codes with CGST, SGST, IGST rates. No CST or VAT codes (decision D16).
   - Done when: `tax_for_code(code)` returns the right rates for each code in tests.
 - [ ] **WP03-B4** `Aby`: Store master and printed product list.
   - Do: store CRUD. Product list data for printing (from `listreports.bas`), sorted by name.
@@ -297,7 +297,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: behaviour from the legacy `FRMBRS` form. Read the legacy code before building.
   - Done when: the agreed behaviour is tested.
 - [ ] **WP13-B4** `Abhay`: Tax registers.
-  - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report, VAT 5% and 14% for old periods.
+  - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report. No VAT report (decision D16).
   - Done when: tax totals match the legacy register for a test period.
 - [ ] **WP13-B5** `Abhay`: Viva transfer.
   - Do: behaviour from decision Q2 (default: as legacy code reads). Build after the answer.
