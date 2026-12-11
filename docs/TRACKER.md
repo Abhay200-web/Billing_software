@@ -142,6 +142,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP05-B2** `Abhay`: FIFO allocation.
   - Do: `pharmacy/services/stock/allocation.py`: `allocate(product, quantity, today)` returns the batch slices, oldest entry first, skipping locked and expired (BR-01). Returns the expiry warning flag (BR-02).
   - Done when: golden tests from WP05-T1 pass.
+  - Status (2026-12-11): built, with its own tests. Ticked when WP05-T1 passes.
 - [ ] **WP05-B3** `Abhay`: Stock posting.
   - Do: `pharmacy/services/stock/posting.py`: `post(movements)` changes batch stock and product total in one transaction (BR-05). Used by purchase, sale, and return services.
   - Done when: a failed posting leaves stock unchanged (rollback test).

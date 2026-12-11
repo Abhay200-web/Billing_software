@@ -44,11 +44,13 @@ def create_batch(
 def batches_for_product(
     session: Session, product_id: int, *, in_stock_only: bool = False
 ) -> list[Batch]:
-    """The product's batches, oldest entry first."""
+    """The product's batches, oldest entry first, with the stock as saved now."""
     query = (
         select(Batch)
         .where(Batch.product_id == product_id)
         .order_by(Batch.entry_date, Batch.id)
+        # Another PC may have sold some since this session last read it.
+        .execution_options(populate_existing=True)
     )
     if in_stock_only:
         query = query.where(Batch.stock > 0)

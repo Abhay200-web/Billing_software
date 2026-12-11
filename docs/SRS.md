@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.7 (Python + SQLite; draft until client sign-off) |
+| Version | 2.8 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-11 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -304,8 +304,8 @@ Important for the client: the backup password is required for restore. If it is 
 
 | ID | Rule | Source |
 |---|---|---|
-| BR-01 | FIFO batch allocation: batches with stock > 0, not locked, not expired (or with no expiry), oldest entry date first. Stock is reduced from the batch that was selected. | Legacy 4.1 |
-| BR-02 | If any batch expires within the warning period (Settings, default 90 days), ask "Short expiry continue?". Default answer is No. | Legacy 4.2 |
+| BR-01 | FIFO batch allocation: batches with stock > 0, not locked, not expired (or with no expiry), oldest entry date first. A batch can be sold up to and including its expiry date. The paid quantity is filled before the free quantity. A batch picked by the user is used first, and the oldest stock covers the rest. Each batch becomes its own bill line. If there is not enough stock, the sale is refused. Stock is reduced from the batch that was selected. | Legacy 4.1 |
+| BR-02 | If a batch **being sold** expires within the warning period (Settings, default 90 days), ask "Short expiry continue?". Default answer is No. | Legacy 4.2 (changed 2026-12-11: the legacy program warned about any batch of the item, even one not being sold or already expired) |
 | BR-03 | Line: taxable = quantity × rate; minus item discount % (rounded to 2 decimals); minus line discount % (rounded to 2 decimals); CGST = taxable × CGST% / 100 and SGST = taxable × SGST% / 100, each rounded to 2 decimals on its own; tax = CGST + SGST (D17). | Legacy 4.3 |
 | BR-04 | Bill: total = sum of taxable values; amount = taxable + tax; net = amount − bill discount. | Legacy 4.4 |
 | BR-05 | Stock on sale: quantity + free quantity is deducted from batch stock, and the product total is updated. | Legacy 4.5 |
