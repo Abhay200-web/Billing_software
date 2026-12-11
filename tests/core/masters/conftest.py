@@ -18,7 +18,7 @@ def user(migrated_session) -> User:
 
 @pytest.fixture
 def product_stand_in(migrated_engine):
-    """A table that refers to every master, as products will (WP03-B1).
+    """A table that refers to every master, as products, batches and bills do.
 
     Returns a function that adds one row to it.
     """
@@ -31,6 +31,7 @@ def product_stand_in(migrated_engine):
         Column("category_id", ForeignKey("categories.id")),
         Column("content_id", ForeignKey("contents.id")),
         Column("tax_id", ForeignKey("taxes.id")),
+        Column("product_id", ForeignKey("products.id")),
     )
     table.create(migrated_engine)
 

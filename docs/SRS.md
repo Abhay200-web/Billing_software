@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.6 (Python + SQLite; draft until client sign-off) |
+| Version | 2.7 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-11 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -41,7 +41,7 @@ Out of scope for v1 unless the client confirms otherwise:
 | FIFO | First in, first out: batches are sold in order of entry date |
 | GST | Goods and Services Tax (CGST, SGST, IGST) |
 | CST | Central Sales Tax (legacy; not used in the new system, D16) |
-| KFC | Flag on a bill when the customer has no valid 15-character GSTIN. Meaning to confirm (Q1) |
+| KFC | Kerala Flood Cess: 1% on items with 12% GST or more, when the customer has no valid 15-character GSTIN. It ended in 2021 (Q1) |
 | Paise | The smallest unit of rupee (1 rupee = 100 paise). Money is stored in rupees with 2 decimals, not in paise (D15) |
 | Financial year | 1 April to 31 March. One legacy database file per year |
 | WP | Work package: a module of work in the tracker |
@@ -109,7 +109,7 @@ Each requirement has an ID. The prefix is the module. "Legacy" points to the for
 | FR-SEC-06 | Administrators can view and filter the activity log. | frmViewActivityLog |
 | FR-SEC-07 | The user can log off and exit. | MDIPharma menu |
 | FR-SEC-08 | About and Help screens show product name, version, and developer. Help includes the customer help screen. | frmAbout, FRM_CUSTOMERHELP |
-| FR-SET-01 | Settings hold: shop name, three address lines, shop GSTIN, two phone numbers, two drug licence numbers, printer mode, data folder, backup folder, export folder, expiry warning days (default 90), cess flag. | PARAMETERMASTER, CONFIG |
+| FR-SET-01 | Settings hold: shop name, three address lines, shop GSTIN, state code, two phone numbers, two drug licence numbers, bank name, bank account number, IFSC, logo (all printed on bills), printer mode, data folder, backup folder, export folder, expiry warning days (default 90), cess flag. | PARAMETERMASTER, CONFIG |
 | FR-SET-02 | Document numbers come from counters: bill (cash and credit), credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note, return. Numbers never repeat. | AUTOBILLNO, AUTOCRNO, RECPAUTO |
 | FR-SET-03 | Find, Find Next, copy, and paste work in all data-entry screens. | frm_Find, FrmSearchItem |
 | FR-SYS-01 | Compact and repair the database from the menu. (Legacy shows "Feature Not Available"; the new system must do it.) | MDIPharma menu |
@@ -121,14 +121,14 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 
 | ID | Master | Key fields | Legacy |
 |---|---|---|---|
-| FR-MST-01 | Product | code, name, company, division, category, content (generic), pack size, strip size, HSN, rack no, MRP, purchase rate, sales rate, PTR, tax code, reorder level, lock flags, company's own code for the product. Category and content are optional | frmproduct, listreports |
+| FR-MST-01 | Product | code (company code + 4-digit item number, fixed after saving), name, company, tax code, HSN (4, 6 or 8 digits), MFR (printed on bills; the company's short name if left empty), packing, strip size. Optional: division, category, content, rack no, reorder level, no-expiry flag, company's own code for the product. Latest MRP, purchase rate, sales rate and PTR are set by each purchase, not typed | frmproduct, listreports |
 | FR-MST-02 | Company | code (001 to 999, fixed after saving), name, short name (printed on bills), place, address, phone, account code, group, FTP folder | frmcompany |
 | FR-MST-03 | Division | number (1 to 39 within a company), name, FTP folder | DIVISIONMASTER |
 | FR-MST-04 | Category | product category | frmcategory |
 | FR-MST-05 | Content (generic) | generic or salt name linked to products | frmcontent |
 | FR-MST-06 | Tax | code (fixed after saving), name, CGST, SGST and IGST rates. The user types one GST rate: CGST and SGST are half each, IGST is all of it. Two codes cannot have the same rate. Starts with 0%, 5% and 18%. No CST or VAT codes (D16) | frmtax |
 | FR-MST-07 | Store | godown or store master | frmstoremaster |
-| FR-MST-08 | Customer | code, name, address, place, area, route, salesman, phone, email, GSTIN, CST and KGST numbers, credit limit, doctor link, release flag | frmcustomer, listreports |
+| FR-MST-08 | Customer | code, name, address, place, area, route, salesman, phone, email, GSTIN, two drug licence numbers (printed on bills), CST and KGST numbers, credit limit, doctor link, release flag | frmcustomer, listreports |
 | FR-MST-09 | Supplier | code, name, address, GSTIN, phones | frmsupplier |
 | FR-MST-10 | Salesman | code, name, region or area | frmsalesman |
 | FR-MST-11 | Route and area | route code and name | frmroute |
@@ -142,7 +142,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 
 | ID | Requirement | Legacy |
 |---|---|---|
-| FR-PUR-01 | Purchase entry: supplier, supplier invoice number and date, product, batch, expiry, MRP, PTR or PRATE, quantity, free quantity, discount, tax, totals. Updates batch stock and product total. | frmpurchase |
+| FR-PUR-01 | Purchase entry: supplier, supplier invoice number and date, product, batch, expiry, MRP, PTR or PRATE, quantity, free quantity, discount, tax, totals. Updates batch stock, product total and the product's latest prices. Each line is marked when a price differs from the last purchase (legacy MRPLOCK, PTRLOCK, PRATELOCK). | frmpurchase |
 | FR-PUR-02 | Edit a purchase at master level and item level. | FrmEditPurchase, frmeditpurchaseitems, oFrmEditPurchaseItems |
 | FR-PUR-03 | Cancel a purchase, reversing the stock. | frmpurchcancel, FrmPurcCancel |
 | FR-PUR-04 | Purchase return to supplier, and its cancel. | frmpurchasereturn, FrmPurchaseReturnCancel |
@@ -162,7 +162,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 | FR-STK-02 | Stock is allocated to sales in FIFO order by entry date, skipping locked and expired batches (BR-01). | frmbilling, PublicFunction.bas |
 | FR-STK-03 | Stock verification: physical count against system count. Can compare with last year's data. | frmStockVerification |
 | FR-STK-04 | Product transfer moves stock between product codes or companies, with a log. Transfer check verifies it. | frmProductTransfer, FrmTransferCheck |
-| FR-STK-05 | Reorder list: items under reorder level. | ReOrderStock |
+| FR-STK-05 | Reorder list: items under reorder level. New in this system: the legacy ReOrderStock recalculates stock from the batches, it does not list low stock. | |
 | FR-STK-06 | Stock reports: register, ledger, closing register, stock and sales status, valuation by division, stock and sales summary. | frmrptstreg, frmrptstockled, frmrptstockreg, frmrptStockRegister, frmrptstval, frmstocksales, frmrptsalesrpt, frmrptprolist |
 | FR-STK-07 | Batch reports: batch details, productwise batchwise. | FRMRPTBATCH, frmrptprodbatch |
 | FR-STK-08 | Non-moving and short-expiry reports; short-expiry list; short items list. | frmrptnonmoving, frmrptshortexpiry, frmrptexpiry, frmrptshortitems |
@@ -306,7 +306,7 @@ Important for the client: the backup password is required for restore. If it is 
 |---|---|---|
 | BR-01 | FIFO batch allocation: batches with stock > 0, not locked, not expired (or with no expiry), oldest entry date first. Stock is reduced from the batch that was selected. | Legacy 4.1 |
 | BR-02 | If any batch expires within the warning period (Settings, default 90 days), ask "Short expiry continue?". Default answer is No. | Legacy 4.2 |
-| BR-03 | Line: taxable = quantity × rate; minus item discount % (rounded to 2 decimals); minus line discount % (rounded to 2 decimals); tax = taxable × (CGST% + SGST%) / 100 (rounded to 2 decimals). | Legacy 4.3 |
+| BR-03 | Line: taxable = quantity × rate; minus item discount % (rounded to 2 decimals); minus line discount % (rounded to 2 decimals); CGST = taxable × CGST% / 100 and SGST = taxable × SGST% / 100, each rounded to 2 decimals on its own; tax = CGST + SGST (D17). | Legacy 4.3 |
 | BR-04 | Bill: total = sum of taxable values; amount = taxable + tax; net = amount − bill discount. | Legacy 4.4 |
 | BR-05 | Stock on sale: quantity + free quantity is deducted from batch stock, and the product total is updated. | Legacy 4.5 |
 | BR-06 | Cash bills are settled at billing (SETTLED = Y, AMOUNTR = net). Credit bills stay open until receipts are allocated. | Legacy 4.6 |
@@ -474,7 +474,7 @@ The owner-facing list, with the tasks each item blocks, is `docs/DECISIONS.md`. 
 | D14 | Login lockout and password length | 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters | Decided 2026-12-10 |
 | D15 | Store money in rupees or in paise | Rupees with 2 decimals: `Decimal` in Python, `Numeric(12, 2)` in the database. Never `float`, never whole paise | Decided 2026-12-11 |
 | D16 | VAT and CST codes in the tax master | Leave them out: the shop starts with an empty database (Q9), so there are no old periods | Decided 2026-12-11; client to confirm in writing |
-| D17 | Where bill tax is rounded: each line (BR-03), or only the bill total (legacy billing screen) | None yet. They can differ by a paisa | Open; needed before WP07-B1 |
+| D17 | Where bill tax is rounded | CGST and SGST are each rounded to 2 decimals on every line, as on the legacy printed bill (BR-03) | Decided 2026-12-11 |
 
 ### 11.2 Client questions
 
@@ -482,7 +482,7 @@ Each question has a default assumption. The build proceeds on the default until 
 
 | # | Question | Default until answered | Affects | Answer | Status |
 |---|---|---|---|---|---|
-| Q1 | KFC flag: what it stands for and when the cess applies | Flag set per BR-09 when cess setting is on | WP7 | | Open |
+| Q1 | KFC flag: it is the Kerala Flood Cess (1%, ended 2021; printed as 0.00 on a 2025 bill). Is it still needed at all? | Flag set per BR-09 when cess setting is on | WP7 | | Open |
 | Q2 | Viva transfer: what is transferred and to whom | Build as legacy code reads (reset T1/T2 counters, report) | WP13 | Money received by bank account transfer | Answered 2026-12-10 |
 | Q3 | E-Return: who receives `ESALES.XLS`, and what format | Generate the file; no sending | WP15 | Client does not know. Not built for now; a change request if asked | Deferred 2026-12-10 |
 | Q4 | Release customers: meaning of release or hold | Report list only; no billing block | WP9 | Release removes the customer; hold puts the customer on hold. Details to confirm at WP09-B4 | Answered 2026-12-10 |

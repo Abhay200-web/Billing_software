@@ -102,7 +102,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: tests pass in CI.
 
 ### WP3: Product and company masters (FR-MST-01 to FR-MST-07)
-- [ ] **WP03-B1** `Abhay`: Product model and service.
+- [x] **WP03-B1** `Abhay`: Product model and service.
   - Do: `Product` model with all fields in FR-MST-01 (money in rupees, D15). Migration `wp03_products`. `pharmacy/services/masters/products.py`: create, update, search, delete-if-unused. Duplicate codes rejected.
   - Done when: service tests pass.
 - [ ] **WP03-B2** `Abhay`: Company, division, category, content, store.

@@ -35,6 +35,16 @@ def clean_text(
     return text
 
 
+def clean_number_code(text: str, label: str, highest: int, width: int) -> str:
+    """Check a typed code that is a number from 1 to highest; pad it with zeros."""
+    code = text.strip()
+    if not code:
+        raise InvalidInput(f"Enter the {label}.")
+    if not (code.isascii() and code.isdecimal()) or not 1 <= int(code) <= highest:
+        raise InvalidInput(f"The {label} must be a number from 1 to {highest}.")
+    return str(int(code)).zfill(width)
+
+
 def next_code(codes: Iterable[str], highest: int, width: int = 0) -> str:
     """Suggest the next free number as a code, padded with zeros to the width.
 
