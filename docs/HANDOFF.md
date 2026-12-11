@@ -15,6 +15,13 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-11, from Abhay: WP00-7 (golden test data)
+
+- [ ] **WP05-T1, WP07-T1 and WP09-T1 can use the data now.** `from tests.golden import read_golden`, then `read_golden("bills")`. The files and columns are explained in `tests/golden/__init__.py`.
+- [ ] **WP07-B1 (billing): BR-04 changed.** The net amount is rounded to a whole rupee, with 50 paise going up, and the rounding is stored on its own. Free items carry no tax.
+- [ ] **Tax rounding (D17): evidence for you to confirm.** Rounding CGST and SGST separately on each line gives the right final amount on all 842 legacy bills. 12 of them differ by 2 paise before the whole-rupee rounding (VB6 rounds an exact half to the even number). Those are not in the golden data.
+- [ ] **Not in the golden data, so make your own cases:** cash bills, cancelled bills, bill discounts, credit and debit notes on a bill, and part-paid receipts.
+
 ### 2026-12-11, from Abhay: WP05-B3 (stock posting)
 
 - [ ] **WP06-B1 (purchase) is unblocked on the stock side.** Inside your `unit_of_work`: `create_batch(...)` for each line, then one `post(session, [Movement(batch, quantity + free), ...], Reason.PURCHASE, purchase_number, entry_date)` from `pharmacy/services/stock/posting.py`.
@@ -26,7 +33,7 @@ News that the other developer must act on. Read this file **at the start of ever
 ### 2026-12-11, from Abhay: WP05-B2 (choosing batches for a sale)
 
 - [ ] **WP05-T1 (golden stock tests): the FIFO part can start.** Test `allocate()` from `pharmacy/services/stock/allocation.py`. The cases in `tests/core/stock/test_allocation.py` already cover the basic rules, so add cases worked out from legacy data. WP05-B2 is ticked when your tests pass.
-- [ ] **The anonymisation rule (D12) is agreed.** Abhay prepares the files for `tests/golden/` in WP00-7.
+- [ ] **The anonymisation rule (D12) is agreed.** The files are in `tests/golden/` (see WP00-7 above).
 - [ ] **WP02-B1 (settings): expiry warning days (90).** Billing passes this setting to `allocate(..., warning_days=...)`.
 - [ ] **BR-02 changed:** the short-expiry warning is only about a batch that is being sold.
 

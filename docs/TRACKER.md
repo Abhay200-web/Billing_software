@@ -63,9 +63,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: work through SRS section 11.1 (D1 to D11). Send the client the questions in SRS section 11.2. Record answers as they come in.
   - Done when: every D item has a status and every Q item has an answer or is accepted on its default.
 
-- [ ] **WP00-7** `Abhay`: Anonymised golden fixtures.
+- [x] **WP00-7** `Abhay`: Anonymised golden fixtures.
   - Do: apply the anonymisation rule in `docs/DECISIONS.md` (D12) to a copy of the current-year `DATAS.MDB`. Export 20 bills, 10 receipts, and 5 stock positions as CSV into `tests/golden/`. Replace customer names, addresses, phones, GSTINs, and emails. Keep amounts, dates, product codes, and quantities.
   - Done when: the CSV files are in `tests/golden/`, a test loads them, and a search for real names finds nothing.
+  - Note (2026-12-11): the receipts are from 2018-19, because the current-year file has none. The stock is the latest stock, not month-end: the legacy program keeps only the current stock.
 
 **Gate G0:** the app opens on both PCs, the database migrates, CI runs, and the decisions are recorded.
 
