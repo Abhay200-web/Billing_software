@@ -15,6 +15,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import InvalidInput, NotFound
+from pharmacy.common.money import round_rupees
 from pharmacy.db.models.masters import (
     Category,
     Company,
@@ -24,6 +25,7 @@ from pharmacy.db.models.masters import (
     Tax,
 )
 from pharmacy.db.models.security import User
+from pharmacy.db.models.stock import Batch
 from pharmacy.db.unit_of_work import unit_of_work
 from pharmacy.services.masters._common import (
     clean_number_code,
@@ -156,12 +158,17 @@ def set_latest_prices(product: Product, prices: ProductPrices) -> None:
 
     It does not commit, so the prices are saved or undone with the purchase.
     """
+    set_prices(product, prices)
+
+
+def set_prices(row: Product | Batch, prices: ProductPrices) -> None:
+    """Check all four prices, then set them on a product or a batch."""
     checked = {
         field.name: _check_price(getattr(prices, field.name))
         for field in fields(prices)
     }
     for name, price in checked.items():
-        setattr(product, name, price)
+        setattr(row, name, price)
 
 
 def _fill(
@@ -224,14 +231,13 @@ def _optional_id(
 
 
 def _check_price(price: Decimal) -> Decimal:
-    """Refuse a wrong price. It never rounds: that is the job of money.py."""
-    if not isinstance(price, Decimal):
-        raise TypeError("Pass a price as Decimal.")
-    if not price.is_finite() or not 0 <= price <= HIGHEST_PRICE:
-        raise InvalidInput(f"A price must be from 0 to {HIGHEST_PRICE}.")
-    if price != price.quantize(Decimal("0.01")):
+    """Refuse a wrong price. It is never rounded without the user knowing."""
+    rounded = round_rupees(price)
+    if rounded != price:
         raise InvalidInput("A price can have at most 2 decimals.")
-    return price
+    if not 0 <= rounded <= HIGHEST_PRICE:
+        raise InvalidInput(f"A price must be from 0 to {HIGHEST_PRICE}.")
+    return rounded
 
 
 def _log(session: Session, user: User, action: str, product: Product) -> None:

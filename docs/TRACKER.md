@@ -136,7 +136,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: tests pass in CI.
 
 ### WP5: Stock and batch engine (FR-STK-01 to FR-STK-04, FR-PUR-09, FR-PUR-10, BR-01, BR-05)
-- [ ] **WP05-B1** `Abhay`: Batch model.
+- [x] **WP05-B1** `Abhay`: Batch model.
   - Do: `Batch` with batch number, product, expiry, MRP, purchase rate, sales rate, PTR (all in rupees, D15), stock, locked flag, entry date. Migration `wp05_batches`.
   - Done when: a batch can be created and read with all fields.
 - [ ] **WP05-B2** `Abhay`: FIFO allocation.
