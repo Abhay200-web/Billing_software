@@ -32,6 +32,8 @@ These block the first tasks in `TRACKER.md` ("Start here").
 | D7 | Installer approach | PyInstaller bundle, wrapped with Inno Setup | Aby | WP18-4 | | |
 | D14 | Login lockout and password length | 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters | Abhay | WP01-B2 | Agreed as recommended | 2026-12-10 |
 | D15 | Store money in rupees or in paise | Whole paise (the earlier rule in these documents) | Abhay | WP02-B3, WP03-B1, and every task with a money column | **Rupees, not paise.** `Decimal` in Python, `Numeric(12, 2)` in the database: `125.50` means Rs 125.50. Never `float`, and no `_paise` columns. Round to 2 decimals through `money.py` before saving. Add up and compare calculated totals in Python, not in SQL | 2026-12-11 |
+| D16 | VAT and CST codes in the tax master | Leave them out. The shop starts with an empty database (Q9), so there are no old periods to report. This year's legacy data has no VAT or CST in it | Abhay | WP03-B3, WP13-B4 | Left out. Also covers the VAT 5% and 14% report (FR-TAX-02). The client should confirm in writing | 2026-12-11 |
+| D17 | Where bill tax is rounded | Not decided. The SRS (BR-03) rounds the tax of each line to 2 decimals. The legacy billing screen adds up the unrounded tax of the lines, and rounds only the total. The two can differ by a paisa | Abhay | WP07-B1, WP07-T1 | | |
 
 ---
 
@@ -68,6 +70,8 @@ The full text of each question is in `SRS.md` section 11.2. Each one has a defau
 | Q16 | Email: which SMTP account, and what is sent? | Settings field; send receipt and report PDFs when asked | WP15-B2 | The shop's own Gmail account. Bills and invoices are sent as PDF | 2026-12-10 |
 | Q17 | Accounts package: format of the transfer file? | CSV: date, account code, debit, credit, narration | WP13-B1 | Client does not know. Build it as the legacy app does | 2026-12-10 |
 | Q18 | Legacy duplicate modules: which behaviour is correct? | The copy the legacy forms call most | WP02, WP05 | Follow the newer copy of each duplicated module | 2026-12-10 |
+| Q19 | Does the shop sell to customers outside Kerala (IGST)? | IGST is stored with each tax code, but bills charge CGST and SGST, as the legacy program does | WP07-B1 | | |
+| Q20 | Is 12% GST still right for any product? Most medicines and medical items moved to 5% on 22 September 2025, but 273 legacy products still have 12% | Start with 0%, 5% and 18%. The shop can add 12% | Go-live (product entry) | | |
 
 ---
 

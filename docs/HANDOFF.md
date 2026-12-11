@@ -15,6 +15,13 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-11, from Abhay: WP03-B3 (tax master)
+
+- [ ] **Use `tax_for_code(session, code)`** from `pharmacy/services/masters/taxes.py` for every tax rate, for example in purchase (WP06). It returns `TaxRates(cgst, sgst, igst)`: `Decimal` percentages, so `2.50` means 2.5%. Save the rates on each purchase line, so a later rate change does not alter old purchases.
+- [ ] **New migration `wp03_taxes`**, on top of `wp03_companies`. It also adds three starting codes: `GST0`, `GST5` and `GST18`. Tests that use `migrated_session` can rely on them.
+- [ ] **No VAT or CST codes (D16).** Please say in chat if you disagree.
+- [ ] **WP03-T1:** the tax lookup cases already have tests in `tests/core/masters/test_taxes.py`. Add only missing cases. The product part waits for WP03-B1.
+
 ### 2026-12-11, from Abhay: WP03-B2 (company, division, category, content)
 
 - [ ] **New shared file `pharmacy/db/models/masters.py`.** Your WP4 models (customers, suppliers, routes and so on) go in the same file. Tell Abhay in chat before you edit it.
@@ -72,6 +79,7 @@ News that the other developer must act on. Read this file **at the start of ever
 
 - [ ] **Data folder memory (for WP02-B1):** the database lives inside the chosen data folder, so the folder's path must be stored outside the database (for example a small settings file in the user's app-data folder).
 - [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed.
+- [ ] **Bill tax rounding (D17):** round the tax on each line (SRS), or only on the bill total (legacy billing screen). Needed before WP07-B1 and your golden bill tests (WP07-T1).
 - [ ] **WP17:** drop the data-migration tasks from `TRACKER.md` (decision Q9).
 - [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`.
 
