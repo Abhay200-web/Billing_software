@@ -31,6 +31,7 @@ These block the first tasks in `TRACKER.md` ("Start here").
 | D11 | PySide6 licence check | PySide6 is LGPL. Check the terms for a closed shop product before shipping | Abhay | WP18-4 (installer) | | |
 | D7 | Installer approach | PyInstaller bundle, wrapped with Inno Setup | Aby | WP18-4 | | |
 | D14 | Login lockout and password length | 5 wrong passwords in a row lock the account until an administrator unlocks it. A correct login resets the count. The last active administrator is never locked. Passwords have at least 6 characters | Abhay | WP01-B2 | Agreed as recommended | 2026-12-10 |
+| D15 | Store money in rupees or in paise | Whole paise (the earlier rule in these documents) | Abhay | WP02-B3, WP03-B1, and every task with a money column | **Rupees, not paise.** `Decimal` in Python, `Numeric(12, 2)` in the database: `125.50` means Rs 125.50. Never `float`, and no `_paise` columns. Round to 2 decimals through `money.py` before saving. Add up and compare calculated totals in Python, not in SQL | 2026-12-11 |
 
 ---
 

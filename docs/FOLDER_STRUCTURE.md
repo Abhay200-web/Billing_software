@@ -33,7 +33,7 @@ NewApp/
 │   ├── __init__.py
 │   ├── __main__.py                        Entry point: python -m pharmacy (WP00-2)
 │   ├── common/                            Shared helpers with no database and no UI
-│   │   ├── money.py                       Paise conversion and rounding. The only place rounding happens (WP02-B3)
+│   │   ├── money.py                       Rupee amounts (Decimal) and rounding. The only place rounding happens (WP02-B3)
 │   │   ├── rupees.py                      Amount in words, ported from RUPEES.bas (WP16-B2)
 │   │   ├── dates.py                       Financial year helpers, date formats (BR-13)
 │   │   ├── errors.py                      Business error types shown to users in plain language

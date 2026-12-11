@@ -15,6 +15,15 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-11, from Abhay: money is stored in rupees, not paise (D15)
+
+- [ ] **The money rule changed. If you have started WP02-B3 with whole paise, change it before you go on.** `125.50` in the database means Rs 125.50.
+  - Python: `Decimal`. Database: `Numeric(12, 2)`. Never `float`. No `_paise` columns or function names.
+  - `money.py` now needs `to_rupees()`, `round_rupees()` (half-up, 2 decimals) and the percentage helper. The new wording is in `docs/TRACKER.md`, WP02-B3.
+  - Always round through `money.py` before saving. SQLite does not round or reject extra decimals: it stores `1.005` as it is.
+  - Add up and compare calculated totals in Python, not in SQL. SQLite does decimal sums as floats, so `0.10 + 0.20 = 0.30` is false there.
+  - WP16-B2: `rupees_in_words()` takes the amount in rupees as a `Decimal`.
+
 ### 2026-12-10, from Abhay: after PRs #11 (WP00-4) and #13 (WP01-B3)
 
 - [ ] **Tick your finished tasks** in `docs/TRACKER.md`, in your next branch: **WP00-2** (app window, PR #7) and **WP00-4** (CI, PR #11). Both are merged, but not ticked. Only you may tick your tasks.
@@ -22,7 +31,7 @@ News that the other developer must act on. Read this file **at the start of ever
 - [ ] **Branch names:** PRs #7 and #11 came from `aby/features`. Use one branch per task, named `wp/<nn>-<name>`, created fresh from `develop` (for example `wp/02-money`). Do not reuse an old branch for a new task.
 - [ ] **CI works:** it ran on PR #13 and passed in about 2.5 minutes. From now on, a PR is merged only when its check is green.
 - [ ] **Your next tasks, in this order:**
-  1. **WP02-B3 (money)**: `pharmacy/common/money.py`, integer paise, half-up rounding (BR-03, BR-04). Everyone depends on it, so build it first.
+  1. **WP02-B3 (money)**: `pharmacy/common/money.py`, **rupees as `Decimal`, not paise** (D15, see the 2026-12-11 entry), half-up rounding (BR-03, BR-04). Everyone depends on it, so build it first.
   2. **WP02-B1 (settings)**: first agree with Abhay how the chosen data folder is remembered outside the database (see "For both" below).
   3. **WP02-B2 (numbering)**: document numbers issued inside a transaction, so two PCs never get the same number (decision D1).
   4. **WP01-T1 (security tests)**: WP1 is complete on `develop`, so it can start any time.
