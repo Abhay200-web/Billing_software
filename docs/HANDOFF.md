@@ -15,9 +15,24 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-11, from Abhay: WP05-B3 (stock posting)
+
+- [ ] **WP06-B1 (purchase) is unblocked on the stock side.** Inside your `unit_of_work`: `create_batch(...)` for each line, then one `post(session, [Movement(batch, quantity + free), ...], Reason.PURCHASE, purchase_number, entry_date)` from `pharmacy/services/stock/posting.py`.
+- [ ] **Cancelling or editing a document (WP06-B2, WP08):** post the opposite movements with the same reason and document number. Never edit or delete a `StockMovement` row. `post()` refuses if the stock has already been sold, and your `unit_of_work` then undoes everything.
+- [ ] **Returns, damage, excess and shortage** use the same `post()`. If your document is missing from `Reason`, add it there.
+- [ ] **WP05-T1: the posting part can start too.** Basic cases are in `tests/core/stock/test_posting.py`.
+- [ ] **New migration `wp05_stock_movements`**, on top of `wp05_batches`. It adds `stock_movements` and `products.stock` (the total of the product's batches).
+
+### 2026-12-11, from Abhay: WP05-B2 (choosing batches for a sale)
+
+- [ ] **WP05-T1 (golden stock tests): the FIFO part can start.** Test `allocate()` from `pharmacy/services/stock/allocation.py`. The cases in `tests/core/stock/test_allocation.py` already cover the basic rules, so add cases worked out from legacy data. WP05-B2 is ticked when your tests pass.
+- [ ] **The anonymisation rule (D12) is agreed.** Abhay prepares the files for `tests/golden/` in WP00-7.
+- [ ] **WP02-B1 (settings): expiry warning days (90).** Billing passes this setting to `allocate(..., warning_days=...)`.
+- [ ] **BR-02 changed:** the short-expiry warning is only about a batch that is being sold.
+
 ### 2026-12-11, from Abhay: WP05-B1 (batches)
 
-- [ ] **WP06-B1 (purchase): call `create_batch(...)`** from `pharmacy/services/stock/batches.py` for every purchase line, before you commit. Each line makes its own batch, even when the batch number is the same. The batch starts with no stock: add the stock with `post()` from `posting.py` (WP05-B3, Abhay builds it soon). Never change `batch.stock` yourself.
+- [ ] **WP06-B1 (purchase): call `create_batch(...)`** from `pharmacy/services/stock/batches.py` for every purchase line, before you commit. Each line makes its own batch, even when the batch number is the same. The batch starts with no stock: add the stock with `post()` (see WP05-B3 above). Never change `batch.stock` yourself.
 - [ ] **New shared file `pharmacy/common/dates.py`:** `parse_expiry("01-30")` and `format_expiry(date)`. Use them for every expiry that is typed or printed.
 - [ ] **The test fixtures moved** from `tests/core/masters/conftest.py` to `tests/core/conftest.py`, and now include `company`, `details` and `product`. Reuse them in WP04 and WP06 tests.
 - [ ] **New migration `wp05_batches`**, on top of `wp03_products`.
