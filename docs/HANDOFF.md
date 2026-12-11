@@ -96,4 +96,7 @@ News that the other developer must act on. Read this file **at the start of ever
 
 ## For Abhay
 
-_No open items._
+### 2026-12-11, from Aby: WP02-B3 rupee helpers (awaiting review)
+
+- [ ] **Review `pharmacy/common/money.py` and its tests.** `to_rupees(value)` and `round_rupees(value)` accept text, integer rupees, or `Decimal` and return `Decimal` rupees rounded half-up to two decimals. For example, `"1235.14"` stays `Decimal("1235.14")`; there is no paise conversion. Floats, booleans, invalid text and non-finite numbers raise `InvalidInput`.
+- [ ] **Percentage interface:** `percentage(amount, rate)` returns the percentage amount in rupees, rounded once at the end. `percentage("200", "5")` returns `Decimal("10.00")`. Inputs are not rounded before multiplication. Call it only where a rounded result is required; D17 (line versus bill tax rounding) remains open.
