@@ -40,3 +40,22 @@ class Batch(Base):
     entry_date: Mapped[dt.date]
 
     product: Mapped[Product] = relationship()
+
+
+class StockMovement(Base):
+    """One change to a batch's stock. Rows are never edited or deleted.
+
+    A cancelled document adds the opposite rows, so the history stays complete.
+    """
+
+    __tablename__ = "stock_movements"
+    __table_args__ = (CheckConstraint("change <> 0", name="change_not_zero"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("batches.id"), index=True)
+    change: Mapped[int]  # more than 0 adds stock, less than 0 takes it away
+    reason: Mapped[str] = mapped_column(String(20))
+    reference: Mapped[str] = mapped_column(String(20))  # the document number
+    moved_on: Mapped[dt.date] = mapped_column(index=True)
+
+    batch: Mapped[Batch] = relationship()

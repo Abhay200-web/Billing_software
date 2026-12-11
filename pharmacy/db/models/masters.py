@@ -115,6 +115,8 @@ class Product(Base):
     reorder_level: Mapped[int] = mapped_column(default=0)
     no_expiry: Mapped[bool] = mapped_column(default=False)
     company_own_code: Mapped[str] = mapped_column(String(15), default="")
+    # The total of its batches. Changed only by stock posting (WP05-B3).
+    stock: Mapped[int] = mapped_column(default=0, server_default="0")
 
     # Latest prices in rupees, set by each purchase (decision D15).
     mrp: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
