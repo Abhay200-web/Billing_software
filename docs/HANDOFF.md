@@ -15,6 +15,15 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-11, from Abhay: WP03-B2 (company, division, category, content)
+
+- [ ] **New shared file `pharmacy/db/models/masters.py`.** Your WP4 models (customers, suppliers, routes and so on) go in the same file. Tell Abhay in chat before you edit it.
+- [ ] **New migration `wp03_companies`.** Pull `develop` before you create a migration, so yours goes on top.
+- [ ] **Use the new shared helpers; do not write your own.** `unit_of_work()` in `pharmacy/db/unit_of_work.py` for every service that changes data, and `clean_text()`, `next_code()`, `get_or_not_found()`, `ensure_unused()` in `pharmacy/services/masters/_common.py` for every master.
+- [ ] **"Cannot delete if used" works by itself.** `ensure_unused()` finds every foreign key that points to the record. Do not add `ondelete` to a foreign key that means "uses", such as a customer's route. `ondelete="CASCADE"` is only for rows that belong to the record, such as a company's divisions.
+- [ ] **Store master:** left out of WP03-B2. Abhay proposes that you build it in WP03-B4. Please confirm in chat.
+- [ ] **WP03-T1:** most company, division, category and content cases already have tests in `tests/core/masters/`. Add the missing cases instead of repeating them.
+
 ### 2026-12-11, from Abhay: money is stored in rupees, not paise (D15)
 
 - [ ] **The money rule changed. If you have started WP02-B3 with whole paise, change it before you go on.** `125.50` in the database means Rs 125.50.
@@ -62,7 +71,7 @@ News that the other developer must act on. Read this file **at the start of ever
 ## For both (to agree in chat, then record in `docs/DECISIONS.md`)
 
 - [ ] **Data folder memory (for WP02-B1):** the database lives inside the chosen data folder, so the folder's path must be stored outside the database (for example a small settings file in the user's app-data folder).
-- [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Decide who builds it.
+- [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed.
 - [ ] **WP17:** drop the data-migration tasks from `TRACKER.md` (decision Q9).
 - [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`.
 

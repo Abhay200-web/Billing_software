@@ -62,7 +62,7 @@ NewApp/
 │   │   │   └── permissions.py             require_administrator() (WP01-B3)
 │   │   ├── settings.py                    Typed settings reader and defaults (WP02-B1)
 │   │   ├── numbering.py                   Document number counters (WP02-B2)
-│   │   ├── masters/                       products.py, companies.py, parties.py, stores.py, taxes.py, offers.py (WP3, WP4)
+│   │   ├── masters/                       products.py, companies.py, categories.py, contents.py, parties.py, stores.py, taxes.py, offers.py (WP3, WP4)
 │   │   ├── stock/
 │   │   │   ├── allocation.py              FIFO batch allocation and expiry warning (WP05-B2)
 │   │   │   ├── posting.py                 Stock posting in one transaction (WP05-B3)

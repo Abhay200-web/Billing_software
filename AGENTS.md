@@ -83,6 +83,9 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 | Service pattern (`users.py`) | Each service function takes a `Session`, does one unit of work, and commits, or rolls back on any error | Follow the same pattern in every new service |
 | `pharmacy/db/unit_of_work.py` | `with unit_of_work(session, on_conflict="..."):` commits on success, rolls back on any error, and turns a database conflict into a plain message | Use it in every service function that changes data. Do not write your own commit and rollback |
 | `pharmacy/services/masters/_common.py` | `clean_text()` (trim, capitals, length, required), `next_code()` (suggest the next code), `get_or_not_found()`, `ensure_unused()` (block deleting a record that another table refers to; it finds the foreign keys by itself) | Use them in every master service (WP3 and WP4) |
+| `pharmacy/db/models/masters.py` | `Company`, `Division`, `Category`, `Content` (WP03-B2) | Shared file: customers, suppliers and the other WP4 models go here too. Refer to a record by its `id`, not its code |
+| `pharmacy/services/masters/companies.py`, `categories.py`, `contents.py` | Create, update, delete (blocked if used) and search for each master | Copy this pattern for the WP4 masters. `_code_name.py` holds the shared rules for a master that is only a code and a name |
+| `tests/core/masters/conftest.py` | `user`, `logged` (reads the saved activity log), `product_stand_in` (a table that refers to the masters, for "cannot delete if used" tests) | Reuse them in WP3 and WP4 tests |
 | `pharmacy/services/security/activity.py` | `log(session, user, screen, action, details)`: the activity log (FR-SEC-05). `list_activity(...)`: viewer with filters, administrators only | **Every service that saves or cancels a business document calls `log()` before it commits** (CLAUDE.md rule 10). Never log a password |
 | `pharmacy/services/security/permissions.py` | `require_administrator(session, user)` | Use it in any service that only administrators may use |
 | `pharmacy/common/logging_setup.py` | `configure_logging(data_folder)`: log file `logsilling.log` in the data folder, rotated at 1 MB, 5 old files kept | Called once at app start (see `docs/HANDOFF.md`) |
@@ -131,7 +134,7 @@ Dated news and to-dos are in `docs/HANDOFF.md`. When you finish something anothe
 - **WP02-B1 (settings):** the data folder the user picks on first run must be remembered **outside** the database, because the database file lives inside that folder. Agree the approach with Abhay before building it.
 - **WP02-B3 (money):** this module is the only place rounding happens (half-up, BR-03, BR-04). Everyone else depends on it, so build it early.
 - **WP01-T1:** starts after Abhay's WP01-B2 and WP01-B3 are merged. Build on the first-run helper from WP01-B2; do not rewrite it.
-- **The store master is listed twice:** in WP03-B2 (Abhay) and in WP03-B4 (Aby). Agree who builds it before starting WP03-B4.
+- **The store master is listed twice:** in WP03-B2 (Abhay) and in WP03-B4 (Aby). Abhay left it out of WP03-B2 and proposes that Aby builds it in WP03-B4. Confirm in chat.
 - **Opening stock and opening balances:** needed because the shop starts empty (Q9). The tasks are not in the tracker yet. Wait until both developers agree.
 
 ## 9. When something is unclear

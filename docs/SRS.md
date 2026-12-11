@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.4 (Python + SQLite; draft until client sign-off) |
+| Version | 2.5 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-11 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -121,9 +121,9 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 
 | ID | Master | Key fields | Legacy |
 |---|---|---|---|
-| FR-MST-01 | Product | code, name, company, division, category, content (generic), pack size, strip size, HSN, rack no, MRP, purchase rate, sales rate, PTR, tax code, reorder level, lock flags | frmproduct, listreports |
-| FR-MST-02 | Company | name, address, phones, sold-to, group, owner code | frmcompany |
-| FR-MST-03 | Division | division per company, sales-tax split | DIVISIONMASTER |
+| FR-MST-01 | Product | code, name, company, division, category, content (generic), pack size, strip size, HSN, rack no, MRP, purchase rate, sales rate, PTR, tax code, reorder level, lock flags, company's own code for the product. Category and content are optional | frmproduct, listreports |
+| FR-MST-02 | Company | code (001 to 999, fixed after saving), name, short name (printed on bills), place, address, phone, account code, group, FTP folder | frmcompany |
+| FR-MST-03 | Division | number (1 to 39 within a company), name, FTP folder | DIVISIONMASTER |
 | FR-MST-04 | Category | product category | frmcategory |
 | FR-MST-05 | Content (generic) | generic or salt name linked to products | frmcontent |
 | FR-MST-06 | Tax | GST codes with CGST, SGST, IGST, plus CST and legacy VAT 5% and 14% (for old periods) | frmtax |
