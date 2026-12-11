@@ -6,7 +6,9 @@ record by its id, never by its code.
 
 from __future__ import annotations
 
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from decimal import Decimal
+
+from sqlalchemy import ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pharmacy.db.base import Base
@@ -72,3 +74,20 @@ class Content(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(String(5), unique=True)
     name: Mapped[str] = mapped_column(String(40))
+
+
+class Tax(Base):
+    """A GST rate that products pick (FR-MST-06, legacy TAXMASTER).
+
+    Rates are percentages: 2.50 means 2.5%. CGST and SGST apply inside the
+    state, IGST outside it.
+    """
+
+    __tablename__ = "taxes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(5), unique=True)
+    name: Mapped[str] = mapped_column(String(40))
+    cgst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    sgst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    igst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))

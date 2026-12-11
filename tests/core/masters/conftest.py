@@ -30,6 +30,7 @@ def product_stand_in(migrated_engine):
         Column("division_id", ForeignKey("divisions.id")),
         Column("category_id", ForeignKey("categories.id")),
         Column("content_id", ForeignKey("contents.id")),
+        Column("tax_id", ForeignKey("taxes.id")),
     )
     table.create(migrated_engine)
 

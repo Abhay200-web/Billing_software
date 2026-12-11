@@ -83,7 +83,8 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 | Service pattern (`users.py`) | Each service function takes a `Session`, does one unit of work, and commits, or rolls back on any error | Follow the same pattern in every new service |
 | `pharmacy/db/unit_of_work.py` | `with unit_of_work(session, on_conflict="..."):` commits on success, rolls back on any error, and turns a database conflict into a plain message | Use it in every service function that changes data. Do not write your own commit and rollback |
 | `pharmacy/services/masters/_common.py` | `clean_text()` (trim, capitals, length, required), `next_code()` (suggest the next code), `get_or_not_found()`, `ensure_unused()` (block deleting a record that another table refers to; it finds the foreign keys by itself) | Use them in every master service (WP3 and WP4) |
-| `pharmacy/db/models/masters.py` | `Company`, `Division`, `Category`, `Content` (WP03-B2) | Shared file: customers, suppliers and the other WP4 models go here too. Refer to a record by its `id`, not its code |
+| `pharmacy/db/models/masters.py` | `Company`, `Division`, `Category`, `Content` (WP03-B2), `Tax` (WP03-B3) | Shared file: customers, suppliers and the other WP4 models go here too. Refer to a record by its `id`, not its code |
+| `pharmacy/services/masters/taxes.py` | `tax_for_code(session, code)` returns `TaxRates(cgst, sgst, igst)` as `Decimal` percentages; also create, update, delete and search (WP03-B3) | Use it wherever a tax rate is needed (purchase, billing, returns). Save the rates on each line, so a later rate change never alters an old document |
 | `pharmacy/services/masters/companies.py`, `categories.py`, `contents.py` | Create, update, delete (blocked if used) and search for each master | Copy this pattern for the WP4 masters. `_code_name.py` holds the shared rules for a master that is only a code and a name |
 | `tests/core/masters/conftest.py` | `user`, `logged` (reads the saved activity log), `product_stand_in` (a table that refers to the masters, for "cannot delete if used" tests) | Reuse them in WP3 and WP4 tests |
 | `pharmacy/services/security/activity.py` | `log(session, user, screen, action, details)`: the activity log (FR-SEC-05). `list_activity(...)`: viewer with filters, administrators only | **Every service that saves or cancels a business document calls `log()` before it commits** (CLAUDE.md rule 10). Never log a password |
@@ -123,6 +124,7 @@ Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 
 - WP17 data migration (Q9), and the `MEDICAL` form (Q12).
 - E-return file `ESALES.XLS` (Q3): deferred. It becomes a change request only if the client asks.
+- VAT and CST codes, and the VAT 5% and 14% report (D16): not needed, because the shop starts with an empty database.
 - KFC cess (Q1): open. It is probably the Kerala Flood Cess, which ended in 2021. Do not build it until it is decided.
 - Credit limit (Q5): open. "Warn only" is the default until decided. Do not build a block.
 
