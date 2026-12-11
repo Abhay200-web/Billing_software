@@ -23,7 +23,7 @@ These block the first tasks in `TRACKER.md` ("Start here").
 
 | # | Decision | Recommendation | Owner | Blocks | Answer | Date |
 |---|---|---|---|---|---|---|
-| D12 | Anonymisation rule for golden test data | Replace customer names, addresses, phones, GSTINs, emails with made-up values of the same shape. Keep amounts, dates, product codes, and quantities, because the tests need them | Abhay | WP00-7, WP05-T1, WP07-T1, WP09-T1 | Still open. Old bills are used only as anonymised test examples, never as data in the new software (Q9) | |
+| D12 | Anonymisation rule for golden test data | Replace customer names, addresses, phones, GSTINs, emails with made-up values of the same shape. Keep amounts, dates, product codes, and quantities, because the tests need them | Abhay | WP00-7, WP05-T1, WP07-T1, WP09-T1 | Agreed as recommended. Old bills are used only as anonymised test examples, never as data in the new software (Q9) | 2026-12-11 |
 | D2 | Backup password: who holds it | Admin keeps it in a password manager, plus a sealed written copy at the shop. Without it, Drive backups cannot be opened | Both, with the client | WP14-B6, WP14-B8 | The shop keeps the backup password written in their own book (or a book we give them) | 2026-12-10 |
 | D3 | Google Cloud project owner | Create the project and OAuth "Desktop app" client ID with the shop's Google account if they have one. Share the client secret file privately, never through git | Abhay | WP14-B5 | Use the shop's own Gmail account. If they have none, we create one for them | 2026-12-10 |
 | D5 | Number of Drive backups kept | 12 (setting in Settings, changeable) | Both | WP14-B7 | | |
