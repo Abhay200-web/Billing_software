@@ -132,6 +132,7 @@ NewApp/
 │   ├── migration/                         Migration tests on a small anonymised copy
 │   └── ui/                                Light UI smoke tests (pytest-qt, optional)
 ├── scripts/
+│   ├── export_golden.py                   Makes tests/golden/ from copies of the legacy databases (WP00-7)
 │   ├── export_legacy_schema.py            Regenerates docs/legacy-schema.md from a copy of the .MDB (schema only)
 │   └── reconcile.py                       Compares migrated totals with the legacy copy (WP17-T1)
 └── tools/

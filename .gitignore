@@ -64,5 +64,4 @@ secrets.json
 tools/legacy-reference/
 
 # Golden fixtures are the only committed data files (anonymised, see CLAUDE.md rule 7)
-!tests/golden/
-!tests/golden/**
+!tests/golden/*.csv
