@@ -20,6 +20,7 @@ from pharmacy.db.models.masters import Company, Division
 from pharmacy.db.models.security import User
 from pharmacy.db.unit_of_work import unit_of_work
 from pharmacy.services.masters._common import (
+    clean_number_code,
     clean_text,
     ensure_unused,
     get_or_not_found,
@@ -62,7 +63,11 @@ def create_company(
     session: Session, user: User, code: str, details: CompanyDetails
 ) -> Company:
     with unit_of_work(session, on_conflict=COMPANY_CODE_TAKEN):
-        company = Company(code=_company_code(code))
+        company = Company(
+            code=clean_number_code(
+                code, "company code", HIGHEST_COMPANY_CODE, COMPANY_CODE_WIDTH
+            )
+        )
         _fill(company, details)
         if session.scalar(select(Company.id).where(Company.code == company.code)):
             raise InvalidInput(COMPANY_CODE_TAKEN)
@@ -160,19 +165,6 @@ def list_divisions(session: Session, company_id: int) -> list[Division]:
             .order_by(Division.name, Division.number)
         )
     )
-
-
-def _company_code(text: str) -> str:
-    code = text.strip()
-    if not code:
-        raise InvalidInput("Enter the company code.")
-    if not (code.isascii() and code.isdecimal()) or not (
-        1 <= int(code) <= HIGHEST_COMPANY_CODE
-    ):
-        raise InvalidInput(
-            f"The company code must be a number from 1 to {HIGHEST_COMPANY_CODE}."
-        )
-    return str(int(code)).zfill(COMPANY_CODE_WIDTH)
 
 
 def _fill(company: Company, details: CompanyDetails) -> None:
