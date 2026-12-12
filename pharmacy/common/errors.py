@@ -41,3 +41,7 @@ class AccountLocked(BusinessError):
 
 class AccountInactive(BusinessError):
     default_message = "This account is switched off. Ask an administrator."
+
+
+class SendFailed(BusinessError):
+    """A message could not be sent, for example with no internet."""

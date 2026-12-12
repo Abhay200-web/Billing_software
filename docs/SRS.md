@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.12 (Python + SQLite; draft until client sign-off) |
+| Version | 2.13 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-12 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -109,7 +109,7 @@ Each requirement has an ID. The prefix is the module. "Legacy" points to the for
 | FR-SEC-06 | Administrators can view and filter the activity log. | frmViewActivityLog |
 | FR-SEC-07 | The user can log off and exit. | MDIPharma menu |
 | FR-SEC-08 | About and Help screens show product name, version, and developer. Help includes the customer help screen. | frmAbout, FRM_CUSTOMERHELP |
-| FR-SET-01 | Settings hold: shop name, three address lines, shop GSTIN, state code, two phone numbers, two drug licence numbers, bank name, bank account number, IFSC, logo (all printed on bills), printer mode, data folder, backup folder, export folder, expiry warning days (default 90), cess flag. | PARAMETERMASTER, CONFIG |
+| FR-SET-01 | Settings hold: shop name, three address lines, shop GSTIN, state code, two phone numbers, two drug licence numbers, bank name, bank account number, IFSC, logo (all printed on bills), printer mode, data folder, backup folder, export folder, expiry warning days (default 90), cess flag, email server, port and address (the email password is kept in the Windows Credential Manager, not in the database). | PARAMETERMASTER, CONFIG |
 | FR-SET-02 | Document numbers come from counters: bill (cash and credit), credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note, return. Numbers never repeat. | AUTOBILLNO, AUTOCRNO, RECPAUTO |
 | FR-SET-03 | Find, Find Next, copy, and paste work in all data-entry screens. | frm_Find, FrmSearchItem |
 | FR-SYS-01 | Compact and repair the database from the menu. (Legacy shows "Feature Not Available"; the new system must do it.) | MDIPharma menu |

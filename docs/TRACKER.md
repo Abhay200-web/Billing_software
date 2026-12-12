@@ -342,7 +342,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP15-B1** `Abhay`: SMS.
   - Do: SMS queue with retry. pyserial adapter for the GSM modem, or an SMS API adapter (choose after decision D9). Receipt SMS (FR-INT-01).
   - Done when: a queued SMS is sent through a fake adapter in tests.
-- [ ] **WP15-B2** `Abhay`: Email.
+- [x] **WP15-B2** `Abhay`: Email.
   - Do: `smtplib` sender with SMTP settings from Settings (FR-INT-02). Used for report and receipt PDFs.
   - Done when: a test email goes through a local test SMTP server.
 - [ ] **WP15-B3** `Abhay`: Excel and CSV exports.
