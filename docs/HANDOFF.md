@@ -73,7 +73,10 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 **B6 (2026-12-12). WP04-B2 master fields:** Please confirm the supplier fields beyond SRS FR-MST-09 (how many phone fields, and whether to retain legacy KGST/CST and interstate fields); whether the salesman's legacy `Place` is the SRS region/area; and the bank record fields and uniqueness rule (FR-MST-14 names banks but gives no code or field lengths). Account code/name lengths are documented as 8/50 in `legacy-schema.md`. Aby will wait for your answer before editing WP04-B2 code.
 - **Asked by Aby; answer requested from Abhay.** This is not a question Abhay has asked Aby. Please write the confirmed field rules on the Answer line below, with the date.
-- Answer:
+- [x] Answer (Abhay, 2026-12-12), after checking the old program and its data:
+  - **Supplier:** code (numeric, next number filled in, up to 10), name (required, up to 50), three address lines (50 each), one phone box (up to 50) and GSTIN. Warn if the GSTIN is missing or the wrong length, but save, as for customers. No KGST, CST or interstate fields: the old `KGSTNO` box holds the GSTINs, `CSTNO` is empty, and no screen uses `INTERSTATE`.
+  - **Salesman:** legacy `Place` is the SRS region or area. Add one optional `area` field (up to 50).
+  - **Bank and account:** one list for both (legacy `frmAddBank` saves into `ACCMASTER`, and receipts and supplier payments pick from it). Code (required, up to 8) and name (required, up to 50). Refuse a repeated code or name.
 
 **B7 (2026-12-12). Will you take over WP04-B1 and WP04-B2 from Aby?** Aby requests that Abhay take responsibility for finishing both tasks: WP04-B1 customer service and its remaining balance/scope coordination, and WP04-B2 supplier, salesman, doctor, bank and account masters. Customer identity CRUD/search and tests already exist; salesman and doctor create/search prerequisites also exist. Please review and reuse that work, confirm whether you accept each task, and record the date below. If opening balances move into a separate task, please explicitly confirm who owns that task too. Update tracker ownership only after acceptance; neither task is marked complete by this request.
 - Answer:
@@ -83,6 +86,10 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-12, from Abhay: your merge of `develop` dropped some lines
+
+- [ ] **Pull `develop` before you go on.** The merge `256239b` on `wp/05-stock-tracker` blanked the B6 answer, removed two ticks and brought back a typo in WP09-F1. I put them back and kept your A8, A9, B7 and acceptance notes. Keep both sides when `HANDOFF.md` conflicts.
 
 ### 2026-12-12, from Abhay: B6 is answered, WP04-B2 can start
 
@@ -292,12 +299,12 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ### 2026-12-12, from Aby: please answer B6 before WP04-B2 implementation
 
-- [ ] **Abhay: please answer B6 above with the date.** Confirm supplier phone fields and legacy KGST/CST/interstate fields, the meaning of salesman `Place`, and bank fields, lengths and duplicate rules.
+- [x] (2026-12-12) **Abhay: please answer B6 above with the date.** Confirm supplier phone fields and legacy KGST/CST/interstate fields, the meaning of salesman `Place`, and bank fields, lengths and duplicate rules.
 - Aby has approved implementation once your answer is recorded. WP04-B2 code changes are waiting for that answer; B5's shared-file clearance is already recorded.
 
 ### 2026-12-12, from Aby: answer opening-balance questions before WP04-B1 changes
 
-- [ ] **Please answer B1-B4 in the Questions and answers section above**, on each Answer line with the date. Confirm task ownership and IDs, whether entries are totals or individual unpaid invoices, the shared balance/receipt/report interface, and the rules for duplicates, advances, corrections and permissions.
+- [x] (2026-12-12) **Please answer B1-B4 in the Questions and answers section above**, on each Answer line with the date. Confirm task ownership and IDs, whether entries are totals or individual unpaid invoices, the shared balance/receipt/report interface, and the rules for duplicates, advances, corrections and permissions.
 - [ ] **Please resolve the WP04-B1 scope with Aby.** `docs/TRACKER.md` includes balances in WP04-B1, while the customer identity service leaves accounting balances to document services. If opening balances become a separate task, agree and record the tracker change together.
 - Aby has approved proceeding after these decisions are recorded. Until then, Aby will not edit WP04-B1 code or add an opening-balance model or migration.
 

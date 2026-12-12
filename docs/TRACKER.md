@@ -397,7 +397,7 @@ Frontend starts only after Gate G3. Each screen is built by the WP's lead. The P
 - [ ] **WP06-F1** `Aby`: Purchase entry, edit, cancel, return, order, payment, supplier debit note screens.
 - [ ] **WP07-F1** `Abhay`: Billing screen (keyboard first, NFR-USA-01), bill search, bill edit and cancel, bill print and preview, item search popup, tear-off print steps.
 - [ ] **WP08-F1** `Aby`: Sales return, damage return, credit and debit note screens (with settlement), excess and shortage screens.
-- [ ] **WP09-F1** `Abhay`: Receipt entry, cheque screen, mode-wise receipt, outstanding, aging, custom ledger, release list screens.
+- [ ] **WP09-F1** `Abhay`: Receipt entry, cheque screen, mode-wise receipt, outstanding, aging, customer ledger, release list screens.
 - [ ] **WP10-F1** `Aby`: Claim, expiry return, order entry, acknowledgment screens.
 - [ ] **WP11-F1** `Abhay`: Sales report viewer with filters, print, and Excel or CSV export.
 - [ ] **WP12-F1** `Aby`: Stock and purchase report viewer with filters, print, and export.
