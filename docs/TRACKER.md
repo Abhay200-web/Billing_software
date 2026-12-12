@@ -122,6 +122,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP03-T1** `Aby`: Tests for WP3.
   - Do: validation tests (required fields, duplicate codes) and tax lookup tests.
   - Done when: tests pass in CI.
+  - Status (2026-12-12): reviewed existing WP3 tests and added 25 missing cases in `tests/core/masters/test_master_validation.py` on `wp/03-master-tests`. All 526 local tests passed; lint and formatting passed. GitHub CI and Abhay's review/merge are pending.
 
 ### WP4: Party masters (FR-MST-08 to FR-MST-16)
 - [ ] **WP04-B1** `Aby`: Customer model and service.
