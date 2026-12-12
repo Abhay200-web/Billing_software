@@ -197,9 +197,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: cash bills are settled at save (BR-06); credit bills stay open. Uses `numbering.py` for the number, `allocation.py` for batches, `posting.py` for stock. Sets the KFC flag per BR-09 (decision Q1).
   - Done when: saving a bill updates stock and creates the right receivable or settled amount.
   - Status (2026-12-12): built in `pharmacy/services/billing/bills.py` with tests. Credit and debit notes (FR-BIL-08) and bank charges (FR-BIL-09) are not part of it.
-- [ ] **WP07-B3** `Abhay`: Bill edit and cancel.
+- [x] **WP07-B3** `Abhay`: Bill edit and cancel.
   - Do: before an edit, copy the old rows to `bill_edit_audit` (BR-08). Cancel reverses stock and marks the bill cancelled.
   - Done when: audit rows exist after an edit, and cancel restores stock.
+  - Status (2026-12-12): built in `pharmacy/services/billing/bills.py` with tests. Today any saved bill can be cancelled; the old program handled an earlier day's bill differently (client to confirm, see HANDOFF).
 - [ ] **WP07-B4** `Abhay`: Search services.
   - Do: item search by code or name, and by company, supplier, or salesman. Bill and receipt search. Dummy bill (FR-BIL-16) that does not touch stock.
   - Done when: search returns expected rows in tests.

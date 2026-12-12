@@ -69,6 +69,13 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: WP07-B3 (bill edit and cancel)
+
+- [ ] **New migration `wp07_bill_changes`**, on top of `wp07_bills`. If your WP04-B2 migration also sits on `wp07_bills`, whoever merges second points theirs at the other one.
+- [ ] **Cancelled bills stay in the table.** Every total, report and outstanding list must filter `Bill.is_cancelled.is_(False)`.
+- [ ] **WP08 and WP09:** `edit_bill` and `cancel_bill` refuse a credit bill once `amount_received` is above 0. A receipt or note that settles a bill must update that field, and must refuse a cancelled bill.
+- [ ] **Open, to ask the client:** the old program did not simply cancel an earlier day's bill. It asked for a password and made a credit note. The new code cancels any day's bill until this is decided.
+
 ### 2026-12-12, from Abhay: WP07-B2 (bill save) and WP05-B2
 
 - [ ] **New migration `wp07_bills`**, on top of `wp04_customers`. Pull before you add a migration.
