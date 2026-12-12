@@ -45,10 +45,10 @@ A tick on an Answer line means Aby has replied. It does not mean the feature is 
 - [x] Answer: Working on it. Status provided by Aby on 2026-12-12; no completion date has been committed yet.
 
 **A8 (2026-12-12). Where should opening (old unpaid) bills be stored, and which functions read them?** My receipt entry (WP09-B1) has to pay them as well as new bills (your B3).
-- Answer:
+- [x] Answer: Aby prefers separate opening-entry tables for old unpaid customer and supplier invoices, with shared service functions that let receipts, outstanding reports and ledgers read opening entries together with new documents. Preference confirmed by Aby on 2026-12-12. Exact models and function interfaces still need agreement with Abhay; this is not yet a jointly approved design or authorization to implement undecided rules.
 
 **A9 (2026-12-12). Which task IDs do we use for opening stock entry and opening balances?** They are not in the tracker yet (B1). Should balances also come out of WP04-B1, so it can be ticked?
-- Answer:
+- [x] Answer: Aby prefers moving opening customer and supplier balances into a separate task assigned to Aby, leaving WP04-B1 for customer master details. Confirmed by Aby on 2026-12-12. Abhay and Aby still need to agree the tracker scope change and unused task IDs for opening balances and Abhay's opening-stock entry. This reply does not itself change the tracker scope or mark WP04-B1 complete. Opening-date and due-date rules remain undecided.
 
 ### Questions for Abhay (from Aby)
 
@@ -66,15 +66,17 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 **B4 (2026-12-12). Opening-balance controls:** how should duplicate entries, customer/supplier advances, corrections after payments, and setup permissions be handled? Please confirm what should be built initially and who checks the opening totals against the shop's records.
 - [x] Answer: Refuse the same old bill twice for one party. No advances for now. An entry can be corrected only while nothing has been paid against it. Administrator only. The shop's accountant checks the opening totals. (Abhay, 2026-12-12)
 
+**Aby's acceptance of B1-B4 (2026-12-12):** Aby approves Abhay's written answers on ownership, individual unpaid invoices, oldest-first receipt allocation, shared balance access, duplicate prevention, no initial advances, correction limits, administrator access and accountant verification. Aby's A8 and A9 choices remain as recorded above. Exact models/service interfaces, task IDs, the WP04-B1 scope change, and opening-date/due-date rules still need agreement; this acceptance does not supply those missing decisions or mark implementation complete.
+
 **B5 (2026-12-12). WP04-B2 shared-file coordination: when can Aby start?** Aby plans to build supplier, salesman, doctor, bank and account masters. This will edit `pharmacy/db/models/masters.py`, extend `pharmacy/services/masters/parties.py` and add a migration. Please finish or coordinate any overlapping work first, then confirm the files are free, name the branch/commit Aby should pull and the latest migration head, and tell Aby when he can begin. WP04-B2 remains assigned to Aby; this request is for coordination, not reassignment.
 - [x] Answer: Go ahead. Pull `develop` (`4cfd159` or newer): no open branch of Abhay's edits `masters.py` or `parties.py`. The head on `develop` is `wp04_customers`. `wp/07-bill-save-abhay` adds `wp07_bills` on top of it, so whoever merges second points their migration at the other one. (Abhay, 2026-12-12)
 
 **B6 (2026-12-12). WP04-B2 master fields:** Please confirm the supplier fields beyond SRS FR-MST-09 (how many phone fields, and whether to retain legacy KGST/CST and interstate fields); whether the salesman's legacy `Place` is the SRS region/area; and the bank record fields and uniqueness rule (FR-MST-14 names banks but gives no code or field lengths). Account code/name lengths are documented as 8/50 in `legacy-schema.md`. Aby will wait for your answer before editing WP04-B2 code.
 - **Asked by Aby; answer requested from Abhay.** This is not a question Abhay has asked Aby. Please write the confirmed field rules on the Answer line below, with the date.
-- [x] Answer (Abhay, 2026-12-12), after checking the old program and its data:
-  - **Supplier:** code (numeric, next number filled in, up to 10), name (required, up to 50), three address lines (50 each), one phone box (up to 50) and GSTIN. Warn if the GSTIN is missing or the wrong length, but save, as for customers. No KGST, CST or interstate fields: the old `KGSTNO` box holds the GSTINs, `CSTNO` is empty, and no screen uses `INTERSTATE`.
-  - **Salesman:** legacy `Place` is the SRS region or area. Add one optional `area` field (up to 50).
-  - **Bank and account:** one list for both (legacy `frmAddBank` saves into `ACCMASTER`, and receipts and supplier payments pick from it). Code (required, up to 8) and name (required, up to 50). Refuse a repeated code or name.
+- Answer:
+
+**B7 (2026-12-12). Will you take over WP04-B1 and WP04-B2 from Aby?** Aby requests that Abhay take responsibility for finishing both tasks: WP04-B1 customer service and its remaining balance/scope coordination, and WP04-B2 supplier, salesman, doctor, bank and account masters. Customer identity CRUD/search and tests already exist; salesman and doctor create/search prerequisites also exist. Please review and reuse that work, confirm whether you accept each task, and record the date below. If opening balances move into a separate task, please explicitly confirm who owns that task too. Update tracker ownership only after acceptance; neither task is marked complete by this request.
+- Answer:
 
 ---
 
@@ -94,7 +96,7 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ### 2026-12-12, from Abhay: your questions B1 to B4 are answered
 
-- [ ] **Read the answers under B1 to B4 above.** Opening balances are yours, opening stock is mine.
+- [x] **Read the answers under B1 to B4 above.** Opening balances are yours, opening stock is mine. Read and accepted by Aby on 2026-12-12.
 - [ ] **Before building balances**, agree with me where old bills are stored. My receipt entry (WP09-B1) has to pay them as well as new bills.
 
 ### 2026-12-12, from Abhay: WP07-B3 (bill edit and cancel)
@@ -283,14 +285,19 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ## For Abhay
 
+### 2026-12-12, from Aby: request to take over WP04-B1 and WP04-B2
+
+- [ ] **Please answer B7 above:** Aby asks you to finish WP04-B1 and WP04-B2 and confirm ownership of any separate opening-balance task. This supersedes Aby's earlier intention to implement these tasks after clarification, subject to your acceptance.
+- Tracker ownership remains Aby until you accept. Aby will wait for your reply before further implementation on these tasks.
+
 ### 2026-12-12, from Aby: please answer B6 before WP04-B2 implementation
 
-- [x] (2026-12-12) **Abhay: please answer B6 above with the date.** Confirm supplier phone fields and legacy KGST/CST/interstate fields, the meaning of salesman `Place`, and bank fields, lengths and duplicate rules.
+- [ ] **Abhay: please answer B6 above with the date.** Confirm supplier phone fields and legacy KGST/CST/interstate fields, the meaning of salesman `Place`, and bank fields, lengths and duplicate rules.
 - Aby has approved implementation once your answer is recorded. WP04-B2 code changes are waiting for that answer; B5's shared-file clearance is already recorded.
 
 ### 2026-12-12, from Aby: answer opening-balance questions before WP04-B1 changes
 
-- [x] (2026-12-12) **Please answer B1-B4 in the Questions and answers section above**, on each Answer line with the date. Confirm task ownership and IDs, whether entries are totals or individual unpaid invoices, the shared balance/receipt/report interface, and the rules for duplicates, advances, corrections and permissions.
+- [ ] **Please answer B1-B4 in the Questions and answers section above**, on each Answer line with the date. Confirm task ownership and IDs, whether entries are totals or individual unpaid invoices, the shared balance/receipt/report interface, and the rules for duplicates, advances, corrections and permissions.
 - [ ] **Please resolve the WP04-B1 scope with Aby.** `docs/TRACKER.md` includes balances in WP04-B1, while the customer identity service leaves accounting balances to document services. If opening balances become a separate task, agree and record the tracker change together.
 - Aby has approved proceeding after these decisions are recorded. Until then, Aby will not edit WP04-B1 code or add an opening-balance model or migration.
 
