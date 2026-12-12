@@ -116,7 +116,7 @@ News that the other developer must act on. Read this file **at the start of ever
 
 ## For both (to agree in chat, then record in `docs/DECISIONS.md`)
 
-- [ ] **Data folder memory (for WP02-B1):** the database lives inside the chosen data folder, so the folder's path must be stored outside the database (for example a small settings file in the user's app-data folder).
+- [x] (agreed 2026-12-12) **Data folder memory (D18):** Abhay and Aby approved `%LOCALAPPDATA%/Billing Software/config.json` to remember the chosen database folder outside the database. Use `pharmacy.config`; never hardcode the user's profile path.
 - [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed.
 - [ ] **Bill tax rounding (D17):** Abhay agreed to round CGST and SGST separately on each line, as the printed bill does. Aby to confirm before WP07-B1.
 - [ ] **WP17:** drop the data-migration tasks from `TRACKER.md` (decision Q9).
@@ -125,6 +125,12 @@ News that the other developer must act on. Read this file **at the start of ever
 ---
 
 ## For Abhay
+
+### 2026-12-12, from Aby: WP02-B1 settings (awaiting review)
+
+- [ ] **Review the settings backend and migration `wp02_settings`**, on top of `wp05_stock_movements`. `get_text`, `get_int`, `get_bool`, and `get_path` in `pharmacy/services/settings.py` provide defaults without inserting rows. `update_settings(session, user, values)` saves settings and an activity record atomically. Bank/state/logo fields from your bill review are included. The log records keys only, not bank details.
+- [ ] **Folder memory (D18):** `save_data_folder(Path(...))` creates the chosen folder and atomically saves its path to the user's `config.json`; `load_data_folder()` returns None on first run and reports damaged files. `suggest_data_folder()` checks the development override first, then this file, then D8's suggestion. No real configuration or database was created during tests.
+- [ ] **For WP02-F1:** use a folder dialog before opening a database, call `save_data_folder()` after a confirmed choice, then open/migrate `billing.db` using the existing database helpers. Settings getters report the currently open database location; they cannot move it. Changing a live database's location requires closing it and a deliberate data relocation workflow. The settings screen and that relocation workflow are not part of this backend task.
 
 ### 2026-12-11, from Aby: WP02-B3 rupee helpers (reviewed)
 
