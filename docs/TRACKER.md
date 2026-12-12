@@ -147,10 +147,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP05-B1** `Abhay`: Batch model.
   - Do: `Batch` with batch number, product, expiry, MRP, purchase rate, sales rate, PTR (all in rupees, D15), stock, locked flag, entry date. Migration `wp05_batches`.
   - Done when: a batch can be created and read with all fields.
-- [ ] **WP05-B2** `Abhay`: FIFO allocation.
+- [x] **WP05-B2** `Abhay`: FIFO allocation.
   - Do: `pharmacy/services/stock/allocation.py`: `allocate(product, quantity, today)` returns the batch slices, oldest entry first, skipping locked and expired (BR-01). Returns the expiry warning flag (BR-02).
   - Done when: golden tests from WP05-T1 pass.
-  - Status (2026-12-11): built, with its own tests. Ticked when WP05-T1 passes.
+  - Status (2026-12-12): complete. The WP05-T1 golden tests pass (PR #62).
 - [x] **WP05-B3** `Abhay`: Stock posting.
   - Do: `pharmacy/services/stock/posting.py`: `post(movements)` changes batch stock and product total in one transaction (BR-05). Used by purchase, sale, and return services.
   - Done when: a failed posting leaves stock unchanged (rollback test).
@@ -193,9 +193,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: `pharmacy/services/billing/calculator.py` for lines and totals (BR-03, BR-04), all in rupees as `Decimal` (D15).
   - Done when: totals match the legacy bills in the golden tests (WP07-T1).
   - Status (2026-12-12): built, with its own tests. Ticked when WP07-T1 passes. The 90-day and 30-day expiry warnings (BR-02) are done in `allocate()`; the billing screen (WP07-F1) must show both.
-- [ ] **WP07-B2** `Abhay`: Bill save.
+- [x] **WP07-B2** `Abhay`: Bill save.
   - Do: cash bills are settled at save (BR-06); credit bills stay open. Uses `numbering.py` for the number, `allocation.py` for batches, `posting.py` for stock. Sets the KFC flag per BR-09 (decision Q1).
   - Done when: saving a bill updates stock and creates the right receivable or settled amount.
+  - Status (2026-12-12): built in `pharmacy/services/billing/bills.py` with tests. Credit and debit notes (FR-BIL-08) and bank charges (FR-BIL-09) are not part of it.
 - [ ] **WP07-B3** `Abhay`: Bill edit and cancel.
   - Do: before an edit, copy the old rows to `bill_edit_audit` (BR-08). Cancel reverses stock and marks the bill cancelled.
   - Done when: audit rows exist after an edit, and cancel restores stock.
