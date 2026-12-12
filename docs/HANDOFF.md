@@ -31,7 +31,7 @@ Every question one developer has for the other is written here, so nothing is lo
 - Answer: Yes. Drop WP17 data migration from the tracker because the shop starts with an empty database. Confirmed by Aby on 2026-12-12.
 
 **A4 (2026-12-12). Who builds opening stock entry and opening customer and supplier balances?** They are needed because the shop starts empty, and are not in the tracker yet.
-- Answer:
+- Answer: Aby volunteers to build opening customer and supplier balances. Proposed split: Abhay builds opening stock entry. Aby approved this proposal on 2026-12-12; Abhay's agreement and the data rules below are still pending. This does not yet assign new tasks to either developer.
 
 **A5 (2026-12-12). Should the shop be able to change the 30-day expiry warning?** It is fixed in code now. If yes, add an `urgent_expiry_days` setting.
 - Answer: Yes. Make the 30-day urgent expiry warning editable through settings. This replaces Aby's earlier request not to add the 30-day warning. Confirmed by Aby on 2026-12-12.
@@ -40,11 +40,23 @@ Every question one developer has for the other is written here, so nothing is lo
 - Answer: Both billing and expiry reports should include the 90-day and 30-day warning levels. Confirmed by Aby on 2026-12-12.
 
 **A7 (2026-12-12). When will the number generator (WP02-B2) and customers (WP04-B1) be ready?** Saving a bill (WP07-B2) needs both.
-- Answer:
+- Answer: Working on it. Status provided by Aby on 2026-12-12; no completion date has been committed yet.
 
 ### Questions for Abhay (from Aby)
 
 See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replied; the shared versus separate bill counter decision still needs agreement.
+
+**B1 (2026-12-12). Opening balances: do you agree with the proposed ownership split?** Aby takes opening customer/supplier balances; Abhay takes opening stock. Please agree task IDs and add the tasks to the tracker together.
+- Answer:
+
+**B2 (2026-12-12). Opening-balance detail:** should the shop enter one total per customer/supplier or each individual unpaid old invoice? Please confirm the opening date, which invoice/reference/due-date fields are required, and how receipt allocation and aging should treat them. Aby's suggestion is individual unpaid invoices if old-bill allocation and aging are required; this is not an agreed rule yet.
+- Answer:
+
+**B3 (2026-12-12). Balance integration:** which models and service interfaces should opening entries use so customer receipts, supplier payments, outstanding reports and ledgers all use the same source of truth? The receipt/account modules are currently placeholders. Please agree the interface before either developer builds a separate balance calculation.
+- Answer:
+
+**B4 (2026-12-12). Opening-balance controls:** how should duplicate entries, customer/supplier advances, corrections after payments, and setup permissions be handled? Please confirm what should be built initially and who checks the opening totals against the shop's records.
+- Answer:
 
 ---
 
@@ -183,6 +195,13 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 ---
 
 ## For Abhay
+
+### 2026-12-12, from Aby: opening customer/supplier balances proposal (review requested)
+
+- [ ] **Please review questions B1-B4 above.** Aby is willing to implement opening customer and supplier balances. Opening stock is proposed for Abhay because it uses his stock services; that ownership is not assumed without agreement.
+- [ ] **Proposed implementation after agreement:** new model/migration where needed, backend validation and save services, activity logging in the same transaction, and tests for opening totals, settlement, duplicate handling, corrections and rollback. Amounts use the existing Decimal rupee helpers. Opening entries must not be recorded as new sales/purchases or change stock.
+- [ ] **Review and changes welcome:** Aby asks Abhay to review the eventual implementation and make or propose changes on the agreed task branch, coordinating shared files first. Agree the balance/payment interfaces before coding; record the final rules in `docs/DECISIONS.md` and add jointly agreed tasks to `docs/TRACKER.md`.
+- [ ] **Current state:** proposal only. No opening-balance production code, database migration or real opening data has been created. The existing security-tests branch contains this coordination note; implementation will use a fresh task branch after agreement.
 
 ### 2026-12-12, from Aby: WP01-T1 additional security tests (awaiting CI and review)
 
