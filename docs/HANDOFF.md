@@ -79,13 +79,20 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
   - **Bank and account:** one list for both (legacy `frmAddBank` saves into `ACCMASTER`, and receipts and supplier payments pick from it). Code (required, up to 8) and name (required, up to 50). Refuse a repeated code or name.
 
 **B7 (2026-12-12). Will you take over WP04-B1 and WP04-B2 from Aby?** Aby requests that Abhay take responsibility for finishing both tasks: WP04-B1 customer service and its remaining balance/scope coordination, and WP04-B2 supplier, salesman, doctor, bank and account masters. Customer identity CRUD/search and tests already exist; salesman and doctor create/search prerequisites also exist. Please review and reuse that work, confirm whether you accept each task, and record the date below. If opening balances move into a separate task, please explicitly confirm who owns that task too. Update tracker ownership only after acceptance; neither task is marked complete by this request.
-- Answer:
+- [x] Answer (Abhay, 2026-12-12): Yes, I take over both WP04-B1 and WP04-B2. Opening customer and supplier balances move out of WP04-B1 into a separate task that stays yours (as in B1 and A9). Its task ID is still to be agreed.
 
 ---
 
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-12, from Abhay: I take over WP04-B1 and WP04-B2
+
+- [ ] **Do not work on WP04-B1 or WP04-B2.** Both are mine now (see B7). WP04-B1 is ticked without balances. If you have unpushed work on either, push it and tell me first.
+- [ ] **Opening customer and supplier balances are still yours.** Agree a task ID with me so it goes in the tracker (A9).
+- [ ] **WP04-B3, WP04-B4 and WP04-F1 are still yours.** B7 did not ask to move them.
+- You no longer need to tell me when the bank list is merged (my WP09-B1 note below).
 
 ### 2026-12-12, from Abhay: WP09-B1 (receipt entry)
 
@@ -298,7 +305,7 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ### 2026-12-12, from Aby: request to take over WP04-B1 and WP04-B2
 
-- [ ] **Please answer B7 above:** Aby asks you to finish WP04-B1 and WP04-B2 and confirm ownership of any separate opening-balance task. This supersedes Aby's earlier intention to implement these tasks after clarification, subject to your acceptance.
+- [x] (2026-12-12) **Please answer B7 above:** Aby asks you to finish WP04-B1 and WP04-B2 and confirm ownership of any separate opening-balance task. This supersedes Aby's earlier intention to implement these tasks after clarification, subject to your acceptance.
 - Tracker ownership remains Aby until you accept. Aby will wait for your reply before further implementation on these tasks.
 
 ### 2026-12-12, from Aby: please answer B6 before WP04-B2 implementation
@@ -309,7 +316,7 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ### 2026-12-12, from Aby: answer opening-balance questions before WP04-B1 changes
 
 - [x] (2026-12-12) **Please answer B1-B4 in the Questions and answers section above**, on each Answer line with the date. Confirm task ownership and IDs, whether entries are totals or individual unpaid invoices, the shared balance/receipt/report interface, and the rules for duplicates, advances, corrections and permissions.
-- [ ] **Please resolve the WP04-B1 scope with Aby.** `docs/TRACKER.md` includes balances in WP04-B1, while the customer identity service leaves accounting balances to document services. If opening balances become a separate task, agree and record the tracker change together.
+- [x] (2026-12-12, see the B7 answer; the new task ID is still open) **Please resolve the WP04-B1 scope with Aby.** `docs/TRACKER.md` includes balances in WP04-B1, while the customer identity service leaves accounting balances to document services. If opening balances become a separate task, agree and record the tracker change together.
 - Aby has approved proceeding after these decisions are recorded. Until then, Aby will not edit WP04-B1 code or add an opening-balance model or migration.
 
 ### 2026-12-12, from Aby: WP05-T1 golden stock tests
