@@ -76,6 +76,16 @@ class Content(Base):
     name: Mapped[str] = mapped_column(String(40))
 
 
+class Store(Base):
+    """A store or godown (FR-MST-07)."""
+
+    __tablename__ = "stores"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(5), unique=True)
+    name: Mapped[str] = mapped_column(String(40))
+
+
 class Tax(Base):
     """A GST rate that products pick (FR-MST-06, legacy TAXMASTER).
 

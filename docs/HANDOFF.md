@@ -236,6 +236,16 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ## For Abhay
 
+### 2026-12-12, from Aby: WP03-B4 store master and product-list data
+
+- Aby confirmed that Abhay knows about the shared model/migration edits. Aby approved following the category/content pattern: required unique code (up to 5 characters), required name (up to 40), trimmed uppercase text, fixed code after creation, and no deletion while referenced.
+- New `Store` model in `pharmacy/db/models/masters.py` and migration `wp03_stores`, after `wp02_counters`. Migration generation and testing use temporary databases, not shop data. Pull before creating another migration.
+- `pharmacy/services/masters/stores.py`: `next_store_code`, `create_store`, `update_store`, `delete_store`, `search_stores`. Uses the existing `CodeNameMaster` helper; store writes and their activity entries commit or roll back together.
+- `pharmacy/services/masters/product_list.py`: `product_list(session)` returns detached `ProductListRow` values, sorted by product name then code, with product code/name, company code/name, packing, MRP, purchase rate, sales rate and PTR. Amounts remain Decimal rupees. This is current master data, not historical bill data.
+- Tests cover store validation, persistence, duplicate codes, search, deletion protection, activity logging and rollback; product-list tests cover ordering, company columns and prices. Store screens, print rendering and stock transfers between stores are outside this task.
+- Branch: `wp/03-stores-product-list`. GitHub CI and Abhay's review/merge are pending.
+- Local validation: 18 new tests; full suite 501 passed. `ruff check .`, `ruff format --check .`, single migration head, schema comparison and downgrade/upgrade tests all passed.
+
 ### 2026-12-12, from Aby: WP02-B1 A4-only validation
 
 - Implemented your printer-mode review request in `pharmacy/services/settings.py`, following D9. Aby confirmed proceeding with A4 only; no further approval question was added.
