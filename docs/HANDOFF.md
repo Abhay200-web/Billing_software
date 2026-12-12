@@ -52,6 +52,12 @@ None yet.
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: WP15-B2 (email)
+
+- [ ] **I edited your shared files. Pull before you edit them.** `pharmacy/services/settings.py` has three new settings: `smtp_host` (default `smtp.gmail.com`), `smtp_port` (587) and `smtp_user`. `pharmacy/common/errors.py` has a new type, `SendFailed`.
+- [ ] **WP02-F1 (settings screen):** show the three email settings, and a password box that calls `save_password()` from `pharmacy/services/integrations/email.py` after `smtp_user` is saved. Never show the saved password. It is kept per PC.
+- [ ] **WP16 (receipt PDF):** to email a PDF, call `send_email(..., attachments=[path])`.
+
 ### 2026-12-12, from Abhay: WP07-B1 (bill calculation) and expiry warnings
 
 - [ ] **Your 90-day and 30-day expiry warnings are done.** `allocate()` now returns `short_expiry` (90 days, or the setting) and `urgent_expiry` (30 days). The 30 days is fixed in code. If it must be editable, add an `urgent_expiry_days` setting and tell Abhay.
