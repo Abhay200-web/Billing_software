@@ -93,6 +93,8 @@ def test_updates_existing_key_and_logs_keys_only(migrated_session, user):
         ("expiry_warning_days", True),
         ("expiry_warning_days", "30"),
         ("drive_backup_retention", 0),
+        ("smtp_port", 0),
+        ("smtp_port", 65536),
         ("cess_flag", "false"),
         ("backup_folder", "relative"),
         ("shop_name", 123),
