@@ -1,9 +1,11 @@
-"""Sales bills (WP07-B2). Legacy tables: BILLMASTER and BILLDETAILS.
+"""Sales bills (WP07-B2, B3). Legacy tables: BILLMASTER and BILLDETAILS.
 
 A saved bill keeps its own copy of what was printed, so later changes to a
 customer, a batch or a tax rate do not change old bills. A line does not copy
 the product code or company: they follow a product transfer (AGENTS.md 8).
-All money is in rupees (decision D15).
+Before a bill is edited, its rows are copied to the audit tables (BR-08,
+legacy EDITBILLMASTER and EDITBILLDETAILS). The column mixins keep the copies
+in step with the bill. All money is in rupees (decision D15).
 """
 
 from __future__ import annotations
@@ -25,12 +27,9 @@ def _percent() -> Mapped[Decimal]:
     return mapped_column(Numeric(5, 2), default=Decimal(0))
 
 
-class Bill(Base):
-    __tablename__ = "bills"
-    # Cash and credit share one number series per financial year (D19).
-    __table_args__ = (UniqueConstraint("financial_year", "number"),)
+class _BillColumns:
+    """What a bill says. The edit audit keeps the same columns."""
 
-    id: Mapped[int] = mapped_column(primary_key=True)
     financial_year: Mapped[int]  # the year in which it starts, on 1 April
     number: Mapped[int]
     bill_date: Mapped[dt.date] = mapped_column(index=True)
@@ -63,20 +62,22 @@ class Bill(Base):
     is_settled: Mapped[bool] = mapped_column(default=False)
     kfc_flag: Mapped[bool] = mapped_column(default=False)
 
+
+class Bill(_BillColumns, Base):
+    __tablename__ = "bills"
+    # Cash and credit share one number series per financial year (D19).
+    __table_args__ = (UniqueConstraint("financial_year", "number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # A cancelled bill is kept, and its number is never used again (FR-BIL-14).
+    is_cancelled: Mapped[bool] = mapped_column(default=False, server_default="0")
+
     lines: Mapped[list[BillLine]] = relationship(
         cascade="all, delete-orphan", order_by="BillLine.line_no"
     )
 
 
-class BillLine(Base):
-    """What was sold from one batch."""
-
-    __tablename__ = "bill_lines"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    bill_id: Mapped[int] = mapped_column(
-        ForeignKey("bills.id", ondelete="CASCADE"), index=True
-    )
+class _LineColumns:
     line_no: Mapped[int]
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
     batch_id: Mapped[int] = mapped_column(ForeignKey("batches.id"), index=True)
@@ -99,3 +100,38 @@ class BillLine(Base):
     taxable: Mapped[Decimal] = _money()
     cgst: Mapped[Decimal] = _money()
     sgst: Mapped[Decimal] = _money()
+
+
+class BillLine(_LineColumns, Base):
+    """What was sold from one batch."""
+
+    __tablename__ = "bill_lines"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    bill_id: Mapped[int] = mapped_column(
+        ForeignKey("bills.id", ondelete="CASCADE"), index=True
+    )
+
+
+class BillEditAudit(_BillColumns, Base):
+    """A bill as it was before one edit."""
+
+    __tablename__ = "bill_edit_audit"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    bill_id: Mapped[int] = mapped_column(ForeignKey("bills.id"), index=True)
+    changed_at: Mapped[dt.datetime] = mapped_column(LocalDateTime, default=local_now)
+    changed_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+
+    lines: Mapped[list[BillEditAuditLine]] = relationship(
+        cascade="all, delete-orphan", order_by="BillEditAuditLine.line_no"
+    )
+
+
+class BillEditAuditLine(_LineColumns, Base):
+    __tablename__ = "bill_edit_audit_lines"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    audit_id: Mapped[int] = mapped_column(
+        ForeignKey("bill_edit_audit.id", ondelete="CASCADE"), index=True
+    )
