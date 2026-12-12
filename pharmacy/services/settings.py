@@ -38,6 +38,7 @@ _TEXT_DEFAULTS = {
 }
 _INT_DEFAULTS = {
     "expiry_warning_days": 90,
+    "urgent_expiry_days": 30,
     "drive_backup_retention": 12,
     "smtp_port": 587,
 }
@@ -148,6 +149,19 @@ def _encode(key: str, value: SettingValue) -> str:
     raise InvalidInput(f"The value for {key} has the wrong type.")
 
 
+def _check_expiry_days(session: Session, encoded: dict[str, str]) -> None:
+    keys = ("urgent_expiry_days", "expiry_warning_days")
+    if not encoded.keys() & set(keys):
+        return
+    urgent, short = (
+        int(encoded[key]) if key in encoded else get_int(session, key) for key in keys
+    )
+    if urgent > short:
+        raise InvalidInput(
+            "The urgent expiry days cannot be more than the short expiry days."
+        )
+
+
 def update_settings(
     session: Session, user: User, values: Mapping[str, SettingValue]
 ) -> None:
@@ -161,6 +175,7 @@ def update_settings(
                     "Choose the data location before opening the database."
                 )
             encoded[key] = _encode(key, value)
+        _check_expiry_days(session, encoded)
         for key, raw in encoded.items():
             row = session.get(Setting, key)
             if row is None:
