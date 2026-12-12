@@ -118,6 +118,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP03-B4** `Aby`: Store master and printed product list.
   - Do: store CRUD. Product list data for printing (from `listreports.bas`), sorted by name.
   - Done when: the list data is sorted and includes company and rate columns.
+  - Status (2026-12-12): implemented on `wp/03-stores-product-list` with 18 new tests. Full local suite: 501 passed; lint and formatting passed. Checkbox remains open until GitHub CI and Abhay's approval/merge, as required above.
 - [ ] **WP03-T1** `Aby`: Tests for WP3.
   - Do: validation tests (required fields, duplicate codes) and tax lookup tests.
   - Done when: tests pass in CI.
