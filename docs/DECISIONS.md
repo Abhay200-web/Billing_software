@@ -16,6 +16,7 @@ These block the first tasks in `TRACKER.md` ("Start here").
 | D6 | Python version | Python 3.11 64-bit (already installed on this PC) | Both | WP00-2 | Use Python 3.11 (64-bit) on both development PCs. | 2026-12-10 |
 | D8 | Default data folder | On first run the app asks for the data folder, changeable in Settings | Both | WP00-3 (default value only) | Suggest `Billing Software` on the first drive that is not the Windows drive (`D:\Billing Software\` on the shop PC). Never named after the client. The path is worked out at run time, never written in code | 2026-12-10 |
 | D13 | Legacy source copy on each dev PC | Copy the legacy source folder (`SPSURGICALS-ARANATTUKARA`, without the `.MDB` files) to a read-only folder on each dev PC, so Claude can read the forms when building a screen | Both | Frontend tasks (Phase 4) and WP13-B3 (BRS). Not needed for WP1 to WP4 | | |
+| D18 | Remember the chosen data folder | Keep its path outside the database so the app can find the database before opening it | Both | WP02-B1 | Approved by Abhay and Aby: save `data_folder` in `%LOCALAPPDATA%/Billing Software/config.json`. The database remains `billing.db` in the chosen folder. Paths are resolved at runtime. `BILLING_DATA_DIR` overrides the saved location for development. | 2026-12-12 |
 
 ---
 

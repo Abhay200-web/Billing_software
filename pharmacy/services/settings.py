@@ -1,0 +1,171 @@
+"""Typed settings and defaults (WP02-B1, FR-SET-01).
+
+The database location is read-only here: it comes from the open database.
+Choose and remember a new location through pharmacy.config before opening it.
+"""
+
+from collections.abc import Mapping
+from pathlib import Path
+
+from sqlalchemy.orm import Session
+
+from pharmacy.common.errors import InvalidInput
+from pharmacy.db.engine import suggest_data_folder
+from pharmacy.db.models.security import User
+from pharmacy.db.models.settings import Setting
+from pharmacy.db.unit_of_work import unit_of_work
+from pharmacy.services.security import activity
+
+SettingValue = str | int | bool | Path | None
+
+_TEXT_DEFAULTS = {
+    "shop_name": "",
+    "address_line_1": "",
+    "address_line_2": "",
+    "address_line_3": "",
+    "gstin": "",
+    "state_code": "",
+    "phone_1": "",
+    "phone_2": "",
+    "drug_licence_1": "",
+    "drug_licence_2": "",
+    "bank_name": "",
+    "bank_account_number": "",
+    "ifsc": "",
+    "printer_mode": "A4",
+}
+_INT_DEFAULTS = {"expiry_warning_days": 90, "drive_backup_retention": 12}
+_BOOL_DEFAULTS = {"cess_flag": False}
+_PATH_KEYS = {"data_folder", "backup_folder", "export_folder", "logo_path"}
+
+
+def _default(session: Session, key: str) -> SettingValue:
+    if key in _TEXT_DEFAULTS:
+        return _TEXT_DEFAULTS[key]
+    if key in _INT_DEFAULTS:
+        return _INT_DEFAULTS[key]
+    if key in _BOOL_DEFAULTS:
+        return _BOOL_DEFAULTS[key]
+    if key in _PATH_KEYS:
+        url = session.get_bind().engine.url
+        database = url.database
+        folder = (
+            Path(database).resolve().parent
+            if url.get_backend_name() == "sqlite"
+            and database
+            and database != ":memory:"
+            else suggest_data_folder()
+        )
+        return {
+            "data_folder": folder,
+            "backup_folder": folder / "backups",
+            "export_folder": folder / "exports",
+            "logo_path": None,
+        }[key]
+    raise InvalidInput(f"Unknown setting: {key}.")
+
+
+def _decode(key: str, value: str) -> SettingValue:
+    if key in _TEXT_DEFAULTS:
+        return value
+    if key in _INT_DEFAULTS:
+        try:
+            number = int(value)
+        except ValueError as error:
+            raise InvalidInput(f"{key} must be a whole number.") from error
+        if number < 0 or (key == "drive_backup_retention" and number == 0):
+            raise InvalidInput(f"{key} is outside its allowed range.")
+        return number
+    if key in _BOOL_DEFAULTS:
+        if value not in {"true", "false"}:
+            raise InvalidInput(f"{key} must be true or false.")
+        return value == "true"
+    if key in _PATH_KEYS:
+        if key == "logo_path" and not value:
+            return None
+        path = Path(value)
+        if not value or not path.is_absolute():
+            raise InvalidInput(f"{key} must be a full path.")
+        return path
+    raise InvalidInput(f"Unknown setting: {key}.")
+
+
+def get_setting(session: Session, key: str) -> SettingValue:
+    default = _default(session, key)
+    if key == "data_folder":
+        return default
+    setting = session.get(Setting, key)
+    return default if setting is None else _decode(key, setting.value)
+
+
+def get_text(session: Session, key: str) -> str:
+    value = get_setting(session, key)
+    if not isinstance(value, str):
+        raise InvalidInput(f"{key} is not a text setting.")
+    return value
+
+
+def get_int(session: Session, key: str) -> int:
+    value = get_setting(session, key)
+    if type(value) is not int:
+        raise InvalidInput(f"{key} is not an integer setting.")
+    return value
+
+
+def get_bool(session: Session, key: str) -> bool:
+    value = get_setting(session, key)
+    if not isinstance(value, bool):
+        raise InvalidInput(f"{key} is not a boolean setting.")
+    return value
+
+
+def get_path(session: Session, key: str) -> Path | None:
+    value = get_setting(session, key)
+    if value is not None and not isinstance(value, Path):
+        raise InvalidInput(f"{key} is not a path setting.")
+    return value
+
+
+def _encode(key: str, value: SettingValue) -> str:
+    if key in _TEXT_DEFAULTS and isinstance(value, str):
+        return value.strip()
+    if key in _INT_DEFAULTS and type(value) is int:
+        return str(_decode(key, str(value)))
+    if key in _BOOL_DEFAULTS and isinstance(value, bool):
+        return "true" if value else "false"
+    if key in _PATH_KEYS and isinstance(value, (str, Path)):
+        raw = str(value)
+        _decode(key, raw)
+        return raw
+    if key == "logo_path" and value is None:
+        return ""
+    raise InvalidInput(f"The value for {key} has the wrong type.")
+
+
+def update_settings(
+    session: Session, user: User, values: Mapping[str, SettingValue]
+) -> None:
+    """Save settings and their activity entry together, or roll everything back."""
+    with unit_of_work(session):
+        encoded = {}
+        for key, value in values.items():
+            _default(session, key)
+            if key == "data_folder":
+                raise InvalidInput(
+                    "Choose the data location before opening the database."
+                )
+            encoded[key] = _encode(key, value)
+        for key, raw in encoded.items():
+            row = session.get(Setting, key)
+            if row is None:
+                session.add(Setting(key=key, value=raw))
+            else:
+                row.value = raw
+        if encoded:
+            activity.log(
+                session,
+                user,
+                "settings",
+                "Update settings",
+                ", ".join(sorted(encoded))[:255],
+            )
