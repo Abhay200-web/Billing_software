@@ -87,6 +87,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP01-T1** `Aby`: Tests for WP1.
   - Do: lockout tests, access-check tests, log tests. A first-run service that creates the first administrator when no user exists.
   - Done when: tests pass in CI.
+  - Status (2026-12-12): added 16 extra cases in `tests/core/security/test_security_flows.py`, reusing the existing first-administrator service. Local tests pass; GitHub CI and review are pending.
 
 ### WP2: Settings, counters, money (FR-SET-01, FR-SET-02, BR-12, NFR-DAT-02)
 - [x] **WP02-B1** `Aby`: Settings table and reader.

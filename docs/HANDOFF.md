@@ -184,6 +184,11 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 
 ## For Abhay
 
+### 2026-12-12, from Aby: WP01-T1 additional security tests (awaiting CI and review)
+
+- [ ] **Review `tests/core/security/test_security_flows.py`.** Adds 16 test cases for failed-login counts and locks across fresh sessions, persisted successful-login resets, locked-user screen access (including administrators), locked/inactive administrator restrictions, first-admin validation and retry, rollback when activity logging fails, revoked permissions, and deleted-user references. Existing services and security fixtures are reused; no production code was changed.
+- [ ] **WP01-T1 stays unchecked until the tests pass in GitHub CI**, as required by the tracker. The first-administrator helper already exists in `users.py`; it was tested rather than rebuilt.
+
 ### 2026-12-12, from Aby: WP02-B2 numbering rules for confirmation
 
 Aby prefers the following rules. Please confirm them before implementation; they are not yet recorded as a joint decision.
