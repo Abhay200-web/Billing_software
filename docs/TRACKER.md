@@ -333,6 +333,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP14-B7** `Abhay`: Quarterly reminder and retention.
   - Do: `pharmacy/services/backup/reminder.py` returns "days since last Drive backup" from `backup_log` (FR-BKP-06). Retention deletes the oldest app-created Drive files above the limit (FR-BKP-08). Upload failures produce a plain-language message (FR-BKP-10).
   - Done when: the banner shows after 90 days in a test, and retention keeps exactly 12 files.
+  - Status (2026-12-12): the reminder and retention rules are built and tested. Not built: reading `backup_log`, deleting in Drive (needs WP14-B5 and B6) and the upload failure message (FR-BKP-10).
 - [ ] **WP14-B8** `Abhay`: Drive restore.
   - Do: list app-created backups from Drive, download the chosen one, ask for the password, decrypt, and restore (FR-BKP-07).
   - Done when: a Drive backup restores into a test database with the same totals.
