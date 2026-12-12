@@ -271,7 +271,7 @@ Receipt reports: see FR-RCP-06. Printed master lists: see the listreports module
 
 | ID | Requirement | Legacy |
 |---|---|---|
-| FR-INT-01 | SMS on receipt through a GSM modem on a serial port (pyserial), or through an SMS API. Queued, with retry. | frmsms, FrmSmsSend, MSComm |
+| FR-INT-01 | SMS on receipt through a GSM modem on a serial port (pyserial), or through an SMS API. Queued, with retry: 3 tries, then marked failed, and it can be sent again by hand. The number is a 10 digit mobile number, with or without +91. | frmsms, FrmSmsSend, MSComm |
 | FR-INT-02 | Email sending through SMTP (Python `smtplib`). The legacy menu item has no code, so this is new work. | MnuSendEmail_Click, easendmail.exe |
 | FR-INT-03 | E-Return: sales extract for a date range to an Excel file (openpyxl). Recipient and format: decision Q3. | FrmEReturn, ESALES.XLS |
 | FR-INT-04 | Online statement export. | MnuOnline_Click, DATAEXPORT.exe |
