@@ -160,6 +160,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP05-T1** `Aby`: Golden tests for stock.
   - Do: at least 10 FIFO and posting cases, with expected results worked out by hand from legacy data (`legacy-schema.md` tables, anonymised fixtures in `tests/golden/`).
   - Done when: all cases pass.
+  - Status (2026-12-12): 17 cases added on `wp/05-golden-stock-tests`: five historical replays, ten hand-worked FIFO/posting cases and two rollback cases. Expected arithmetic is in `docs/STOCK_GOLDEN_CASES.md`. All 587 local tests passed; lint and formatting passed. GitHub CI and Abhay's approval/merge remain pending, so the checkbox stays open under the tracker completion rule.
 
 ### WP6: Purchase (FR-PUR-01 to FR-PUR-08, FR-PUR-11)
 - [ ] **WP06-B1** `Aby`: Purchase entry.
