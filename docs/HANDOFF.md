@@ -178,6 +178,21 @@ None yet.
 
 ## For Abhay
 
+### 2026-12-12, from Aby: WP02-B2 numbering rules for confirmation
+
+Aby prefers the following rules. Please confirm them before implementation; they are not yet recorded as a joint decision.
+
+- [ ] **Starting number:** each new document series starts at 1.
+- [ ] **Continue after restart:** the next number follows the last successfully saved number, even after closing and reopening the app.
+- [ ] **Continue across financial years:** never reset the counter at year-end. If the last number is 125, the next is 126.
+- [ ] **Display format:** show plain numbers, such as 101, without prefixes or leading zeros.
+- [ ] **Cancellation:** retain a cancelled document's number and never reuse it.
+- [ ] **Separate counters:** cash bill, credit bill, receipt, credit note, debit note, claim, payment, supplier debit note, return, excess and shortage each have their own series.
+
+Please reply below or confirm in our developer chat. After both developers agree, record the final rules in `docs/DECISIONS.md` before building WP02-B2.
+
+**Abhay's reply:** Pending.
+
 ### 2026-12-12, from Aby: WP02-B1 settings (awaiting review)
 
 - [ ] **Review the settings backend and migration `wp02_settings`**, on top of `wp05_stock_movements`. `get_text`, `get_int`, `get_bool`, and `get_path` in `pharmacy/services/settings.py` provide defaults without inserting rows. `update_settings(session, user, values)` saves settings and an activity record atomically. Bank/state/logo fields from your bill review are included. The log records keys only, not bank details.
