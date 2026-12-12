@@ -177,7 +177,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 | FR-BIL-02 | Line calculation and totals as in BR-03 and BR-04. | FRMBILLING |
 | FR-BIL-03 | Automatic batch allocation (FIFO, BR-01). | FRMBILLING |
 | FR-BIL-04 | Short-expiry warning when a batch expires within the warning period. Default answer is No (BR-02). | FRMBILLING |
-| FR-BIL-05 | Cash bills are settled at billing. Credit bills stay open until receipts are allocated. Cash and credit bills use one shared number series per financial year (D19). | FRMBILLING |
+| FR-BIL-05 | Cash bills are settled at billing. Credit bills stay open until receipts are allocated. Cash and credit bills use one shared number series per financial year (D19). A credit bill needs a customer record; a cash bill needs a customer record or a typed name. A bill that passes the customer's credit limit warns and can still be saved; a limit of 0 means none was set. | FRMBILLING |
 | FR-BIL-06 | Customer, salesman, "supplied by", route, and delivery date on each bill. | FRMBILLING |
 | FR-BIL-07 | Customer GSTIN check sets the KFC flag when the GSTIN is missing or not 15 characters (BR-09). | FRMBILLING, CESSEXIST |
 | FR-BIL-08 | Apply credit notes and debit notes to a bill. | CREDITNOTE, DEBITNOTE |

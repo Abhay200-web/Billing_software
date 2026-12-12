@@ -45,3 +45,14 @@ class AccountInactive(BusinessError):
 
 class SendFailed(BusinessError):
     """A message could not be sent, for example with no internet."""
+
+
+class ConfirmationNeeded(BusinessError):
+    """Nothing was saved: ask the user about each warning (the default is No),
+    then call again with confirmed=True."""
+
+    default_message = "Please confirm before saving."
+
+    def __init__(self, warnings: tuple[str, ...]) -> None:
+        self.warnings = warnings
+        super().__init__(" ".join(warnings) or None)
