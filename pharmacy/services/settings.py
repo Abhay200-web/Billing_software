@@ -80,7 +80,11 @@ def _decode(key: str, value: str) -> SettingValue:
             number = int(value)
         except ValueError as error:
             raise InvalidInput(f"{key} must be a whole number.") from error
-        if number < 0 or (key == "drive_backup_retention" and number == 0):
+        if (
+            number < 0
+            or (key == "drive_backup_retention" and number == 0)
+            or (key == "smtp_port" and not 1 <= number <= 65535)
+        ):
             raise InvalidInput(f"{key} is outside its allowed range.")
         return number
     if key in _BOOL_DEFAULTS:
