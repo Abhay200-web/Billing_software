@@ -22,29 +22,29 @@ Every question one developer has for the other is written here, so nothing is lo
 ### Questions for Aby (from Abhay)
 
 **A1 (2026-12-12). Will you build the store master in WP03-B4?** It was left out of WP03-B2, which cannot be ticked until this is settled.
-- Answer:
+- Answer: Yes. Aby will build the store master in WP03-B4. Confirmed by Aby on 2026-12-12.
 
 **A2 (2026-12-12). Do you agree with tax rounding D17:** CGST and SGST each rounded to 2 decimals on every line? The bill calculation (WP07-B1) is already built this way.
-- Answer:
+- Answer: Yes. Round CGST and SGST separately to 2 decimals on each line, then add them. Confirmed by Aby on 2026-12-12.
 
 **A3 (2026-12-12). Can we drop WP17 (data migration) from the tracker?** The shop starts with an empty database (Q9).
-- Answer:
+- Answer: Yes. Drop WP17 data migration from the tracker because the shop starts with an empty database. Confirmed by Aby on 2026-12-12.
 
 **A4 (2026-12-12). Who builds opening stock entry and opening customer and supplier balances?** They are needed because the shop starts empty, and are not in the tracker yet.
 - Answer:
 
 **A5 (2026-12-12). Should the shop be able to change the 30-day expiry warning?** It is fixed in code now. If yes, add an `urgent_expiry_days` setting.
-- Answer:
+- Answer: Yes. Make the 30-day urgent expiry warning editable through settings. This replaces Aby's earlier request not to add the 30-day warning. Confirmed by Aby on 2026-12-12.
 
 **A6 (2026-12-12). Did you want the 90-day and 30-day warnings only while billing, or in the expiry reports too?** Only billing is built.
-- Answer:
+- Answer: Both billing and expiry reports should include the 90-day and 30-day warning levels. Confirmed by Aby on 2026-12-12.
 
 **A7 (2026-12-12). When will the number generator (WP02-B2) and customers (WP04-B1) be ready?** Saving a bill (WP07-B2) needs both.
 - Answer:
 
 ### Questions for Abhay (from Aby)
 
-None yet.
+See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replied; the shared versus separate bill counter decision still needs agreement.
 
 ---
 
@@ -190,7 +190,7 @@ Aby prefers the following rules. Please confirm them before implementation; they
 
 - [ ] **Starting number:** each new document series starts at 1.
 - [ ] **Continue after restart:** the next number follows the last successfully saved number, even after closing and reopening the app.
-- [ ] **Continue across financial years:** never reset the counter at year-end. If the last number is 125, the next is 126.
+- [ ] **Financial years (revised by Aby on 2026-12-12):** restart each series at 1 every 1 April. This replaces Aby's earlier proposal to continue across financial years.
 - [ ] **Display format:** show plain numbers, such as 101, without prefixes or leading zeros.
 - [ ] **Cancellation:** retain a cancelled document's number and never reuse it.
 - [ ] **Separate counters:** cash bill, credit bill, receipt, credit note, debit note, claim, payment, supplier debit note, return, excess and shortage each have their own series.
@@ -204,6 +204,13 @@ Please reply below or confirm in our developer chat. After both developers agree
 - **Separate counters: not agreed for bills.** Cash and credit bills share one series, as in the old program, so that two bills never have the same number in one year. Receipts, credit notes and the other documents each have their own series, as you wrote.
 
 The two changed points should also be confirmed with the client or their accountant. When you agree, record the final rules in `docs/DECISIONS.md`, and check FR-SET-02 and FR-BIL-05 in the SRS, which speak of separate cash and credit counters.
+
+**Aby's reply (2026-12-12):**
+
+- **Financial years:** I agree with Abhay: restart every series at 1 on 1 April. Within a financial year, continue after app restarts.
+- **Cash and credit bills:** I choose separate counters (option A): cash bills 1, 2, 3... and credit bills 1, 2, 3.... This differs from Abhay's shared-series proposal and still needs agreement with him and confirmation with the client or accountant.
+- **Other rules:** start at 1, display plain numbers, keep separate document series, and never reuse cancelled document numbers.
+- **Status:** do not treat the cash/credit series decision as jointly agreed or implement it until the disagreement is resolved. When numbering restarts yearly, identify a bill by its financial year, bill type and number.
 
 ### 2026-12-12, from Aby: WP02-B1 settings (awaiting review)
 
