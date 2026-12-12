@@ -52,6 +52,13 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: WP15-B1 (SMS waiting list)
+
+- [ ] **New migration `wp15_sms`**, on top of `wp05_product_transfers`. Pull before you add a migration.
+- [ ] **New shared file `pharmacy/db/models/messages.py`** (`SmsMessage`), added to `pharmacy/db/models/__init__.py`.
+- [ ] **To send a text:** `queue_sms(session, user, phone, text)` in `pharmacy/services/integrations/sms.py`. It only saves the message. Nothing calls `send_waiting()` yet, and there is no real sender.
+- [ ] **WP15-T1:** the queue cases already have tests in `tests/core/integrations/test_sms.py`.
+
 ### 2026-12-12, from Abhay: your answers A1, A2, A3, A5 and A6
 
 - [ ] **A5 is built. I edited your shared file `pharmacy/services/settings.py`; pull before you edit it.** New setting `urgent_expiry_days` (30). `update_settings()` refuses an urgent value larger than `expiry_warning_days`. Billing passes it to `allocate(..., urgent_days=...)`.
