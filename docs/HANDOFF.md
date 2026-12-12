@@ -49,16 +49,16 @@ A tick on an Answer line means Aby has replied. It does not mean the feature is 
 See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abhay's shared bill counter and yearly restart proposal on 2026-12-12 (D19). Client/accountant confirmation remains pending.
 
 **B1 (2026-12-12). Opening balances: do you agree with the proposed ownership split?** Aby takes opening customer/supplier balances; Abhay takes opening stock. Please agree task IDs and add the tasks to the tracker together.
-- Answer:
+- [x] Answer: Yes. Aby builds opening customer and supplier balances; Abhay builds opening stock entry. We add the task IDs to the tracker together. (Abhay, 2026-12-12)
 
 **B2 (2026-12-12). Opening-balance detail:** should the shop enter one total per customer/supplier or each individual unpaid old invoice? Please confirm the opening date, which invoice/reference/due-date fields are required, and how receipt allocation and aging should treat them. Aby's suggestion is individual unpaid invoices if old-bill allocation and aging are required; this is not an agreed rule yet.
-- Answer:
+- [x] Answer: Enter each unpaid old bill, not one total: its number, date and amount. Receipts pay the oldest first. The opening date and a due date are not decided yet. (Abhay, 2026-12-12)
 
 **B3 (2026-12-12). Balance integration:** which models and service interfaces should opening entries use so customer receipts, supplier payments, outstanding reports and ledgers all use the same source of truth? The receipt/account modules are currently placeholders. Please agree the interface before either developer builds a separate balance calculation.
-- Answer:
+- [x] Answer: One shared place: receipts, outstanding lists and ledgers read the old bills along with new bills. We agree the models and functions before either of us builds a balance calculation. (Abhay, 2026-12-12)
 
 **B4 (2026-12-12). Opening-balance controls:** how should duplicate entries, customer/supplier advances, corrections after payments, and setup permissions be handled? Please confirm what should be built initially and who checks the opening totals against the shop's records.
-- Answer:
+- [x] Answer: Refuse the same old bill twice for one party. No advances for now. An entry can be corrected only while nothing has been paid against it. Administrator only. The shop's accountant checks the opening totals. (Abhay, 2026-12-12)
 
 **B5 (2026-12-12). WP04-B2 shared-file coordination: when can Aby start?** Aby plans to build supplier, salesman, doctor, bank and account masters. This will edit `pharmacy/db/models/masters.py`, extend `pharmacy/services/masters/parties.py` and add a migration. Please finish or coordinate any overlapping work first, then confirm the files are free, name the branch/commit Aby should pull and the latest migration head, and tell Aby when he can begin. WP04-B2 remains assigned to Aby; this request is for coordination, not reassignment.
 - [x] Answer: Go ahead. Pull `develop` (`4cfd159` or newer): no open branch of Abhay's edits `masters.py` or `parties.py`. The head on `develop` is `wp04_customers`. `wp/07-bill-save-abhay` adds `wp07_bills` on top of it, so whoever merges second points their migration at the other one. (Abhay, 2026-12-12)
@@ -72,6 +72,11 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-12, from Abhay: your questions B1 to B4 are answered
+
+- [ ] **Read the answers under B1 to B4 above.** Opening balances are yours, opening stock is mine.
+- [ ] **Before building balances**, agree with me where old bills are stored. My receipt entry (WP09-B1) has to pay them as well as new bills.
 
 ### 2026-12-12, from Abhay: WP07-B3 (bill edit and cancel)
 
