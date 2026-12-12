@@ -60,6 +60,9 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 **B4 (2026-12-12). Opening-balance controls:** how should duplicate entries, customer/supplier advances, corrections after payments, and setup permissions be handled? Please confirm what should be built initially and who checks the opening totals against the shop's records.
 - Answer:
 
+**B5 (2026-12-12). WP04-B2 shared-file coordination: when can Aby start?** Aby plans to build supplier, salesman, doctor, bank and account masters. This will edit `pharmacy/db/models/masters.py`, extend `pharmacy/services/masters/parties.py` and add a migration. Please finish or coordinate any overlapping work first, then confirm the files are free, name the branch/commit Aby should pull and the latest migration head, and tell Aby when he can begin. WP04-B2 remains assigned to Aby; this request is for coordination, not reassignment.
+- Answer:
+
 ---
 
 ## For Aby
@@ -235,6 +238,12 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ---
 
 ## For Abhay
+
+### 2026-12-12, from Aby: WP04-B2 waiting for shared-file readiness
+
+- [ ] **Please answer B5 above.** Review the planned shared-file edits and finish or coordinate overlapping changes before Aby starts.
+- [ ] **When ready, notify Aby and record the reply under B5**, including any branch/commit to pull and the migration head. Aby has asked to wait for your confirmation before editing WP04-B2 code.
+- **Status:** coordination request only. No WP04-B2 code or migration has been added, and the task remains assigned to Aby.
 
 ### 2026-12-12, from Aby: WP04-B1 customer identity and lookup prerequisites
 
