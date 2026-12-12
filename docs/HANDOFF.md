@@ -52,6 +52,12 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: startup check for the data folder
+
+- [ ] **New file `pharmacy/services/startup.py`.** Call `check_data_location()` before `create_db_engine()`. `MISSING` means the chosen folder or its `billing.db` is gone: ask where it is, and create nothing.
+- [ ] **WP02-F1:** after the first-run folder choice, create the database at once. A saved folder without `billing.db` counts as missing.
+- [ ] This covers the missing-folder and missing-drive points of the review below. None of your files changed.
+
 ### 2026-12-12, from Abhay: review of WP02-B1 and WP01-T1
 
 **WP01-T1 (security tests): good.** I broke 13 security rules one at a time in a copy of the code, and your new tests failed every time. The GitHub CI check on PR #43 passed, so you can tick WP01-T1.
