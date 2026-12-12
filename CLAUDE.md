@@ -24,6 +24,8 @@ A Windows desktop billing and stock system for a pharmacy and surgical distribut
 
 ## Hard rules
 
+Numbering (D19, WP02-B2): call `next_number(session, CounterName.BILL, document_date)` from `pharmacy/services/numbering.py` for cash and credit bills. Other documents use separate `CounterName` values. Call inside the document's `unit_of_work`; the helper never commits or logs a document. Counters are keyed by financial-year start year (April-March) and series, start at 1, and never decrement. Cancelled committed numbers remain issued. Include financial year in document uniqueness and references. If a database write conflict occurs, roll back and retry the whole document transaction, not just numbering. Client/accountant confirmation remains pending.
+
 WP02-B1 (settings), decision D18: `pharmacy/config.py` remembers the chosen data folder in `%LOCALAPPDATA%/Billing Software/config.json`, outside the database. Use `load_data_folder()` and `save_data_folder()` before opening the database. `suggest_data_folder()` honours the saved path; `BILLING_DATA_DIR` takes priority. Changing the saved path does not move an open database. `pharmacy/services/settings.py` provides typed getters and `update_settings()`; `data_folder` describes the open database and is read-only there.
 
 1. **Money is stored in rupees, not paise (decision D15).** Use `Decimal` in Python and `Numeric(12, 2)` in the database: `125.50` means Rs 125.50. Never use `float` for money, never store whole paise, and never name a column `_paise`. Round to 2 decimals before saving, only through `pharmacy/common/money.py`. Add up and compare calculated totals in Python, not in SQL, because SQLite does decimal sums as floats. A bill total must equal the legacy total to the paisa.
