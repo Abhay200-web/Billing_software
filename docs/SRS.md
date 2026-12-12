@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.13 (Python + SQLite; draft until client sign-off) |
+| Version | 2.14 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-12 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -110,7 +110,7 @@ Each requirement has an ID. The prefix is the module. "Legacy" points to the for
 | FR-SEC-07 | The user can log off and exit. | MDIPharma menu |
 | FR-SEC-08 | About and Help screens show product name, version, and developer. Help includes the customer help screen. | frmAbout, FRM_CUSTOMERHELP |
 | FR-SET-01 | Settings hold: shop name, three address lines, shop GSTIN, state code, two phone numbers, two drug licence numbers, bank name, bank account number, IFSC, logo (all printed on bills), printer mode, data folder, backup folder, export folder, short expiry warning days (default 90), urgent expiry warning days (default 30, not more than the short expiry days), cess flag, email server, port and address (the email password is kept in the Windows Credential Manager, not in the database). | PARAMETERMASTER, CONFIG |
-| FR-SET-02 | Document numbers come from counters: bill (cash and credit), credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note, return. Numbers never repeat. | AUTOBILLNO, AUTOCRNO, RECPAUTO |
+| FR-SET-02 | Document numbers come from counters: one shared bill series for cash and credit, plus separate credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note and return series (D19). Plain integer numbers start at 1 each financial year and persist across restarts. Numbers never repeat within the same series and financial year; cancelled document numbers remain issued. | AUTOBILLNO, AUTOCRNO, RECPAUTO |
 | FR-SET-03 | Find, Find Next, copy, and paste work in all data-entry screens. | frm_Find, FrmSearchItem |
 | FR-SYS-01 | Compact and repair the database from the menu. (Legacy shows "Feature Not Available"; the new system must do it.) | MDIPharma menu |
 | FR-SYS-02 | "Create tab data" exports pending credit bills (outstanding above Rs 5) and customers to CSV for the OrderPro handheld app. "Remove pending orders" clears them. | Tab Options menu, FrmRemovePendingOrders |
@@ -177,7 +177,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 | FR-BIL-02 | Line calculation and totals as in BR-03 and BR-04. | FRMBILLING |
 | FR-BIL-03 | Automatic batch allocation (FIFO, BR-01). | FRMBILLING |
 | FR-BIL-04 | Short-expiry warning when a batch expires within the warning period. Default answer is No (BR-02). | FRMBILLING |
-| FR-BIL-05 | Cash bills are settled at billing. Credit bills stay open until receipts are allocated. Cash and credit can use separate number series. | FRMBILLING |
+| FR-BIL-05 | Cash bills are settled at billing. Credit bills stay open until receipts are allocated. Cash and credit bills use one shared number series per financial year (D19). | FRMBILLING |
 | FR-BIL-06 | Customer, salesman, "supplied by", route, and delivery date on each bill. | FRMBILLING |
 | FR-BIL-07 | Customer GSTIN check sets the KFC flag when the GSTIN is missing or not 15 characters (BR-09). | FRMBILLING, CESSEXIST |
 | FR-BIL-08 | Apply credit notes and debit notes to a bill. | CREDITNOTE, DEBITNOTE |
@@ -310,13 +310,13 @@ Important for the client: the backup password is required for restore. If it is 
 | BR-04 | Bill: total = sum of taxable values; amount = taxable + tax; net = amount − bill discount, rounded to a whole rupee with 50 paise going up. The rounding is kept and shown on its own (FR-BIL-09). Free items have no value and no tax. | Legacy 4.4; rounding and free items confirmed on all 842 legacy bills of April 2025 to December 2026 |
 | BR-05 | Stock on sale: quantity + free quantity is deducted from batch stock, and the product total is updated. Every stock change goes through stock posting, which checks the stock again when the document is saved, refuses the whole document if any batch would go below zero, and writes the stock history (`stock_movements`). History rows are never edited or deleted: cancelling a document adds the opposite rows. | Legacy 4.5 |
 | BR-06 | Cash bills are settled at billing (SETTLED = Y, AMOUNTR = net). Credit bills stay open until receipts are allocated. | Legacy 4.6 |
-| BR-07 | All document numbers come from counters, never from a manual count or from the maximum existing number. | Legacy 4.7 |
+| BR-07 | All document numbers come from counters, never from a manual count or from the maximum existing number. Reserve the number in the document's transaction; failed uncommitted work rolls back the reservation. Never decrement a counter or reuse a cancelled committed document's number (D19). | Legacy 4.7 |
 | BR-08 | Before a bill is edited, its rows are copied to the edit-audit tables. | Legacy 4.8 |
 | BR-09 | A customer with no GSTIN, or a GSTIN not 15 characters long, gets the KFC flag on the bill. The check runs only if the cess setting is on. | Legacy 4.9 |
 | BR-10 | Monthly rollover: LM2 ← LM1, LM1 ← OPENING, OPENING ← STOCK, LMSALE ← SALES. | Legacy 4.10 |
 | BR-11 | Credit limit and release: enforcement is decision Q5. | Legacy 4.11 |
 | BR-12 | Rounding: money is rounded only at the defined points (BR-03, BR-04). Totals never differ by a paisa because of intermediate rounding. | Legacy 7.7 (fixed) |
-| BR-13 | Financial year runs 1 April to 31 March. Bill, receipt, and report date ranges use this. | Legacy file layout (section 6.3) |
+| BR-13 | Financial year runs 1 April to 31 March. Bill, receipt, and report date ranges use this. Number counters are keyed by the document date's financial-year start year. A new year's series starts at 1 without deleting or resetting the old year's counter (D19). | Legacy file layout (section 6.3) |
 
 ---
 
@@ -328,7 +328,7 @@ Important for the client: the backup password is required for restore. If it is 
 | NFR-PRF-02 | Performance | Product or customer search returns in under 1 second with 20,000 products. |
 | NFR-PRF-03 | Performance | Startup to login screen in under 5 seconds. |
 | NFR-REL-01 | Reliability | A bill, receipt, or stock change either completes fully or is not saved (database transactions). |
-| NFR-REL-02 | Reliability | Document numbers never repeat (FR-SET-02). Two screens saving at once cannot take the same number. |
+| NFR-REL-02 | Reliability | Document numbers never repeat within a series and financial year (FR-SET-02). Two screens saving at once cannot take the same number in that series/year. |
 | NFR-REL-03 | Reliability | Automatic local backup at daily closing; restore tested at each release. |
 | NFR-SEC-01 | Security | Passwords are hashed (FR-SEC-03). Google credentials and the backup password are never stored in the repo or in plain text. |
 | NFR-SEC-02 | Security | All database access through SQLAlchemy with bound parameters. No SQL built by joining user input (legacy problem 6). |
@@ -469,6 +469,7 @@ The owner-facing list, with the tasks each item blocks, is `docs/DECISIONS.md`. 
 | D7 | Installer approach | PyInstaller bundle, wrapped by Inno Setup | Proposed |
 | D8 | Default data folder | Asked on first run. Suggested: `Billing Software` on the first drive that is not the Windows drive (`D:\Billing Software\` on the shop PC). Never the client's name | Decided 2026-12-10 |
 | D18 | Remember the data folder | Save the chosen path outside the database in `%LOCALAPPDATA%/Billing Software/config.json`, resolved at runtime. `billing.db` stays inside the chosen data folder. Development override: `BILLING_DATA_DIR`. The running database is not moved by changing this file. | Decided by both developers 2026-12-12 |
+| D19 | Number series and financial-year restart | Cash/credit share one bill series; all other document types have separate series. Start at 1 each 1 April; plain integers; persist across restarts; never reuse cancelled committed numbers. Reserve inside the document transaction. | Agreed by the developers 2026-12-12; client/accountant confirmation pending |
 | D9 | Printer and modem models | Needed before WP15 and the final printing tests | Printer decided 2026-12-10: ordinary A4 colour printer. Modem open |
 | D10 | Repo visibility | Private GitHub repo. GitHub Actions free tier is enough | Decided 2026-12-07 |
 | D11 | PySide6 licence (LGPL) | Confirm the distribution terms are acceptable for a closed shop product | Open |

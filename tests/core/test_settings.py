@@ -83,6 +83,42 @@ def test_updates_existing_key_and_logs_keys_only(migrated_session, user):
     assert all(row.details == "bank_account_number" for row in logs)
 
 
+@pytest.mark.parametrize("value", ["A4", "a4", " A4 ", " a4 "])
+def test_printer_mode_is_saved_as_a4(migrated_session, migrated_engine, user, value):
+    from sqlalchemy.orm import Session
+
+    settings.update_settings(migrated_session, user, {"printer_mode": value})
+    with Session(migrated_engine) as other:
+        assert other.get(Setting, "printer_mode").value == "A4"
+        assert settings.get_text(other, "printer_mode") == "A4"
+
+
+@pytest.mark.parametrize("value", ["banana", "thermal", "A3", "", "   "])
+def test_unsupported_printer_mode_leaves_settings_and_log_unchanged(
+    migrated_session, migrated_engine, user, value
+):
+    from sqlalchemy.orm import Session
+
+    settings.update_settings(
+        migrated_session, user, {"shop_name": "Before", "printer_mode": "A4"}
+    )
+    with pytest.raises(InvalidInput, match="Only A4 printing is supported"):
+        settings.update_settings(
+            migrated_session, user, {"shop_name": "After", "printer_mode": value}
+        )
+    with Session(migrated_engine) as other:
+        assert settings.get_text(other, "shop_name") == "Before"
+        assert other.get(Setting, "printer_mode").value == "A4"
+        assert other.scalar(select(func.count()).select_from(ActivityLog)) == 1
+
+
+def test_unsupported_stored_printer_mode_is_rejected(migrated_session):
+    migrated_session.add(Setting(key="printer_mode", value="thermal"))
+    migrated_session.commit()
+    with pytest.raises(InvalidInput, match="Only A4 printing is supported"):
+        settings.get_text(migrated_session, "printer_mode")
+
+
 @pytest.mark.parametrize(
     ("key", "value"),
     [
@@ -98,6 +134,9 @@ def test_updates_existing_key_and_logs_keys_only(migrated_session, user):
         ("cess_flag", "false"),
         ("backup_folder", "relative"),
         ("shop_name", 123),
+        ("printer_mode", 123),
+        ("printer_mode", None),
+        ("printer_mode", True),
     ],
 )
 def test_invalid_updates_leave_previous_values_and_log_unchanged(

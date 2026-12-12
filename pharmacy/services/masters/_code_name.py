@@ -1,6 +1,6 @@
 """Shared rules for masters that are only a code and a name (WP03-B2).
 
-Category and content work the same way. Each has its own small service, which
+Category, content and store work the same way. Each has a small service, which
 passes its CodeNameMaster here.
 """
 
@@ -11,7 +11,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import InvalidInput
-from pharmacy.db.models.masters import Category, Content
+from pharmacy.db.models.masters import Category, Content, Store
 from pharmacy.db.models.security import User
 from pharmacy.db.unit_of_work import unit_of_work
 from pharmacy.services.masters._common import (
@@ -26,7 +26,7 @@ CODE_LENGTH = 5
 NAME_LENGTH = 40
 HIGHEST_CODE = 99_999
 
-Row = TypeVar("Row", Category, Content)
+Row = TypeVar("Row", Category, Content, Store)
 
 
 @dataclass(frozen=True)

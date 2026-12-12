@@ -123,6 +123,8 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 
 ## 6. Decisions already made (do not contradict them)
 
+- **Numbering (D19, WP02-B2):** `next_number(session, CounterName.BILL, document_date)` in `pharmacy/services/numbering.py` is shared by cash and credit bills. Other document types use their own `CounterName`. Call inside the document's `unit_of_work`; it never commits or logs a document. Counters are keyed by financial-year start year (April-March) and series, start at 1, and never decrement. Cancelled committed numbers remain issued. Keep financial year in document uniqueness and references. A database write conflict requires retrying the entire document transaction after rollback, never only the numbering call. Client/accountant confirmation remains pending.
+
 Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 
 - **No data migration (Q9).** The new software starts with an **empty database**, and the shop types everything in. Do not build the `.MDB` import (WP17). WP17 is dropped from the tracker (agreed 2026-12-12). You do not need the Access driver.
