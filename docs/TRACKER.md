@@ -115,14 +115,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP03-B3** `Abhay`: Tax master.
   - Do: GST codes with CGST, SGST, IGST rates. No CST or VAT codes (decision D16).
   - Done when: `tax_for_code(code)` returns the right rates for each code in tests.
-- [ ] **WP03-B4** `Aby`: Store master and printed product list.
+- [x] **WP03-B4** `Aby`: Store master and printed product list.
   - Do: store CRUD. Product list data for printing (from `listreports.bas`), sorted by name.
   - Done when: the list data is sorted and includes company and rate columns.
-  - Status (2026-12-12): implemented on `wp/03-stores-product-list` with 18 new tests. Full local suite: 501 passed; lint and formatting passed. Checkbox remains open until GitHub CI and Abhay's approval/merge, as required above.
-- [ ] **WP03-T1** `Aby`: Tests for WP3.
+  - Status (2026-12-12): merged into `develop` through PR #57. Includes 18 new tests. The current full suite passes (610 tests), and lint and formatting pass.
+- [x] **WP03-T1** `Aby`: Tests for WP3.
   - Do: validation tests (required fields, duplicate codes) and tax lookup tests.
   - Done when: tests pass in CI.
-  - Status (2026-12-12): reviewed existing WP3 tests and added 25 missing cases in `tests/core/masters/test_master_validation.py` on `wp/03-master-tests`. All 526 local tests passed; lint and formatting passed. GitHub CI and Abhay's review/merge are pending.
+  - Status (2026-12-12): merged into `develop` through PR #59. Added 25 validation cases in `tests/core/masters/test_master_validation.py`. The current full suite passes (610 tests), and lint and formatting pass.
 
 ### WP4: Party masters (FR-MST-08 to FR-MST-16)
 - [ ] **WP04-B1** `Aby`: Customer model and service.
@@ -397,7 +397,7 @@ Frontend starts only after Gate G3. Each screen is built by the WP's lead. The P
 - [ ] **WP06-F1** `Aby`: Purchase entry, edit, cancel, return, order, payment, supplier debit note screens.
 - [ ] **WP07-F1** `Abhay`: Billing screen (keyboard first, NFR-USA-01), bill search, bill edit and cancel, bill print and preview, item search popup, tear-off print steps.
 - [ ] **WP08-F1** `Aby`: Sales return, damage return, credit and debit note screens (with settlement), excess and shortage screens.
-- [ ] **WP09-F1** `Abhay`: Receipt entry, cheque screen, mode-wise receipt, outstanding, aging, customer ledger, release list screens.
+- [ ] **WP09-F1** `Abhay`: Receipt entry, cheque screen, mode-wise receipt, outstanding, aging, custom ledger, release list screens.
 - [ ] **WP10-F1** `Aby`: Claim, expiry return, order entry, acknowledgment screens.
 - [ ] **WP11-F1** `Abhay`: Sales report viewer with filters, print, and Excel or CSV export.
 - [ ] **WP12-F1** `Aby`: Stock and purchase report viewer with filters, print, and export.

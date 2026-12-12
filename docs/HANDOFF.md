@@ -63,6 +63,10 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 **B5 (2026-12-12). WP04-B2 shared-file coordination: when can Aby start?** Aby plans to build supplier, salesman, doctor, bank and account masters. This will edit `pharmacy/db/models/masters.py`, extend `pharmacy/services/masters/parties.py` and add a migration. Please finish or coordinate any overlapping work first, then confirm the files are free, name the branch/commit Aby should pull and the latest migration head, and tell Aby when he can begin. WP04-B2 remains assigned to Aby; this request is for coordination, not reassignment.
 - [x] Answer: Go ahead. Pull `develop` (`4cfd159` or newer): no open branch of Abhay's edits `masters.py` or `parties.py`. The head on `develop` is `wp04_customers`. `wp/07-bill-save-abhay` adds `wp07_bills` on top of it, so whoever merges second points their migration at the other one. (Abhay, 2026-12-12)
 
+**B6 (2026-12-12). WP04-B2 master fields:** Please confirm the supplier fields beyond SRS FR-MST-09 (how many phone fields, and whether to retain legacy KGST/CST and interstate fields); whether the salesman's legacy `Place` is the SRS region/area; and the bank record fields and uniqueness rule (FR-MST-14 names banks but gives no code or field lengths). Account code/name lengths are documented as 8/50 in `legacy-schema.md`. Aby will wait for your answer before editing WP04-B2 code.
+- **Asked by Aby; answer requested from Abhay.** This is not a question Abhay has asked Aby. Please write the confirmed field rules on the Answer line below, with the date.
+- Answer:
+
 ---
 
 ## For Aby
@@ -254,6 +258,17 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ---
 
 ## For Abhay
+
+### 2026-12-12, from Aby: please answer B6 before WP04-B2 implementation
+
+- [ ] **Abhay: please answer B6 above with the date.** Confirm supplier phone fields and legacy KGST/CST/interstate fields, the meaning of salesman `Place`, and bank fields, lengths and duplicate rules.
+- Aby has approved implementation once your answer is recorded. WP04-B2 code changes are waiting for that answer; B5's shared-file clearance is already recorded.
+
+### 2026-12-12, from Aby: answer opening-balance questions before WP04-B1 changes
+
+- [ ] **Please answer B1-B4 in the Questions and answers section above**, on each Answer line with the date. Confirm task ownership and IDs, whether entries are totals or individual unpaid invoices, the shared balance/receipt/report interface, and the rules for duplicates, advances, corrections and permissions.
+- [ ] **Please resolve the WP04-B1 scope with Aby.** `docs/TRACKER.md` includes balances in WP04-B1, while the customer identity service leaves accounting balances to document services. If opening balances become a separate task, agree and record the tracker change together.
+- Aby has approved proceeding after these decisions are recorded. Until then, Aby will not edit WP04-B1 code or add an opening-balance model or migration.
 
 ### 2026-12-12, from Aby: WP05-T1 golden stock tests
 
