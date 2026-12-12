@@ -106,9 +106,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP03-B1** `Abhay`: Product model and service.
   - Do: `Product` model with all fields in FR-MST-01 (money in rupees, D15). Migration `wp03_products`. `pharmacy/services/masters/products.py`: create, update, search, delete-if-unused. Duplicate codes rejected.
   - Done when: service tests pass.
-- [ ] **WP03-B2** `Abhay`: Company, division, category, content, store.
+- [x] **WP03-B2** `Abhay`: Company, division, category, content.
   - Do: one model and service per master, same pattern as products.
   - Done when: each has create, edit, delete (blocked if used), and search.
+  - Note (2026-12-12): the store master is built by Aby in WP03-B4.
 - [x] **WP03-B3** `Abhay`: Tax master.
   - Do: GST codes with CGST, SGST, IGST rates. No CST or VAT codes (decision D16).
   - Done when: `tax_for_code(code)` returns the right rates for each code in tests.
@@ -367,20 +368,9 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: totals match and the client approves the layout.
 
 ### WP17: Data migration from legacy (NFR-DAT-04, section 6.3)
-- [ ] **WP17-B1** `Aby`: Migration map.
-  - Do: write `docs/migration-map.md` mapping each legacy table and field in `legacy-schema.md` to the new table and column. Start in Week 3. Mark each table "migrated" or "not migrated (decision Q9)".
-  - Done when: every legacy table has a mapping or a decision.
-- [ ] **WP17-B2** `Aby`: Migration tool.
-  - Do: `pharmacy/migration/` reads copies of the financial-year `.MDB` files through pyodbc (read only, `READONLY=True`). Imports masters, batches, opening stock, open receivables, and bill history by year. Writes a log of every row skipped.
-  - Done when: a dry run on the copies completes with a report.
-- [ ] **WP17-B3** `Aby`: Password migration.
-  - Do: the legacy shift cipher is decoded once during migration, then re-hashed with PBKDF2 (FR-SEC-03). Each migrated user must change their password at first login.
-  - Done when: a migrated user can log in and is asked to change the password.
-- [ ] **WP17-T1** `Abhay`: Reconciliation.
-  - Do: `scripts/reconcile.py` compares row counts and totals for every migrated table with the legacy copy. Writes a report.
-  - Done when: every difference is explained in the report.
+**Dropped (2026-12-12, agreed by Abhay and Aby; SRS Q9).** The shop starts with an empty database, so WP17-B1, WP17-B2, WP17-B3, WP17-T1 and WP17-F1 are not built.
 
-**Gate G3:** backend freeze. Every backend task above is ticked and merged. Migration dry run passes. Local and Drive backups pass their tests.
+**Gate G3:** backend freeze. Every backend task above is ticked and merged. Local and Drive backups pass their tests.
 
 ---
 
@@ -405,7 +395,6 @@ Frontend starts only after Gate G3. Each screen is built by the WP's lead. The P
 - [ ] **WP14-F2** `Abhay`: Backup screen. Buttons: "Back up now (local)", "Connect Google Drive", "Back up to Google Drive", "Restore". Shows last backup date and the quarterly banner (FR-BKP-06). Password entry dialog for encryption.
 - [ ] **WP15-F1** `Abhay`: SMS, email, and export screens.
 - [ ] **WP16-F1** `Aby`: "Download PDF" button on the receipt view and receipt search. Save dialog with the default filename from FR-PDF-03.
-- [ ] **WP17-F1** `Aby`: Migration screen: pick the copy folder, run the dry run, view the reconciliation report.
 
 **Gate G4:** every legacy form in `legacy-form-inventory.md` has a screen, or is listed in SRS section 11.2 as removed by written client decision.
 
@@ -418,7 +407,7 @@ Frontend starts only after Gate G3. Each screen is built by the WP's lead. The P
 - [ ] **WP18-3** `Abhay`: Printing tests. Compare printed bills, receipts, and reports with the sample printed bills on the real printers (laser A4 and dot-matrix or thermal, decision D9).
 - [ ] **WP18-4** `Aby`: Installer. PyInstaller bundle wrapped by Inno Setup. Creates the data folder, asks for shop settings, creates the first administrator (NFR-INS-01). Updates keep the data (NFR-INS-02).
 - [ ] **WP18-5** `Aby`: User guide, one page per module, with screenshots from the new system. Includes the backup page and the Drive backup steps.
-- [ ] **WP18-6** `Abhay`: Live migration on the client's PC, reconciliation report signed off. First local and Drive backup done with the admin present.
+- [ ] **WP18-6** `Abhay`: First local and Drive backup done with the admin present.
 - [ ] **WP18-7** `Both`: Handover. Client trained. Legacy `Pharmacy.exe` kept as read-only reference for one month.
 
-**Final gate:** UAT signed off, printing checked on real printers, installer works on a clean PC, live data migrated and reconciled, first Google Drive backup restored into a test database, handover done.
+**Final gate:** UAT signed off, printing checked on real printers, installer works on a clean PC, first Google Drive backup restored into a test database, handover done.

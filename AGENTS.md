@@ -85,7 +85,7 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 | `pharmacy/services/masters/_common.py` | `clean_text()` (trim, capitals, length, required), `clean_number_code()` (a code that is a number, padded with zeros), `next_code()` (suggest the next code), `get_or_not_found()`, `ensure_unused()` (block deleting a record that another table refers to; it finds the foreign keys by itself) | Use them in every master service (WP3 and WP4) |
 | `pharmacy/db/models/masters.py` | `Company`, `Division`, `Category`, `Content` (WP03-B2), `Tax` (WP03-B3), `Product` (WP03-B1) | Shared file: customers, suppliers and the other WP4 models go here too. Refer to a record by its `id`, not its code |
 | `pharmacy/services/masters/products.py` | `product_for_code()`, `search_products()`, `set_latest_prices(product, ProductPrices(...))`; also create, update and delete (WP03-B1) | Purchase entry calls `set_latest_prices()` before it commits. It refuses more than 2 decimals, so round with `money.py` first |
-| `pharmacy/services/stock/allocation.py` | `allocate(session, product, quantity, today, ...)` returns an `Allocation`: the `BatchSlice` list and the `short_expiry` (90 days) and `urgent_expiry` (30 days) flags (WP05-B2, BR-02) | Use it wherever stock is sold. It only chooses the batches; posting changes the stock |
+| `pharmacy/services/stock/allocation.py` | `allocate(session, product, quantity, today, ...)` returns an `Allocation`: the `BatchSlice` list and the `short_expiry` (90 days) and `urgent_expiry` (30 days) flags; both day counts are settings (WP05-B2, BR-02) | Use it wherever stock is sold. It only chooses the batches; posting changes the stock |
 | `pharmacy/common/dates.py` | `parse_expiry("01-30")` gives the last day of that month; `format_expiry(date)` gives `01-30` for printing | Use them wherever an expiry is typed or printed |
 | `pharmacy/db/models/stock.py`, `pharmacy/services/stock/batches.py` | `Batch` (WP05-B1), `create_batch(...)`, `batches_for_product(...)` | Every purchase line makes its own batch; never merge batches. A batch starts with no stock. **Never change `batch.stock` or `product.stock` yourself**: only `post()` does |
 | `pharmacy/services/stock/posting.py` | `post(session, movements, reason, reference, date)` with `Movement(batch, change)` and `Reason` (WP05-B3) | The only way to change stock. Call it inside the document's `unit_of_work`; it does not commit. To cancel, post the opposite movements. Never edit or delete a `StockMovement` row |
@@ -122,7 +122,7 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 
 Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 
-- **No data migration (Q9).** The new software starts with an **empty database**, and the shop types everything in. Do not build the `.MDB` import (WP17). Dropping WP17 from the tracker still needs both developers' agreement. You do not need the Access driver.
+- **No data migration (Q9).** The new software starts with an **empty database**, and the shop types everything in. Do not build the `.MDB` import (WP17). WP17 is dropped from the tracker (agreed 2026-12-12). You do not need the Access driver.
 - **Money is stored in rupees, not paise (D15).** `Decimal` in Python, `Numeric(12, 2)` in the database: `125.50` means Rs 125.50. Never `float`. Round to 2 decimals through `money.py` before saving, because SQLite does not round or reject extra decimals. Add up and compare calculated totals in Python, not in SQL: SQLite does decimal sums as floats, so `0.10 + 0.20 = 0.30` is false there.
 - **Several PCs later (D1, Q7).** One PC now, maybe two later. Keep code portable: SQLAlchemy only, no SQLite-only features in services, and document numbers issued inside a transaction.
 - **Printing (D9):** an ordinary A4 printer. Everything prints on A4. No dot-matrix or thermal layouts.
@@ -153,7 +153,7 @@ Dated news and to-dos are in `docs/HANDOFF.md`. **Questions between the develope
   3. Showing, printing, editing or reporting an old document MUST read those four from the line, never from the batch.
   4. A line MUST NOT copy the product code or the company. Join through `product_id`, so that old documents follow a product transfer.
   5. Each of these needs a test: edit the batch after saving the document, and check that the document is unchanged.
-- **The store master is listed twice:** in WP03-B2 (Abhay) and in WP03-B4 (Aby). Abhay left it out of WP03-B2 and proposes that Aby builds it in WP03-B4. Confirm in chat.
+- **The store master is yours, in WP03-B4** (agreed 2026-12-12). It is not part of WP03-B2.
 - **Opening stock and opening balances:** needed because the shop starts empty (Q9). The tasks are not in the tracker yet. Wait until both developers agree.
 
 ## 9. When something is unclear

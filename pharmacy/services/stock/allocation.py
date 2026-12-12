@@ -16,7 +16,7 @@ from pharmacy.db.models.stock import Batch
 from pharmacy.services.stock.batches import batches_for_product
 
 DEFAULT_WARNING_DAYS = 90
-URGENT_WARNING_DAYS = 30
+DEFAULT_URGENT_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ class Allocation:
     slices: list[BatchSlice]
     # True when a batch being sold expires soon: ask "Short expiry continue?".
     short_expiry: bool
-    # True when one of them expires within 30 days: give the stronger warning.
+    # True when one of them is within the urgent days: give the stronger warning.
     urgent_expiry: bool
 
 
@@ -46,12 +46,13 @@ def allocate(
     free_quantity: int = 0,
     first_batch_id: int | None = None,
     warning_days: int = DEFAULT_WARNING_DAYS,
+    urgent_days: int = DEFAULT_URGENT_DAYS,
 ) -> Allocation:
     """Choose the batches for a sale, or refuse if there is not enough stock.
 
     As in the legacy program, the paid quantity is filled before the free
     quantity. first_batch_id is the batch the user picked: it is used first,
-    and the oldest stock covers the rest. Pass the warning days from Settings.
+    and the oldest stock covers the rest. Pass both warning day counts from Settings.
     """
     needed = quantity + free_quantity
     if quantity < 0 or free_quantity < 0 or needed == 0:
@@ -88,7 +89,7 @@ def allocate(
     return Allocation(
         slices,
         short_expiry=_expires_within(slices, today, warning_days),
-        urgent_expiry=_expires_within(slices, today, URGENT_WARNING_DAYS),
+        urgent_expiry=_expires_within(slices, today, urgent_days),
     )
 
 

@@ -143,3 +143,9 @@ def test_stronger_warning_within_30_days(
     add("A", 1, 5, TODAY + dt.timedelta(days=days_left))
     result = allocate(migrated_session, product, 1, TODAY)
     assert (result.short_expiry, result.urgent_expiry) == (True, urgent)
+
+
+def test_shop_can_change_the_urgent_days(migrated_session, product, add):
+    add("A", 1, 5, TODAY + dt.timedelta(days=40))
+    assert not allocate(migrated_session, product, 1, TODAY).urgent_expiry
+    assert allocate(migrated_session, product, 1, TODAY, urgent_days=45).urgent_expiry

@@ -52,6 +52,14 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: your answers A1, A2, A3, A5 and A6
+
+- [ ] **A5 is built. I edited your shared file `pharmacy/services/settings.py`; pull before you edit it.** New setting `urgent_expiry_days` (30). `update_settings()` refuses an urgent value larger than `expiry_warning_days`. Billing passes it to `allocate(..., urgent_days=...)`.
+- [ ] **WP02-F1 (settings screen):** show both expiry day settings.
+- [ ] **A6: WP12-B2 (expiry reports)** must mark both levels, using the same two settings (FR-STK-08).
+- [ ] **A1: the store master is yours, in WP03-B4.** WP03-B2 is ticked without it.
+- [ ] **A3: WP17 is dropped** from `TRACKER.md`, including WP17-F1.
+
 ### 2026-12-12, from Abhay: WP15-B2 (email)
 
 - [ ] **I edited your shared files. Pull before you edit them.** `pharmacy/services/settings.py` has three new settings: `smtp_host` (default `smtp.gmail.com`), `smtp_port` (587) and `smtp_user`. `pharmacy/common/errors.py` has a new type, `SendFailed`.
@@ -175,9 +183,9 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 ## For both (to agree in chat, then record in `docs/DECISIONS.md`)
 
 - [x] (agreed 2026-12-12) **Data folder memory (D18):** Abhay and Aby approved `%LOCALAPPDATA%/Billing Software/config.json` to remember the chosen database folder outside the database. Use `pharmacy.config`; never hardcode the user's profile path.
-- [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed. Answer under question A1 above.
-- [ ] **Bill tax rounding (D17):** Abhay agreed to round CGST and SGST separately on each line, as the printed bill does. Aby to confirm before WP07-B1. Answer under question A2 above.
-- [ ] **WP17:** drop the data-migration tasks from `TRACKER.md` (decision Q9).
+- [x] (agreed 2026-12-12) **Store master:** Aby builds it in WP03-B4. WP03-B2 is ticked.
+- [x] (agreed 2026-12-12) **Bill tax rounding (D17):** CGST and SGST are rounded separately on each line. Recorded in `docs/DECISIONS.md`.
+- [x] (done 2026-12-12) **WP17:** the data-migration tasks are dropped from `TRACKER.md` (decision Q9).
 - [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`. Answer under question A4 above.
 
 ---
