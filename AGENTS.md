@@ -67,6 +67,8 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 
 ## 4. What already exists: use it, do not rebuild it
 
+WP04-B1 customer APIs: `pharmacy/services/masters/customers.py` supplies `CustomerDetails`, create/update/delete/search, `customer_for_code`, and `customer_warnings`. Customer code stays fixed; a missing or incorrectly sized GSTIN is saved with a warning. Opening balances and credit/release enforcement remain separate work. `parties.py` supplies the approved basic create/search functions for route, salesman and doctor lookup records. `CodeNameMaster` now accepts optional code/name lengths and highest-code settings; existing category/content/store defaults are unchanged.
+
 | Where | What | How to use it |
 |---|---|---|
 | `pharmacy/db/engine.py` | `create_db_engine(url)`, `make_session_factory(engine)`, `database_url(folder)`, `suggest_data_folder()` | Every SQLite connection gets foreign keys on and WAL mode. Never create an engine any other way |

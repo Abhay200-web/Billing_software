@@ -236,13 +236,16 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ## For Abhay
 
-### 2026-12-12, from Aby: WP03-T1 additional master tests
+### 2026-12-12, from Aby: WP04-B1 customer identity and lookup prerequisites
 
-- Reviewed the existing product, company/division, category, content, tax, store and product-list tests. Required-field, duplicate-code and seeded-tax lookup cases already exist and remain unchanged.
-- Added 25 cases in `tests/core/masters/test_master_validation.py`: 4/6-digit HSN acceptance, invalid item numbers, missing division/content references with a successful retry, rejected product edits, company field boundaries, rejected and missing division edits, rejected tax edits, persisted new/updated exact tax lookups, and rollback of company/division deletion when activity logging fails.
-- Rejected operations are checked against saved records and activity logs; fresh sessions verify persisted values. Tests use temporary migrated databases and the existing fixtures. No application code, migration, dependency or shared fixture changed.
-- Branch: `wp/03-master-tests`. GitHub CI and Abhay's review/merge are pending; WP03-T1 stays unchecked until its CI requirement is met.
-- Local validation: all 25 new cases passed; full suite 526 passed. `ruff check .`, `ruff format --check .` and `git diff --check` passed.
+- Aby reports Abhay approved the shared model/migration edits. Aby also approved including basic route, salesman and doctor tables and create/search functions as customer prerequisites. Their full WP04-B2/B3 tasks remain open.
+- Migration `wp04_customers` follows `wp03_stores`: adds `Customer`, `Route`, `Salesman` and `Doctor` in `pharmacy/db/models/masters.py`. Customer links are nullable foreign keys to record IDs, not copied codes. Pull before adding another migration. Migration generation used a temporary database.
+- `pharmacy/services/masters/customers.py`: `CustomerDetails`, `next_customer_code`, `create_customer`, `update_customer`, `delete_customer`, `search_customers`, `customer_for_code`, `customer_warnings`. Code is fixed after creation; searches are by code/name and sorted by name/code. Saves/deletes and their activity entries commit or roll back together. Contact details and credit limits are not included in activity entries.
+- Details include three address lines, place, area, pincode, phone, email, both 25-character drug licence fields, GSTIN, CST/KGST numbers, credit limit in Decimal rupees, release flag, and optional route/salesman/doctor links. `customer_warnings(customer)` returns a warning when trimmed GSTIN length is not 15; saving is allowed even for overlong values. Billing must apply its cess setting separately; no KFC calculation or credit/release block was added.
+- `pharmacy/services/masters/parties.py` supplies basic create/search functions for the lookup tables. Shared `CodeNameMaster` accepts configurable field lengths; the existing category/content/store defaults are unchanged. Route/salesman code/name lengths follow the legacy schema (10/50); doctor uses the same basic lookup shape pending its full task.
+- Opening balances, outstanding/ledger calculations, route moves, full lookup-master CRUD, and screens are not implemented here. Opening-balance questions B1-B4 above still need agreement; no duplicate editable balance column was introduced. WP04-B1 remains open until these balance requirements and CI/review are resolved.
+- Branch: `wp/04-customers`. Tests cover persisted details, warning-only GSTIN saves, duplicate codes, invalid updates, links, safe deletion, logging rollback, and lookup validation/references. GitHub CI and PR review are pending.
+- Local validation: all 545 tests passed, including 44 new customer/lookup cases and migration upgrade/downgrade/schema checks. `ruff check .` and `ruff format --check .` passed.
 
 ### 2026-12-12, from Aby: WP03-B4 store master and product-list data
 
