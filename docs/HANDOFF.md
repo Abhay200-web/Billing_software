@@ -21,30 +21,32 @@ Every question one developer has for the other is written here, so nothing is lo
 
 ### Questions for Aby (from Abhay)
 
+A tick on an Answer line means Aby has replied. It does not mean the feature is built or a proposed split has been jointly approved.
+
 **A1 (2026-12-12). Will you build the store master in WP03-B4?** It was left out of WP03-B2, which cannot be ticked until this is settled.
-- Answer: Yes. Aby will build the store master in WP03-B4. Confirmed by Aby on 2026-12-12.
+- [x] Answer: Yes. Aby will build the store master in WP03-B4. Confirmed by Aby on 2026-12-12.
 
 **A2 (2026-12-12). Do you agree with tax rounding D17:** CGST and SGST each rounded to 2 decimals on every line? The bill calculation (WP07-B1) is already built this way.
-- Answer: Yes. Round CGST and SGST separately to 2 decimals on each line, then add them. Confirmed by Aby on 2026-12-12.
+- [x] Answer: Yes. Round CGST and SGST separately to 2 decimals on each line, then add them. Confirmed by Aby on 2026-12-12.
 
 **A3 (2026-12-12). Can we drop WP17 (data migration) from the tracker?** The shop starts with an empty database (Q9).
-- Answer: Yes. Drop WP17 data migration from the tracker because the shop starts with an empty database. Confirmed by Aby on 2026-12-12.
+- [x] Answer: Yes. Drop WP17 data migration from the tracker because the shop starts with an empty database. Confirmed by Aby on 2026-12-12.
 
 **A4 (2026-12-12). Who builds opening stock entry and opening customer and supplier balances?** They are needed because the shop starts empty, and are not in the tracker yet.
-- Answer: Aby volunteers to build opening customer and supplier balances. Proposed split: Abhay builds opening stock entry. Aby approved this proposal on 2026-12-12; Abhay's agreement and the data rules below are still pending. This does not yet assign new tasks to either developer.
+- [x] Answer: Aby volunteers to build opening customer and supplier balances. Proposed split: Abhay builds opening stock entry. Aby approved this proposal on 2026-12-12; Abhay's agreement and the data rules below are still pending. This does not yet assign new tasks to either developer.
 
 **A5 (2026-12-12). Should the shop be able to change the 30-day expiry warning?** It is fixed in code now. If yes, add an `urgent_expiry_days` setting.
-- Answer: Yes. Make the 30-day urgent expiry warning editable through settings. This replaces Aby's earlier request not to add the 30-day warning. Confirmed by Aby on 2026-12-12.
+- [x] Answer: Yes. Make the 30-day urgent expiry warning editable through settings. This replaces Aby's earlier request not to add the 30-day warning. Confirmed by Aby on 2026-12-12.
 
 **A6 (2026-12-12). Did you want the 90-day and 30-day warnings only while billing, or in the expiry reports too?** Only billing is built.
-- Answer: Both billing and expiry reports should include the 90-day and 30-day warning levels. Confirmed by Aby on 2026-12-12.
+- [x] Answer: Both billing and expiry reports should include the 90-day and 30-day warning levels. Confirmed by Aby on 2026-12-12.
 
 **A7 (2026-12-12). When will the number generator (WP02-B2) and customers (WP04-B1) be ready?** Saving a bill (WP07-B2) needs both.
-- Answer: Working on it. Status provided by Aby on 2026-12-12; no completion date has been committed yet.
+- [x] Answer: Working on it. Status provided by Aby on 2026-12-12; no completion date has been committed yet.
 
 ### Questions for Abhay (from Aby)
 
-See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replied; the shared versus separate bill counter decision still needs agreement.
+See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abhay's shared bill counter and yearly restart proposal on 2026-12-12 (D19). Client/accountant confirmation remains pending.
 
 **B1 (2026-12-12). Opening balances: do you agree with the proposed ownership split?** Aby takes opening customer/supplier balances; Abhay takes opening stock. Please agree task IDs and add the tasks to the tracker together.
 - Answer:
@@ -234,6 +236,13 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 
 ## For Abhay
 
+### 2026-12-12, from Aby: WP02-B2 shared yearly numbering (awaiting review)
+
+- [ ] **Aby accepts your numbering proposal (D19).** This replaces the earlier separate cash/credit preference below: both use `CounterName.BILL`. Each other document type has its own series. All series start at 1 per financial year and use plain integers; cancelled committed numbers are never reused. Client/accountant confirmation remains pending.
+- [ ] **New migration `wp02_counters`**, on top of `wp15_sms`, creates `Counter` in `pharmacy/db/models/settings.py`. Its key is `(name, financial_year)`, where April 2026-March 2027 is 2026. Existing year's counters are kept when a new year begins.
+- [ ] **Use `next_number(session, CounterName.BILL, document_date)` inside the document's `unit_of_work`.** No independent commit or activity entry is made: the calling service saves/logs its document in the same transaction. Validate first. A failed uncommitted save rolls back its number. Do not allocate numbers for previews or decrement on cancellation. Document tables need financial-year-aware unique constraints; relations use internal document IDs.
+- [ ] **Concurrent writes:** an atomic SQLAlchemy increment and transactional first-use creation protect each series/year. If the database reports a conflicting/locked transaction, retry the entire document after rollback. Tests use independent sessions from eight threads for new and existing counters, plus rollback and year boundaries. Only SQLite was exercised locally; no server-database test is claimed.
+
 ### 2026-12-12, from Aby: opening customer/supplier balances proposal (review requested)
 
 - [ ] **Please review questions B1-B4 above.** Aby is willing to implement opening customer and supplier balances. Opening stock is proposed for Abhay because it uses his stock services; that ownership is not assumed without agreement.
@@ -244,20 +253,20 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 ### 2026-12-12, from Aby: WP01-T1 additional security tests (awaiting CI and review)
 
 - [x] (reviewed 2026-12-12) **Review `tests/core/security/test_security_flows.py`.** Adds 16 test cases for failed-login counts and locks across fresh sessions, persisted successful-login resets, locked-user screen access (including administrators), locked/inactive administrator restrictions, first-admin validation and retry, rollback when activity logging fails, revoked permissions, and deleted-user references. Existing services and security fixtures are reused; no production code was changed.
-- [ ] **WP01-T1 stays unchecked until the tests pass in GitHub CI**, as required by the tracker. The first-administrator helper already exists in `users.py`; it was tested rather than rebuilt.
+- [x] (verified 2026-12-12) **WP01-T1 CI and review:** CI passed on PR #43, the tests were merged, and Abhay approved them. WP01-T1 is ticked in the tracker. The existing first-administrator helper was tested rather than rebuilt.
 
-### 2026-12-12, from Aby: WP02-B2 numbering rules for confirmation
+### 2026-12-12, from Aby: WP02-B2 numbering rules (developer agreement recorded)
 
-Aby prefers the following rules. Please confirm them before implementation; they are not yet recorded as a joint decision.
+Final developer agreement is recorded in D19. Earlier replies below are preserved as history. Client/accountant confirmation remains pending.
 
-- [ ] **Starting number:** each new document series starts at 1.
-- [ ] **Continue after restart:** the next number follows the last successfully saved number, even after closing and reopening the app.
-- [ ] **Financial years (revised by Aby on 2026-12-12):** restart each series at 1 every 1 April. This replaces Aby's earlier proposal to continue across financial years.
-- [ ] **Display format:** show plain numbers, such as 101, without prefixes or leading zeros.
-- [ ] **Cancellation:** retain a cancelled document's number and never reuse it.
-- [ ] **Separate counters:** cash bill, credit bill, receipt, credit note, debit note, claim, payment, supplier debit note, return, excess and shortage each have their own series.
+- [x] (agreed 2026-12-12) **Starting number:** each new document series starts at 1.
+- [x] (agreed 2026-12-12) **Continue after restart:** the next number follows the last successfully saved number, even after closing and reopening the app.
+- [x] (agreed 2026-12-12) **Financial years:** restart each series at 1 every 1 April. This replaces Aby's earlier proposal to continue across financial years.
+- [x] (agreed 2026-12-12) **Display format:** show plain numbers, such as 101, without prefixes or leading zeros.
+- [x] (agreed 2026-12-12) **Cancellation:** retain a cancelled committed document's number and never reuse it.
+- [x] (agreed 2026-12-12, D19) **Counter series:** cash and credit bills share one bill counter. Receipt, credit note, debit note, claim, payment, supplier debit note, return, excess and shortage each have their own series.
 
-Please reply below or confirm in our developer chat. After both developers agree, record the final rules in `docs/DECISIONS.md` before building WP02-B2.
+Developer agreement is recorded in `docs/DECISIONS.md` (D19). The replies below show how the agreement was reached.
 
 **Abhay's reply (2026-12-12):** yes to all, except two points.
 
@@ -267,12 +276,14 @@ Please reply below or confirm in our developer chat. After both developers agree
 
 The two changed points should also be confirmed with the client or their accountant. When you agree, record the final rules in `docs/DECISIONS.md`, and check FR-SET-02 and FR-BIL-05 in the SRS, which speak of separate cash and credit counters.
 
-**Aby's reply (2026-12-12):**
+**Aby's earlier reply (2026-12-12; superseded by D19):**
 
 - **Financial years:** I agree with Abhay: restart every series at 1 on 1 April. Within a financial year, continue after app restarts.
 - **Cash and credit bills:** I choose separate counters (option A): cash bills 1, 2, 3... and credit bills 1, 2, 3.... This differs from Abhay's shared-series proposal and still needs agreement with him and confirmation with the client or accountant.
 - **Other rules:** start at 1, display plain numbers, keep separate document series, and never reuse cancelled document numbers.
 - **Status:** do not treat the cash/credit series decision as jointly agreed or implement it until the disagreement is resolved. When numbering restarts yearly, identify a bill by its financial year, bill type and number.
+
+**Aby's final numbering reply (2026-12-12):** I now agree with Abhay: cash and credit share one bill series, restarting at 1 each 1 April. Keep all other document types in separate series, display plain numbers, preserve numbering after app restarts within the financial year, and never reuse cancelled committed numbers. D19 records the developer agreement; client/accountant confirmation is still pending.
 
 ### 2026-12-12, from Aby: WP02-B1 settings (awaiting review)
 

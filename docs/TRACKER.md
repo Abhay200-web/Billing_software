@@ -84,18 +84,19 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP01-B3** `Abhay`: Activity log service.
   - Do: `pharmacy/services/security/activity.py`: `log(user, screen, action)` writes `ActivityLog` (FR-SEC-05). Used by login and by saves in later WPs. Also writes to the Python `logging` file for errors.
   - Done when: a test shows a row with user, screen, action, and time.
-- [ ] **WP01-T1** `Aby`: Tests for WP1.
+- [x] **WP01-T1** `Aby`: Tests for WP1.
   - Do: lockout tests, access-check tests, log tests. A first-run service that creates the first administrator when no user exists.
   - Done when: tests pass in CI.
-  - Status (2026-12-12): added 16 extra cases in `tests/core/security/test_security_flows.py`, reusing the existing first-administrator service. Local tests pass; GitHub CI and review are pending.
+  - Status (2026-12-12): added 16 extra cases in `tests/core/security/test_security_flows.py`, reusing the existing first-administrator service. GitHub CI passed on PR #43; merged into develop and reviewed and approved by Abhay. Abhay also verified that the tests detect 13 deliberately broken security rules.
 
 ### WP2: Settings, counters, money (FR-SET-01, FR-SET-02, BR-12, NFR-DAT-02)
 - [x] **WP02-B1** `Aby`: Settings table and reader.
   - Do: `Setting` model (key, value text). `pharmacy/services/settings.py` with typed getters and defaults: shop name, address lines, GSTIN, phones, drug licence numbers, printer mode, data folder, backup folder, export folder, expiry warning days (90), cess flag, Drive backup retention (12).
   - Done when: a search test finds no drive letter or hardcoded path in `pharmacy/`.
-- [ ] **WP02-B2** `Aby`: Number generator.
-  - Do: `Counter` model and `pharmacy/services/numbering.py`: `next_number(counter_name)` increments inside a transaction. Counters: bill (cash and credit), credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note, return.
+- [x] **WP02-B2** `Aby`: Number generator.
+  - Do: `Counter` model and `pharmacy/services/numbering.py`: `next_number(session, counter_name, document_date)` increments inside the document's transaction. One bill counter is shared by cash and credit; credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note and return each have their own counter. Each series starts at 1 per financial year (D19).
   - Done when: a concurrency test (threads, separate sessions) never returns the same number.
+  - Status (2026-12-12): implementation and 34 local tests pass, including eight-thread concurrent issuance for new and existing counters. Full local suite: 470 passed. GitHub CI and Abhay's review/merge are pending; client/accountant confirmation of D19 is still requested.
 - [x] **WP02-B3** `Aby`: Money module.
   - Do: `pharmacy/common/money.py`: `to_rupees(str_int_or_decimal) -> Decimal`, `round_rupees(value) -> Decimal` (half-up, 2 decimals), and the percentage helper. `float` is rejected. This is the only place rounding happens (BR-03, BR-04). Values are rupees in `Numeric(12, 2)` columns in the database (D15).
   - Done when: unit tests cover half-up rounding at 0.005 boundaries, conversion from text, and rejection of `float`.
