@@ -72,7 +72,16 @@ def _default(session: Session, key: str) -> SettingValue:
     raise InvalidInput(f"Unknown setting: {key}.")
 
 
+def _printer_mode(value: str) -> str:
+    mode = value.strip().upper()
+    if mode != "A4":
+        raise InvalidInput("Only A4 printing is supported.")
+    return mode
+
+
 def _decode(key: str, value: str) -> SettingValue:
+    if key == "printer_mode":
+        return _printer_mode(value)
     if key in _TEXT_DEFAULTS:
         return value
     if key in _INT_DEFAULTS:
@@ -139,6 +148,8 @@ def get_path(session: Session, key: str) -> Path | None:
 
 def _encode(key: str, value: SettingValue) -> str:
     if key in _TEXT_DEFAULTS and isinstance(value, str):
+        if key == "printer_mode":
+            return _printer_mode(value)
         return value.strip()
     if key in _INT_DEFAULTS and type(value) is int:
         return str(_decode(key, str(value)))

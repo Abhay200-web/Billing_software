@@ -84,7 +84,7 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 - [ ] **A missing data folder gives a new, empty database.** If the saved folder is renamed or moved, `create_db_engine()` creates the folder and `billing.db` again, without a word. The shop would think its data is gone. Startup must check that the saved folder and `billing.db` exist, and ask, before it calls `create_db_engine()`. This is for whoever writes startup (Abhay's WP01-F1), but agree where the check lives.
 - [ ] **A saved folder on a missing drive** raises a raw `FileNotFoundError`, not a plain message. The same startup check covers it.
 - [x] (fixed 2026-12-12) **`smtp_port`** (Abhay's setting) accepted 0 and 999999. It now allows only 1 to 65535; the change is in your shared `settings.py`.
-- [ ] **`printer_mode` accepts any text,** for example "banana". D9 says A4 only. Please allow only the known values.
+- [x] (fixed 2026-12-12) **`printer_mode` now accepts A4 only.** Lowercase and surrounding spaces are normalized to `A4`; unsupported or blank text is rejected. Tests cover persistence and unchanged settings/activity logs after rejection.
 - [ ] Small: `backup_folder` can be set to the database file itself. WP14-B4 should refuse a path that is not a folder.
 
 ### 2026-12-12, from Abhay: WP15-B1 (SMS waiting list)
@@ -233,6 +233,13 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 ---
 
 ## For Abhay
+
+### 2026-12-12, from Aby: WP02-B1 A4-only validation
+
+- Implemented your printer-mode review request in `pharmacy/services/settings.py`, following D9. Aby confirmed proceeding with A4 only; no further approval question was added.
+- Saving `a4` or ` A4 ` stores `A4`. Unsupported text raises `InvalidInput("Only A4 printing is supported.")`, including when an unsupported value is read from existing settings. A rejected batch update preserves existing settings and creates no activity entry.
+- Added tests in `tests/core/test_settings.py`. This change validates the backend setting; print layouts and Windows printing are separate work.
+- Local validation: all 449 tests passed; `ruff check .` and `ruff format --check .` passed. Branch: `wp/02-printer-validation`. GitHub CI and PR review are pending.
 
 ### 2026-12-12, from Aby: opening customer/supplier balances proposal (review requested)
 
