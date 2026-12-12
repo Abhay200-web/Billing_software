@@ -133,9 +133,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: one model and service per master.
   - Done when: each has create, edit, delete (blocked if used), and search.
   - Status (2026-12-12): taken over from Aby (HANDOFF B7). Field rules are in HANDOFF B6.
-- [ ] **WP04-B3** `Aby`: Routes, route change, customer change.
-  - Do: route master. `move_customers_to_route(from, to)` and `rename_customer_on_bill(bill, new_name)` (FR-MST-12).
-  - Done when: moving a customer changes only the customer's route.
+- [ ]
+  - Status (2026-12-12), WP04-B3: implemented on `wp/04-routes` with 25 new tests. All 647 local tests, lint and formatting passed. Commit and branch push requested by Aby; GitHub CI, Abhay's review and merge remain pending. Checkbox stays open until those completion gates pass.
 - [ ] **WP04-B4** `Aby`: Free offers.
   - Do: product-based free-quantity offer with dates and company (FR-MST-16). Offer lookup for a product on a date.
   - Done when: an offer outside its dates is not returned.

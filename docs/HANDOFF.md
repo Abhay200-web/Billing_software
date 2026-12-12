@@ -303,6 +303,19 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ## For Abhay
 
+### 2026-12-12, from Aby: WP04-B3 route services and bill name correction
+
+- Branch `wp/04-routes`: new `pharmacy/services/masters/routes.py` reuses existing route create/search and `CodeNameMaster`, and adds next-code, update, delete and `move_customers_to_route(session, user, from_route_id, to_route_id) -> int`. A move changes only matching customers' route IDs and logs in the same transaction. Saved bills keep their own routes.
+- New `pharmacy/services/masters/customer_change.py`: `rename_customer_on_bill(session, user, bill_id, new_name)` corrects only the saved bill's printed name. It uses billing's existing `_changeable` and `_copy_to_audit` helpers: cancelled bills and paid/part-paid credit bills are refused; cash bills use the existing cash exception. The old header and lines are audited before changing the name. Customer links/master details, bill lines, totals, receipts, numbering and stock are unchanged. Please coordinate any future changes to these internal billing helpers with this caller.
+- No model, migration, shared fixture or WP04-B2 service file changed. New tests are `tests/core/masters/test_routes.py` and `tests/core/billing/test_customer_change.py`; all 25 targeted cases pass, including persisted field comparisons, audit snapshots, paid/cancelled restrictions, deletion protection, empty/same-route moves and rollback when logging fails. Full local suite: 647 passed; `ruff check .` and `ruff format --check .` passed. CI, review and merge remain pending. Aby requested preserving his local tracker edit; a WP04-B3 progress note was added at his request without restoring or ticking the task entry.
+
+### 2026-12-12, from Aby: WP04-B4 offer rules and shared-file coordination
+
+- Aby approved implementation of WP04-B4 with positive whole-number qualifying and free quantities, inclusive start/end dates, and lookup returning all matching offers when validity periods overlap. Lookup will not choose or combine overlapping offers automatically.
+- Planned changes: add the offer model in `pharmacy/db/models/masters.py`, add a new migration in `alembic/versions/`, implement `pharmacy/services/masters/offers.py`, and add service tests using the migrated database fixtures.
+- [ ] **Aby: tell Abhay in chat before the shared model and migration edits.** Aby confirmed on 2026-12-12 that this announcement has not yet happened. This local handoff note is preparation for that announcement.
+- Coordinate the current migration head with Abhay's WP04-B2 work so there is one migration chain. No offer model or migration has been added yet.
+
 ### 2026-12-12, from Aby: request to take over WP04-B1 and WP04-B2
 
 - [x] (2026-12-12) **Please answer B7 above:** Aby asks you to finish WP04-B1 and WP04-B2 and confirm ownership of any separate opening-balance task. This supersedes Aby's earlier intention to implement these tasks after clarification, subject to your acceptance.
