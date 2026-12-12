@@ -115,24 +115,24 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP03-B3** `Abhay`: Tax master.
   - Do: GST codes with CGST, SGST, IGST rates. No CST or VAT codes (decision D16).
   - Done when: `tax_for_code(code)` returns the right rates for each code in tests.
-- [ ] **WP03-B4** `Aby`: Store master and printed product list.
+- [x] **WP03-B4** `Aby`: Store master and printed product list.
   - Do: store CRUD. Product list data for printing (from `listreports.bas`), sorted by name.
   - Done when: the list data is sorted and includes company and rate columns.
-  - Status (2026-12-12): implemented on `wp/03-stores-product-list` with 18 new tests. Full local suite: 501 passed; lint and formatting passed. Checkbox remains open until GitHub CI and Abhay's approval/merge, as required above.
-- [ ] **WP03-T1** `Aby`: Tests for WP3.
+  - Status (2026-12-12): merged into `develop` through PR #57. Includes 18 new tests. The current full suite passes (610 tests), and lint and formatting pass.
+- [x] **WP03-T1** `Aby`: Tests for WP3.
   - Do: validation tests (required fields, duplicate codes) and tax lookup tests.
   - Done when: tests pass in CI.
-  - Status (2026-12-12): reviewed existing WP3 tests and added 25 missing cases in `tests/core/masters/test_master_validation.py` on `wp/03-master-tests`. All 526 local tests passed; lint and formatting passed. GitHub CI and Abhay's review/merge are pending.
+  - Status (2026-12-12): merged into `develop` through PR #59. Added 25 validation cases in `tests/core/masters/test_master_validation.py`. The current full suite passes (610 tests), and lint and formatting pass.
 
 ### WP4: Party masters (FR-MST-08 to FR-MST-16)
-- [ ] **WP04-B1** `Aby`: Customer model and service.
-  - Do: all fields in FR-MST-08, including credit limit, GSTIN, route, salesman, balances. Migration `wp04_customers`.
+- [x] **WP04-B1** `Abhay`: Customer model and service.
+  - Do: all fields in FR-MST-08, including credit limit, GSTIN, route, salesman. Migration `wp04_customers`.
   - Done when: a customer with a GSTIN that is not 15 characters is flagged, not blocked (BR-09).
-  - Status (2026-12-12): customer identity CRUD/search, GSTIN warnings, Decimal credit limits and route/salesman/doctor foreign keys implemented on `wp/04-customers`, with approved basic lookup prerequisites. Balances are deferred until HANDOFF questions B1-B4 and the accounting interface are agreed; full lookup tasks WP04-B2/B3 remain open. CI and review/merge are pending.
-  - Local validation: 44 new customer/lookup tests; full suite 545 passed. Lint, formatting and migration checks passed.
-- [ ] **WP04-B2** `Aby`: Supplier, salesman, doctor, bank, account.
+  - Status (2026-12-12): built by Aby and merged into `develop`; Abhay took the task over (HANDOFF B7). Opening balances moved to a separate task for Aby; its ID is still to be agreed (A9).
+- [ ] **WP04-B2** `Abhay`: Supplier, salesman, doctor, bank, account.
   - Do: one model and service per master.
   - Done when: each has create, edit, delete (blocked if used), and search.
+  - Status (2026-12-12): taken over from Aby (HANDOFF B7). Field rules are in HANDOFF B6.
 - [ ] **WP04-B3** `Aby`: Routes, route change, customer change.
   - Do: route master. `move_customers_to_route(from, to)` and `rename_customer_on_bill(bill, new_name)` (FR-MST-12).
   - Done when: moving a customer changes only the customer's route.
@@ -197,9 +197,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: cash bills are settled at save (BR-06); credit bills stay open. Uses `numbering.py` for the number, `allocation.py` for batches, `posting.py` for stock. Sets the KFC flag per BR-09 (decision Q1).
   - Done when: saving a bill updates stock and creates the right receivable or settled amount.
   - Status (2026-12-12): built in `pharmacy/services/billing/bills.py` with tests. Credit and debit notes (FR-BIL-08) and bank charges (FR-BIL-09) are not part of it.
-- [ ] **WP07-B3** `Abhay`: Bill edit and cancel.
+- [x] **WP07-B3** `Abhay`: Bill edit and cancel.
   - Do: before an edit, copy the old rows to `bill_edit_audit` (BR-08). Cancel reverses stock and marks the bill cancelled.
   - Done when: audit rows exist after an edit, and cancel restores stock.
+  - Status (2026-12-12): built in `pharmacy/services/billing/bills.py` with tests. Today any saved bill can be cancelled; the old program handled an earlier day's bill differently (client to confirm, see HANDOFF).
 - [ ] **WP07-B4** `Abhay`: Search services.
   - Do: item search by code or name, and by company, supplier, or salesman. Bill and receipt search. Dummy bill (FR-BIL-16) that does not touch stock.
   - Done when: search returns expected rows in tests.
@@ -231,9 +232,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: tests pass in CI.
 
 ### WP9: Receipts and receivables (FR-RCP-01 to FR-RCP-06, FR-REC-01 to FR-REC-05)
-- [ ] **WP09-B1** `Abhay`: Receipt entry.
+- [x] **WP09-B1** `Abhay`: Receipt entry.
   - Do: cash, cheque, or DD. Cheque details. Bank charges. Link to bills paid (oldest first, decision Q15). Cancel.
   - Done when: a receipt reduces the bill balance and cancel restores it.
+  - Status (2026-12-12): built and tested. Added later: opening (old unpaid) bills (question A8) and the link to the bank list (after WP04-B2).
 - [ ] **WP09-B2** `Abhay`: Cheques and mode-wise totals.
   - Do: cheque cleared-date update. Not-deposited cheques list. Mode-wise receipt totals (FR-RCP-04).
   - Done when: marking a cheque cleared updates the list.

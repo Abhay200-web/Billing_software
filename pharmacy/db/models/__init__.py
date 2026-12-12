@@ -3,6 +3,22 @@
 Import each model module here as it is added, so Alembic sees its tables.
 """
 
-from pharmacy.db.models import billing, masters, messages, security, settings, stock
+from pharmacy.db.models import (
+    billing,
+    masters,
+    messages,
+    receipts,
+    security,
+    settings,
+    stock,
+)
 
-__all__ = ["billing", "masters", "messages", "security", "settings", "stock"]
+__all__ = [
+    "billing",
+    "masters",
+    "messages",
+    "receipts",
+    "security",
+    "settings",
+    "stock",
+]

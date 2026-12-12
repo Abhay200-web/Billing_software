@@ -6,7 +6,9 @@ stock when the bill is saved.
 """
 
 import datetime as dt
+from collections.abc import Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 
 from sqlalchemy.orm import Session
 
@@ -47,22 +49,31 @@ def allocate(
     first_batch_id: int | None = None,
     warning_days: int = DEFAULT_WARNING_DAYS,
     urgent_days: int = DEFAULT_URGENT_DAYS,
+    already_sold: Mapping[int, int] = MappingProxyType({}),
 ) -> Allocation:
     """Choose the batches for a sale, or refuse if there is not enough stock.
 
     As in the legacy program, the paid quantity is filled before the free
     quantity. first_batch_id is the batch the user picked: it is used first,
     and the oldest stock covers the rest. Pass both warning day counts from Settings.
+
+    already_sold is for editing a bill: batch id to the pieces the bill had. Those
+    pieces have left the shop, so they can be billed again even if the batch has
+    since expired or been locked, but no more than that.
     """
     needed = quantity + free_quantity
     if quantity < 0 or free_quantity < 0 or needed == 0:
         raise InvalidInput("Enter a quantity of 1 or more.")
 
-    batches = [
-        batch
-        for batch in batches_for_product(session, product.id, in_stock_only=True)
-        if _can_be_sold(batch, today)
-    ]
+    batches = []
+    limits: dict[int, int] = {}  # batch id to the pieces that may be taken
+    for batch in batches_for_product(session, product.id, in_stock_only=True):
+        limit = batch.stock
+        if not _can_be_sold(batch, today):
+            limit = min(limit, already_sold.get(batch.id, 0))
+        if limit > 0:
+            batches.append(batch)
+            limits[batch.id] = limit
     if first_batch_id is not None:
         if all(batch.id != first_batch_id for batch in batches):
             raise InvalidInput(
@@ -70,7 +81,7 @@ def allocate(
             )
         batches.sort(key=lambda batch: batch.id != first_batch_id)  # others keep order
 
-    available = sum(batch.stock for batch in batches)
+    available = sum(limits.values())
     if available < needed:
         raise InvalidInput(
             f"Only {available} of {product.name} can be sold, but {needed} are needed."
@@ -78,8 +89,8 @@ def allocate(
 
     slices = []
     for batch in batches:
-        paid = min(quantity, batch.stock)
-        free = min(free_quantity, batch.stock - paid)
+        paid = min(quantity, limits[batch.id])
+        free = min(free_quantity, limits[batch.id] - paid)
         if paid + free == 0:
             break
         slices.append(BatchSlice(batch, paid, free))
