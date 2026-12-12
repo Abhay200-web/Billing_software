@@ -468,6 +468,7 @@ The owner-facing list, with the tasks each item blocks, is `docs/DECISIONS.md`. 
 | D6 | Python version | 3.11 (installed here; matches the bundled runtime) | Proposed |
 | D7 | Installer approach | PyInstaller bundle, wrapped by Inno Setup | Proposed |
 | D8 | Default data folder | Asked on first run. Suggested: `Billing Software` on the first drive that is not the Windows drive (`D:\Billing Software\` on the shop PC). Never the client's name | Decided 2026-12-10 |
+| D18 | Remember the data folder | Save the chosen path outside the database in `%LOCALAPPDATA%/Billing Software/config.json`, resolved at runtime. `billing.db` stays inside the chosen data folder. Development override: `BILLING_DATA_DIR`. The running database is not moved by changing this file. | Decided by both developers 2026-12-12 |
 | D9 | Printer and modem models | Needed before WP15 and the final printing tests | Printer decided 2026-12-10: ordinary A4 colour printer. Modem open |
 | D10 | Repo visibility | Private GitHub repo. GitHub Actions free tier is enough | Decided 2026-12-07 |
 | D11 | PySide6 licence (LGPL) | Confirm the distribution terms are acceptable for a closed shop product | Open |

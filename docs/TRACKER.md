@@ -89,7 +89,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: tests pass in CI.
 
 ### WP2: Settings, counters, money (FR-SET-01, FR-SET-02, BR-12, NFR-DAT-02)
-- [ ] **WP02-B1** `Aby`: Settings table and reader.
+- [x] **WP02-B1** `Aby`: Settings table and reader.
   - Do: `Setting` model (key, value text). `pharmacy/services/settings.py` with typed getters and defaults: shop name, address lines, GSTIN, phones, drug licence numbers, printer mode, data folder, backup folder, export folder, expiry warning days (90), cess flag, Drive backup retention (12).
   - Done when: a search test finds no drive letter or hardcoded path in `pharmacy/`.
 - [ ] **WP02-B2** `Aby`: Number generator.

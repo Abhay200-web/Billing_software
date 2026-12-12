@@ -142,7 +142,7 @@ Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 Dated news and to-dos are in `docs/HANDOFF.md`. When you finish something another developer must know about, add an entry under "For Abhay" there, in the same branch. The points below are the lasting ones.
 
 - **Your Phase 0 tasks first:** WP00-2 (environment, plus an empty PySide6 window from `python -m pharmacy`) and WP00-4 (GitHub Actions CI: ruff check, ruff format --check, pytest on every PR to `develop`).
-- **WP02-B1 (settings):** the data folder the user picks on first run must be remembered **outside** the database, because the database file lives inside that folder. Agree the approach with Abhay before building it.
+- **WP02-B1 (settings), D18:** `pharmacy/config.py` saves the chosen folder in `%LOCALAPPDATA%/Billing Software/config.json`, outside the database. Use `load_data_folder()` and `save_data_folder()` before opening the database. `suggest_data_folder()` honours the saved path; `BILLING_DATA_DIR` takes priority. Updating the path does not move an open database. `pharmacy/services/settings.py` supplies typed getters and `update_settings()`; its `data_folder` getter describes the open database and is read-only.
 - **WP02-B3 (money):** this module is the only place rounding happens (half-up, BR-03, BR-04). Everyone else depends on it, so build it early.
 - **WP01-T1:** starts after Abhay's WP01-B2 and WP01-B3 are merged. Build on the first-run helper from WP01-B2; do not rewrite it.
 - **Document lines (WP06, WP08, WP10, and billing). These are MUST rules, because a batch can be edited and a product can be transferred later:**

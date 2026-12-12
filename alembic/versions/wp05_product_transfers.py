@@ -1,7 +1,7 @@
 """Product transfer log (WP05-B4, FR-STK-04).
 
 Revision ID: wp05_product_transfers
-Revises: wp05_stock_movements
+Revises: wp02_settings
 Create Date: 2026-12-12 10:00:00.000000
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "wp05_product_transfers"
-down_revision: str | Sequence[str] | None = "wp05_stock_movements"
+down_revision: str | Sequence[str] | None = "wp02_settings"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
