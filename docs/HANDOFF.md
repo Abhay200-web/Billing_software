@@ -11,6 +11,43 @@ News that the other developer must act on. Read this file **at the start of ever
 
 ---
 
+## Questions and answers
+
+Every question one developer has for the other is written here, so nothing is lost in chat.
+
+- The person asked writes the answer on the **Answer** line, with the date, and pushes it in their own branch.
+- An answer given in chat is written here too, by whoever hears it.
+- Never delete an answered question. Never guess an answer: until the line is filled, the question is open.
+
+### Questions for Aby (from Abhay)
+
+**A1 (2026-12-12). Will you build the store master in WP03-B4?** It was left out of WP03-B2, which cannot be ticked until this is settled.
+- Answer: Yes. Aby will build the store master in WP03-B4. Confirmed by Aby on 2026-12-12.
+
+**A2 (2026-12-12). Do you agree with tax rounding D17:** CGST and SGST each rounded to 2 decimals on every line? The bill calculation (WP07-B1) is already built this way.
+- Answer: Yes. Round CGST and SGST separately to 2 decimals on each line, then add them. Confirmed by Aby on 2026-12-12.
+
+**A3 (2026-12-12). Can we drop WP17 (data migration) from the tracker?** The shop starts with an empty database (Q9).
+- Answer: Yes. Drop WP17 data migration from the tracker because the shop starts with an empty database. Confirmed by Aby on 2026-12-12.
+
+**A4 (2026-12-12). Who builds opening stock entry and opening customer and supplier balances?** They are needed because the shop starts empty, and are not in the tracker yet.
+- Answer:
+
+**A5 (2026-12-12). Should the shop be able to change the 30-day expiry warning?** It is fixed in code now. If yes, add an `urgent_expiry_days` setting.
+- Answer: Yes. Make the 30-day urgent expiry warning editable through settings. This replaces Aby's earlier request not to add the 30-day warning. Confirmed by Aby on 2026-12-12.
+
+**A6 (2026-12-12). Did you want the 90-day and 30-day warnings only while billing, or in the expiry reports too?** Only billing is built.
+- Answer: Both billing and expiry reports should include the 90-day and 30-day warning levels. Confirmed by Aby on 2026-12-12.
+
+**A7 (2026-12-12). When will the number generator (WP02-B2) and customers (WP04-B1) be ready?** Saving a bill (WP07-B2) needs both.
+- Answer:
+
+### Questions for Abhay (from Aby)
+
+See the WP02-B2 numbering rules for confirmation under **For Abhay** below. Abhay's reply is still pending.
+
+---
+
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
