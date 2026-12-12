@@ -122,11 +122,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP03-T1** `Aby`: Tests for WP3.
   - Do: validation tests (required fields, duplicate codes) and tax lookup tests.
   - Done when: tests pass in CI.
+  - Status (2026-12-12): reviewed existing WP3 tests and added 25 missing cases in `tests/core/masters/test_master_validation.py` on `wp/03-master-tests`. All 526 local tests passed; lint and formatting passed. GitHub CI and Abhay's review/merge are pending.
 
 ### WP4: Party masters (FR-MST-08 to FR-MST-16)
 - [ ] **WP04-B1** `Aby`: Customer model and service.
   - Do: all fields in FR-MST-08, including credit limit, GSTIN, route, salesman, balances. Migration `wp04_customers`.
   - Done when: a customer with a GSTIN that is not 15 characters is flagged, not blocked (BR-09).
+  - Status (2026-12-12): customer identity CRUD/search, GSTIN warnings, Decimal credit limits and route/salesman/doctor foreign keys implemented on `wp/04-customers`, with approved basic lookup prerequisites. Balances are deferred until HANDOFF questions B1-B4 and the accounting interface are agreed; full lookup tasks WP04-B2/B3 remain open. CI and review/merge are pending.
+  - Local validation: 44 new customer/lookup tests; full suite 545 passed. Lint, formatting and migration checks passed.
 - [ ] **WP04-B2** `Aby`: Supplier, salesman, doctor, bank, account.
   - Do: one model and service per master.
   - Done when: each has create, edit, delete (blocked if used), and search.
@@ -157,6 +160,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP05-T1** `Aby`: Golden tests for stock.
   - Do: at least 10 FIFO and posting cases, with expected results worked out by hand from legacy data (`legacy-schema.md` tables, anonymised fixtures in `tests/golden/`).
   - Done when: all cases pass.
+  - Status (2026-12-12): 17 cases added on `wp/05-golden-stock-tests`: five historical replays, ten hand-worked FIFO/posting cases and two rollback cases. Expected arithmetic is in `docs/STOCK_GOLDEN_CASES.md`. All 587 local tests passed; lint and formatting passed. GitHub CI and Abhay's approval/merge remain pending, so the checkbox stays open under the tracker completion rule.
 
 ### WP6: Purchase (FR-PUR-01 to FR-PUR-08, FR-PUR-11)
 - [ ] **WP06-B1** `Aby`: Purchase entry.

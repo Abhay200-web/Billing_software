@@ -60,6 +60,9 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 **B4 (2026-12-12). Opening-balance controls:** how should duplicate entries, customer/supplier advances, corrections after payments, and setup permissions be handled? Please confirm what should be built initially and who checks the opening totals against the shop's records.
 - Answer:
 
+**B5 (2026-12-12). WP04-B2 shared-file coordination: when can Aby start?** Aby plans to build supplier, salesman, doctor, bank and account masters. This will edit `pharmacy/db/models/masters.py`, extend `pharmacy/services/masters/parties.py` and add a migration. Please finish or coordinate any overlapping work first, then confirm the files are free, name the branch/commit Aby should pull and the latest migration head, and tell Aby when he can begin. WP04-B2 remains assigned to Aby; this request is for coordination, not reassignment.
+- Answer:
+
 ---
 
 ## For Aby
@@ -235,6 +238,31 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ---
 
 ## For Abhay
+
+### 2026-12-12, from Aby: WP05-T1 golden stock tests
+
+- New `tests/core/stock/test_golden_stock.py`: 17 cases, comprising five historical product replays (all 19 fixture batches and 24 sale lines), ten hand-worked FIFO/posting scenarios, and two atomic rollback cases. The CSV fixtures are unchanged.
+- Review the independent arithmetic in `docs/STOCK_GOLDEN_CASES.md`. Historical replays only receive stock when its entry date is reached and verify each recorded sale's batch allocation and closing quantities. Additional scenarios start with all fixture receipts and no sales; they are derived cases, not extra historical bills.
+- Batch insertion is reversed to check entry-date FIFO. Repeated batch numbers remain separate records. Paid/free allocations, allocation without stock changes, persisted stock/history and cross-product rollback are checked through services and fresh sessions; `check_stock()` verifies batch/product/history agreement. No application code or shared fixture changed.
+- All 17 targeted tests passed. Branch: `wp/05-golden-stock-tests`; GitHub CI and review/merge are pending. Please review for WP05-B2's golden-test completion condition; Aby has not ticked Abhay's task.
+- Full local validation: 587 tests passed; `ruff check .`, `ruff format --check .` and `git diff --check` passed.
+
+### 2026-12-12, from Aby: WP04-B2 waiting for shared-file readiness
+
+- [ ] **Please answer B5 above.** Review the planned shared-file edits and finish or coordinate overlapping changes before Aby starts.
+- [ ] **When ready, notify Aby and record the reply under B5**, including any branch/commit to pull and the migration head. Aby has asked to wait for your confirmation before editing WP04-B2 code.
+- **Status:** coordination request only. No WP04-B2 code or migration has been added, and the task remains assigned to Aby.
+
+### 2026-12-12, from Aby: WP04-B1 customer identity and lookup prerequisites
+
+- Aby reports Abhay approved the shared model/migration edits. Aby also approved including basic route, salesman and doctor tables and create/search functions as customer prerequisites. Their full WP04-B2/B3 tasks remain open.
+- Migration `wp04_customers` follows `wp03_stores`: adds `Customer`, `Route`, `Salesman` and `Doctor` in `pharmacy/db/models/masters.py`. Customer links are nullable foreign keys to record IDs, not copied codes. Pull before adding another migration. Migration generation used a temporary database.
+- `pharmacy/services/masters/customers.py`: `CustomerDetails`, `next_customer_code`, `create_customer`, `update_customer`, `delete_customer`, `search_customers`, `customer_for_code`, `customer_warnings`. Code is fixed after creation; searches are by code/name and sorted by name/code. Saves/deletes and their activity entries commit or roll back together. Contact details and credit limits are not included in activity entries.
+- Details include three address lines, place, area, pincode, phone, email, both 25-character drug licence fields, GSTIN, CST/KGST numbers, credit limit in Decimal rupees, release flag, and optional route/salesman/doctor links. `customer_warnings(customer)` returns a warning when trimmed GSTIN length is not 15; saving is allowed even for overlong values. Billing must apply its cess setting separately; no KFC calculation or credit/release block was added.
+- `pharmacy/services/masters/parties.py` supplies basic create/search functions for the lookup tables. Shared `CodeNameMaster` accepts configurable field lengths; the existing category/content/store defaults are unchanged. Route/salesman code/name lengths follow the legacy schema (10/50); doctor uses the same basic lookup shape pending its full task.
+- Opening balances, outstanding/ledger calculations, route moves, full lookup-master CRUD, and screens are not implemented here. Opening-balance questions B1-B4 above still need agreement; no duplicate editable balance column was introduced. WP04-B1 remains open until these balance requirements and CI/review are resolved.
+- Branch: `wp/04-customers`. Tests cover persisted details, warning-only GSTIN saves, duplicate codes, invalid updates, links, safe deletion, logging rollback, and lookup validation/references. GitHub CI and PR review are pending.
+- Local validation: all 545 tests passed, including 44 new customer/lookup cases and migration upgrade/downgrade/schema checks. `ruff check .` and `ruff format --check .` passed.
 
 ### 2026-12-12, from Aby: WP03-B4 store master and product-list data
 
