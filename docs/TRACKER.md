@@ -232,9 +232,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: tests pass in CI.
 
 ### WP9: Receipts and receivables (FR-RCP-01 to FR-RCP-06, FR-REC-01 to FR-REC-05)
-- [ ] **WP09-B1** `Abhay`: Receipt entry.
+- [x] **WP09-B1** `Abhay`: Receipt entry.
   - Do: cash, cheque, or DD. Cheque details. Bank charges. Link to bills paid (oldest first, decision Q15). Cancel.
   - Done when: a receipt reduces the bill balance and cancel restores it.
+  - Status (2026-12-12): built and tested. Added later: opening (old unpaid) bills (question A8) and the link to the bank list (after WP04-B2).
 - [ ] **WP09-B2** `Abhay`: Cheques and mode-wise totals.
   - Do: cheque cleared-date update. Not-deposited cheques list. Mode-wise receipt totals (FR-RCP-04).
   - Done when: marking a cheque cleared updates the list.

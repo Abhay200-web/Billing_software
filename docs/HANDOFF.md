@@ -82,6 +82,14 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: WP09-B1 (receipt entry)
+
+- [ ] **New migration `wp09_receipts`**, on top of `wp07_bill_changes`. If your WP04-B2 migration also sits on `wp07_bill_changes`, whoever merges second points theirs at the other one.
+- [ ] **New file `pharmacy/db/models/receipts.py`** (`Receipt`, `ReceiptBill`), added to `pharmacy/db/models/__init__.py`.
+- [ ] **WP09-T1 is ready for you.** Use `pharmacy/services/receipts/receipts.py`; my tests are in `tests/core/receipts/`.
+- [ ] **Old unpaid bills (A8):** receipts pay only `Bill` rows for now. Answer A8 so they can pay yours too.
+- [ ] **Bank list (WP04-B2):** tell me when the bank and account list is merged, so a receipt can point to it.
+
 ### 2026-12-12, from Abhay: B6 is answered, WP04-B2 can start
 
 - [ ] **Read the answer under B6 above.** Banks and accounts are one list (FR-MST-14 and FR-MST-15), so one table.
