@@ -157,10 +157,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP05-B4** `Abhay`: Batch split, batch edit, verification, product transfer.
   - Do: split a batch in two. Edit batch details (not locked). Stock verification (physical count against system). Product transfer with a log.
   - Done when: each action has a test and writes an activity log row.
-- [ ] **WP05-T1** `Aby`: Golden tests for stock.
+- [x] **WP05-T1** `Aby`: Golden tests for stock.
   - Do: at least 10 FIFO and posting cases, with expected results worked out by hand from legacy data (`legacy-schema.md` tables, anonymised fixtures in `tests/golden/`).
   - Done when: all cases pass.
-  - Status (2026-12-12): 17 cases added on `wp/05-golden-stock-tests`: five historical replays, ten hand-worked FIFO/posting cases and two rollback cases. Expected arithmetic is in `docs/STOCK_GOLDEN_CASES.md`. All 587 local tests passed; lint and formatting passed. GitHub CI and Abhay's approval/merge remain pending, so the checkbox stays open under the tracker completion rule.
+  - Status (2026-12-12): complete. Merged into `develop` through PR #62 (merge commit `4cfd159`); Aby confirmed GitHub CI passed and Abhay approved. Includes five historical replays, ten hand-worked FIFO/posting cases and two rollback cases; expected arithmetic is in `docs/STOCK_GOLDEN_CASES.md`. All 587 local tests, lint and formatting passed.
 
 ### WP6: Purchase (FR-PUR-01 to FR-PUR-08, FR-PUR-11)
 - [ ] **WP06-B1** `Aby`: Purchase entry.

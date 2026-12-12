@@ -244,7 +244,7 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 - New `tests/core/stock/test_golden_stock.py`: 17 cases, comprising five historical product replays (all 19 fixture batches and 24 sale lines), ten hand-worked FIFO/posting scenarios, and two atomic rollback cases. The CSV fixtures are unchanged.
 - Review the independent arithmetic in `docs/STOCK_GOLDEN_CASES.md`. Historical replays only receive stock when its entry date is reached and verify each recorded sale's batch allocation and closing quantities. Additional scenarios start with all fixture receipts and no sales; they are derived cases, not extra historical bills.
 - Batch insertion is reversed to check entry-date FIFO. Repeated batch numbers remain separate records. Paid/free allocations, allocation without stock changes, persisted stock/history and cross-product rollback are checked through services and fresh sessions; `check_stock()` verifies batch/product/history agreement. No application code or shared fixture changed.
-- All 17 targeted tests passed. Branch: `wp/05-golden-stock-tests`; GitHub CI and review/merge are pending. Please review for WP05-B2's golden-test completion condition; Aby has not ticked Abhay's task.
+- Completed 2026-12-12: all 17 targeted tests passed, and PR #62 merged into `develop` (`4cfd159`). Aby confirmed GitHub CI passed and Abhay approved. WP05-T1 is now ticked in the tracker. Please update WP05-B2's golden-test completion condition as appropriate; Aby has not ticked Abhay's task.
 - Full local validation: 587 tests passed; `ruff check .`, `ruff format --check .` and `git diff --check` passed.
 
 ### 2026-12-12, from Aby: WP04-B2 waiting for shared-file readiness
