@@ -44,6 +44,12 @@ A tick on an Answer line means Aby has replied. It does not mean the feature is 
 **A7 (2026-12-12). When will the number generator (WP02-B2) and customers (WP04-B1) be ready?** Saving a bill (WP07-B2) needs both.
 - [x] Answer: Working on it. Status provided by Aby on 2026-12-12; no completion date has been committed yet.
 
+**A8 (2026-12-12). Where should opening (old unpaid) bills be stored, and which functions read them?** My receipt entry (WP09-B1) has to pay them as well as new bills (your B3).
+- Answer:
+
+**A9 (2026-12-12). Which task IDs do we use for opening stock entry and opening balances?** They are not in the tracker yet (B1). Should balances also come out of WP04-B1, so it can be ticked?
+- Answer:
+
 ### Questions for Abhay (from Aby)
 
 See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abhay's shared bill counter and yearly restart proposal on 2026-12-12 (D19). Client/accountant confirmation remains pending.
@@ -68,6 +74,11 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-12, from Abhay: A8, A9 and my next task
+
+- [ ] **Please answer A8 and A9 above.**
+- [ ] **My next task is WP09-B1 (receipt entry)**: new tables in `pharmacy/db/models/receipts.py` and a new migration. New client questions Q21 to Q23 are in `DECISIONS.md`.
 
 ### 2026-12-12, from Abhay: your questions B1 to B4 are answered
 

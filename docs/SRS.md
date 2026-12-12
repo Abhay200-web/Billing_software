@@ -504,6 +504,9 @@ Each question has a default assumption. The build proceeds on the default until 
 | Q18 | Legacy duplicate modules (PublicFunction and publicfunctions, GlobalValues and globalvariables): which behaviour is correct | Use the copy the legacy forms call most | WP2, WP5 | Follow the newer copy | Answered 2026-12-10 |
 | Q19 | Does the shop sell to customers outside Kerala (IGST)? | Bills charge CGST and SGST, as the legacy program does | WP7 | | Open |
 | Q20 | Is 12% GST still right for any product? | Start with 0%, 5% and 18%; the shop can add 12% | Go-live | | Open |
+| Q21 | Cancelling a bill from an earlier day: cancel it, or make a credit note as the old program did (with a password) | Cancel it; any day | WP07-B3, WP08-B3 | | Open |
+| Q22 | Is a discount still given on a bill at the time of payment, as the old program allowed | No discount at payment | WP09-B1 | | Open |
+| Q23 | Opening balances: on what date are old unpaid bills taken, and do they need a due date | Not decided; needed before balances are built | Opening balances | | Open |
 
 Any feature the client removes must be recorded here, with the date and the client's written approval.
 
