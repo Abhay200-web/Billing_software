@@ -184,6 +184,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP07-B1** `Abhay`: Bill calculation.
   - Do: `pharmacy/services/billing/calculator.py` for lines and totals (BR-03, BR-04), all in rupees as `Decimal` (D15).
   - Done when: totals match the legacy bills in the golden tests (WP07-T1).
+  - Status (2026-12-12): built, with its own tests. Ticked when WP07-T1 passes. The 90-day and 30-day expiry warnings (BR-02) are done in `allocate()`; the billing screen (WP07-F1) must show both.
 - [ ] **WP07-B2** `Abhay`: Bill save.
   - Do: cash bills are settled at save (BR-06); credit bills stay open. Uses `numbering.py` for the number, `allocation.py` for batches, `posting.py` for stock. Sets the KFC flag per BR-09 (decision Q1).
   - Done when: saving a bill updates stock and creates the right receivable or settled amount.
@@ -341,7 +342,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP15-B1** `Abhay`: SMS.
   - Do: SMS queue with retry. pyserial adapter for the GSM modem, or an SMS API adapter (choose after decision D9). Receipt SMS (FR-INT-01).
   - Done when: a queued SMS is sent through a fake adapter in tests.
-- [ ] **WP15-B2** `Abhay`: Email.
+- [x] **WP15-B2** `Abhay`: Email.
   - Do: `smtplib` sender with SMTP settings from Settings (FR-INT-02). Used for report and receipt PDFs.
   - Done when: a test email goes through a local test SMTP server.
 - [ ] **WP15-B3** `Abhay`: Excel and CSV exports.

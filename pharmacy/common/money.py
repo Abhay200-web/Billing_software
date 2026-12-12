@@ -33,6 +33,18 @@ def round_rupees(value: RupeeInput) -> Decimal:
     return Decimal("0.00") if rounded.is_zero() else rounded
 
 
+def round_to_whole_rupee(value: RupeeInput) -> Decimal:
+    """Round to a whole rupee, with 50 paise going up (BR-04).
+
+    The result keeps two decimals: 10.50 becomes Decimal("11.00").
+    """
+    number = _decimal(value)
+    with localcontext() as context:
+        context.prec = max(28, len(number.as_tuple().digits), number.adjusted() + 3)
+        whole = number.quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    return round_rupees(whole)
+
+
 def to_rupees(value: RupeeInput) -> Decimal:
     """Convert text, integer rupees, or Decimal to rupees rounded to two decimals."""
     return round_rupees(value)
