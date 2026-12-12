@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, Numeric, String, UniqueConstraint
+from sqlalchemy import ForeignKey, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pharmacy.db.base import Base
@@ -101,6 +101,63 @@ class Tax(Base):
     cgst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     sgst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     igst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+
+
+class Route(Base):
+    __tablename__ = "routes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(10), unique=True)
+    name: Mapped[str] = mapped_column(String(50))
+
+
+class Salesman(Base):
+    __tablename__ = "salesmen"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(10), unique=True)
+    name: Mapped[str] = mapped_column(String(50))
+
+
+class Doctor(Base):
+    __tablename__ = "doctors"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(10), unique=True)
+    name: Mapped[str] = mapped_column(String(50))
+
+
+class Customer(Base):
+    """Customer identity (FR-MST-08); balances belong to document services."""
+
+    __tablename__ = "customers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(10), unique=True)
+    name: Mapped[str] = mapped_column(String(50))
+    address_line_1: Mapped[str] = mapped_column(String(50), default="")
+    address_line_2: Mapped[str] = mapped_column(String(50), default="")
+    address_line_3: Mapped[str] = mapped_column(String(50), default="")
+    place: Mapped[str] = mapped_column(String(50), default="")
+    area: Mapped[str] = mapped_column(String(50), default="")
+    pincode: Mapped[str] = mapped_column(String(15), default="")
+    phone: Mapped[str] = mapped_column(String(50), default="")
+    email: Mapped[str] = mapped_column(String(35), default="")
+    # Retain incorrect lengths so the shop can correct them after a warning.
+    gstin: Mapped[str] = mapped_column(Text, default="")
+    drug_licence_1: Mapped[str] = mapped_column(String(25), default="")
+    drug_licence_2: Mapped[str] = mapped_column(String(25), default="")
+    cst_number: Mapped[str] = mapped_column(String(25), default="")
+    kgst_number: Mapped[str] = mapped_column(String(25), default="")
+    credit_limit: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
+    released: Mapped[bool] = mapped_column(default=False)
+    route_id: Mapped[int | None] = mapped_column(ForeignKey("routes.id"))
+    salesman_id: Mapped[int | None] = mapped_column(ForeignKey("salesmen.id"))
+    doctor_id: Mapped[int | None] = mapped_column(ForeignKey("doctors.id"))
+
+    route: Mapped[Route | None] = relationship()
+    salesman: Mapped[Salesman | None] = relationship()
+    doctor: Mapped[Doctor | None] = relationship()
 
 
 class Product(Base):

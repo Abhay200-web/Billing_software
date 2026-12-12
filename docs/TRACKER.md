@@ -127,6 +127,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP04-B1** `Aby`: Customer model and service.
   - Do: all fields in FR-MST-08, including credit limit, GSTIN, route, salesman, balances. Migration `wp04_customers`.
   - Done when: a customer with a GSTIN that is not 15 characters is flagged, not blocked (BR-09).
+  - Status (2026-12-12): customer identity CRUD/search, GSTIN warnings, Decimal credit limits and route/salesman/doctor foreign keys implemented on `wp/04-customers`, with approved basic lookup prerequisites. Balances are deferred until HANDOFF questions B1-B4 and the accounting interface are agreed; full lookup tasks WP04-B2/B3 remain open. CI and review/merge are pending.
+  - Local validation: 44 new customer/lookup tests; full suite 545 passed. Lint, formatting and migration checks passed.
 - [ ] **WP04-B2** `Aby`: Supplier, salesman, doctor, bank, account.
   - Do: one model and service per master.
   - Done when: each has create, edit, delete (blocked if used), and search.
