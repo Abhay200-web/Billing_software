@@ -86,7 +86,7 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 - [ ] **A missing data folder gives a new, empty database.** If the saved folder is renamed or moved, `create_db_engine()` creates the folder and `billing.db` again, without a word. The shop would think its data is gone. Startup must check that the saved folder and `billing.db` exist, and ask, before it calls `create_db_engine()`. This is for whoever writes startup (Abhay's WP01-F1), but agree where the check lives.
 - [ ] **A saved folder on a missing drive** raises a raw `FileNotFoundError`, not a plain message. The same startup check covers it.
 - [x] (fixed 2026-12-12) **`smtp_port`** (Abhay's setting) accepted 0 and 999999. It now allows only 1 to 65535; the change is in your shared `settings.py`.
-- [ ] **`printer_mode` accepts any text,** for example "banana". D9 says A4 only. Please allow only the known values.
+- [x] (fixed 2026-12-12) **`printer_mode` now accepts A4 only.** Lowercase and surrounding spaces are normalized to `A4`; unsupported or blank text is rejected. Tests cover persistence and unchanged settings/activity logs after rejection.
 - [ ] Small: `backup_folder` can be set to the database file itself. WP14-B4 should refuse a path that is not a folder.
 
 ### 2026-12-12, from Abhay: WP15-B1 (SMS waiting list)
@@ -236,12 +236,12 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ## For Abhay
 
-### 2026-12-12, from Aby: WP02-B2 shared yearly numbering (awaiting review)
+### 2026-12-12, from Aby: WP02-B1 A4-only validation
 
-- [ ] **Aby accepts your numbering proposal (D19).** This replaces the earlier separate cash/credit preference below: both use `CounterName.BILL`. Each other document type has its own series. All series start at 1 per financial year and use plain integers; cancelled committed numbers are never reused. Client/accountant confirmation remains pending.
-- [ ] **New migration `wp02_counters`**, on top of `wp15_sms`, creates `Counter` in `pharmacy/db/models/settings.py`. Its key is `(name, financial_year)`, where April 2026-March 2027 is 2026. Existing year's counters are kept when a new year begins.
-- [ ] **Use `next_number(session, CounterName.BILL, document_date)` inside the document's `unit_of_work`.** No independent commit or activity entry is made: the calling service saves/logs its document in the same transaction. Validate first. A failed uncommitted save rolls back its number. Do not allocate numbers for previews or decrement on cancellation. Document tables need financial-year-aware unique constraints; relations use internal document IDs.
-- [ ] **Concurrent writes:** an atomic SQLAlchemy increment and transactional first-use creation protect each series/year. If the database reports a conflicting/locked transaction, retry the entire document after rollback. Tests use independent sessions from eight threads for new and existing counters, plus rollback and year boundaries. Only SQLite was exercised locally; no server-database test is claimed.
+- Implemented your printer-mode review request in `pharmacy/services/settings.py`, following D9. Aby confirmed proceeding with A4 only; no further approval question was added.
+- Saving `a4` or ` A4 ` stores `A4`. Unsupported text raises `InvalidInput("Only A4 printing is supported.")`, including when an unsupported value is read from existing settings. A rejected batch update preserves existing settings and creates no activity entry.
+- Added tests in `tests/core/test_settings.py`. This change validates the backend setting; print layouts and Windows printing are separate work.
+- Local validation: all 449 tests passed; `ruff check .` and `ruff format --check .` passed. Branch: `wp/02-printer-validation`. GitHub CI and PR review are pending.
 
 ### 2026-12-12, from Aby: opening customer/supplier balances proposal (review requested)
 
