@@ -140,7 +140,7 @@ Full list in `docs/DECISIONS.md`. The ones that change how code is written:
 
 ## 8. Handoffs and open points for Aby's tasks
 
-Dated news and to-dos are in `docs/HANDOFF.md`. When you finish something another developer must know about, add an entry under "For Abhay" there, in the same branch. The points below are the lasting ones.
+Dated news and to-dos are in `docs/HANDOFF.md`. **Questions between the developers go in its "Questions and answers" section.** At the start of a session, show Aby every open question for Aby, and write each answer on its **Answer** line with the date, in the current branch. When you have a question for Abhay, add it there. Never guess an answer. When you finish something another developer must know about, add an entry under "For Abhay" there, in the same branch. The points below are the lasting ones.
 
 - **Your Phase 0 tasks first:** WP00-2 (environment, plus an empty PySide6 window from `python -m pharmacy`) and WP00-4 (GitHub Actions CI: ruff check, ruff format --check, pytest on every PR to `develop`).
 - **WP02-B1 (settings), D18:** `pharmacy/config.py` saves the chosen folder in `%LOCALAPPDATA%/Billing Software/config.json`, outside the database. Use `load_data_folder()` and `save_data_folder()` before opening the database. `suggest_data_folder()` honours the saved path; `BILLING_DATA_DIR` takes priority. Updating the path does not move an open database. `pharmacy/services/settings.py` supplies typed getters and `update_settings()`; its `data_folder` getter describes the open database and is read-only.

@@ -11,6 +11,43 @@ News that the other developer must act on. Read this file **at the start of ever
 
 ---
 
+## Questions and answers
+
+Every question one developer has for the other is written here, so nothing is lost in chat.
+
+- The person asked writes the answer on the **Answer** line, with the date, and pushes it in their own branch.
+- An answer given in chat is written here too, by whoever hears it.
+- Never delete an answered question. Never guess an answer: until the line is filled, the question is open.
+
+### Questions for Aby (from Abhay)
+
+**A1 (2026-12-12). Will you build the store master in WP03-B4?** It was left out of WP03-B2, which cannot be ticked until this is settled.
+- Answer:
+
+**A2 (2026-12-12). Do you agree with tax rounding D17:** CGST and SGST each rounded to 2 decimals on every line? The bill calculation (WP07-B1) is already built this way.
+- Answer:
+
+**A3 (2026-12-12). Can we drop WP17 (data migration) from the tracker?** The shop starts with an empty database (Q9).
+- Answer:
+
+**A4 (2026-12-12). Who builds opening stock entry and opening customer and supplier balances?** They are needed because the shop starts empty, and are not in the tracker yet.
+- Answer:
+
+**A5 (2026-12-12). Should the shop be able to change the 30-day expiry warning?** It is fixed in code now. If yes, add an `urgent_expiry_days` setting.
+- Answer:
+
+**A6 (2026-12-12). Did you want the 90-day and 30-day warnings only while billing, or in the expiry reports too?** Only billing is built.
+- Answer:
+
+**A7 (2026-12-12). When will the number generator (WP02-B2) and customers (WP04-B1) be ready?** Saving a bill (WP07-B2) needs both.
+- Answer:
+
+### Questions for Abhay (from Aby)
+
+None yet.
+
+---
+
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
@@ -132,10 +169,10 @@ News that the other developer must act on. Read this file **at the start of ever
 ## For both (to agree in chat, then record in `docs/DECISIONS.md`)
 
 - [x] (agreed 2026-12-12) **Data folder memory (D18):** Abhay and Aby approved `%LOCALAPPDATA%/Billing Software/config.json` to remember the chosen database folder outside the database. Use `pharmacy.config`; never hardcode the user's profile path.
-- [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed.
-- [ ] **Bill tax rounding (D17):** Abhay agreed to round CGST and SGST separately on each line, as the printed bill does. Aby to confirm before WP07-B1.
+- [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed. Answer under question A1 above.
+- [ ] **Bill tax rounding (D17):** Abhay agreed to round CGST and SGST separately on each line, as the printed bill does. Aby to confirm before WP07-B1. Answer under question A2 above.
 - [ ] **WP17:** drop the data-migration tasks from `TRACKER.md` (decision Q9).
-- [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`.
+- [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`. Answer under question A4 above.
 
 ---
 
