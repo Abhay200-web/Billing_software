@@ -191,7 +191,13 @@ Aby prefers the following rules. Please confirm them before implementation; they
 
 Please reply below or confirm in our developer chat. After both developers agree, record the final rules in `docs/DECISIONS.md` before building WP02-B2.
 
-**Abhay's reply:** Pending.
+**Abhay's reply (2026-12-12):** yes to all, except two points.
+
+- **Starting number, continue after restart, plain numbers, cancellation:** agreed.
+- **Financial years: not agreed.** Restart each series at 1 every 1 April, as the old program does (its bill 1 is dated 1 April 2026).
+- **Separate counters: not agreed for bills.** Cash and credit bills share one series, as in the old program, so that two bills never have the same number in one year. Receipts, credit notes and the other documents each have their own series, as you wrote.
+
+The two changed points should also be confirmed with the client or their accountant. When you agree, record the final rules in `docs/DECISIONS.md`, and check FR-SET-02 and FR-BIL-05 in the SRS, which speak of separate cash and credit counters.
 
 ### 2026-12-12, from Aby: WP02-B1 settings (awaiting review)
 
