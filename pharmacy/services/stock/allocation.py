@@ -16,6 +16,7 @@ from pharmacy.db.models.stock import Batch
 from pharmacy.services.stock.batches import batches_for_product
 
 DEFAULT_WARNING_DAYS = 90
+URGENT_WARNING_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,8 @@ class Allocation:
     slices: list[BatchSlice]
     # True when a batch being sold expires soon: ask "Short expiry continue?".
     short_expiry: bool
+    # True when one of them expires within 30 days: give the stronger warning.
+    urgent_expiry: bool
 
 
 def allocate(
@@ -82,12 +85,19 @@ def allocate(
         quantity -= paid
         free_quantity -= free
 
-    warn_before = today + dt.timedelta(days=warning_days)
-    short_expiry = any(
+    return Allocation(
+        slices,
+        short_expiry=_expires_within(slices, today, warning_days),
+        urgent_expiry=_expires_within(slices, today, URGENT_WARNING_DAYS),
+    )
+
+
+def _expires_within(slices: list[BatchSlice], today: dt.date, days: int) -> bool:
+    warn_before = today + dt.timedelta(days=days)
+    return any(
         part.batch.expiry_date is not None and part.batch.expiry_date < warn_before
         for part in slices
     )
-    return Allocation(slices, short_expiry)
 
 
 def _can_be_sold(batch: Batch, today: dt.date) -> bool:
