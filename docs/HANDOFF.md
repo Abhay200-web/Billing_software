@@ -52,6 +52,18 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: review of WP02-B1 and WP01-T1
+
+**WP01-T1 (security tests): good.** I broke 13 security rules one at a time in a copy of the code, and your new tests failed every time. The GitHub CI check on PR #43 passed, so you can tick WP01-T1.
+
+**WP02-B1 (settings): works, with these points.** No code was changed.
+
+- [ ] **A missing data folder gives a new, empty database.** If the saved folder is renamed or moved, `create_db_engine()` creates the folder and `billing.db` again, without a word. The shop would think its data is gone. Startup must check that the saved folder and `billing.db` exist, and ask, before it calls `create_db_engine()`. This is for whoever writes startup (Abhay's WP01-F1), but agree where the check lives.
+- [ ] **A saved folder on a missing drive** raises a raw `FileNotFoundError`, not a plain message. The same startup check covers it.
+- [x] (fixed 2026-12-12) **`smtp_port`** (Abhay's setting) accepted 0 and 999999. It now allows only 1 to 65535; the change is in your shared `settings.py`.
+- [ ] **`printer_mode` accepts any text,** for example "banana". D9 says A4 only. Please allow only the known values.
+- [ ] Small: `backup_folder` can be set to the database file itself. WP14-B4 should refuse a path that is not a folder.
+
 ### 2026-12-12, from Abhay: WP15-B1 (SMS waiting list)
 
 - [ ] **New migration `wp15_sms`**, on top of `wp05_product_transfers`. Pull before you add a migration.
@@ -201,7 +213,7 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 
 ### 2026-12-12, from Aby: WP01-T1 additional security tests (awaiting CI and review)
 
-- [ ] **Review `tests/core/security/test_security_flows.py`.** Adds 16 test cases for failed-login counts and locks across fresh sessions, persisted successful-login resets, locked-user screen access (including administrators), locked/inactive administrator restrictions, first-admin validation and retry, rollback when activity logging fails, revoked permissions, and deleted-user references. Existing services and security fixtures are reused; no production code was changed.
+- [x] (reviewed 2026-12-12) **Review `tests/core/security/test_security_flows.py`.** Adds 16 test cases for failed-login counts and locks across fresh sessions, persisted successful-login resets, locked-user screen access (including administrators), locked/inactive administrator restrictions, first-admin validation and retry, rollback when activity logging fails, revoked permissions, and deleted-user references. Existing services and security fixtures are reused; no production code was changed.
 - [ ] **WP01-T1 stays unchecked until the tests pass in GitHub CI**, as required by the tracker. The first-administrator helper already exists in `users.py`; it was tested rather than rebuilt.
 
 ### 2026-12-12, from Aby: WP02-B2 numbering rules for confirmation
@@ -234,7 +246,7 @@ The two changed points should also be confirmed with the client or their account
 
 ### 2026-12-12, from Aby: WP02-B1 settings (awaiting review)
 
-- [ ] **Review the settings backend and migration `wp02_settings`**, on top of `wp05_stock_movements`. `get_text`, `get_int`, `get_bool`, and `get_path` in `pharmacy/services/settings.py` provide defaults without inserting rows. `update_settings(session, user, values)` saves settings and an activity record atomically. Bank/state/logo fields from your bill review are included. The log records keys only, not bank details.
+- [x] (reviewed 2026-12-12) **Review the settings backend and migration `wp02_settings`**, on top of `wp05_stock_movements`. `get_text`, `get_int`, `get_bool`, and `get_path` in `pharmacy/services/settings.py` provide defaults without inserting rows. `update_settings(session, user, values)` saves settings and an activity record atomically. Bank/state/logo fields from your bill review are included. The log records keys only, not bank details.
 - [ ] **Folder memory (D18):** `save_data_folder(Path(...))` creates the chosen folder and atomically saves its path to the user's `config.json`; `load_data_folder()` returns None on first run and reports damaged files. `suggest_data_folder()` checks the development override first, then this file, then D8's suggestion. No real configuration or database was created during tests.
 - [ ] **For WP02-F1:** use a folder dialog before opening a database, call `save_data_folder()` after a confirmed choice, then open/migrate `billing.db` using the existing database helpers. Settings getters report the currently open database location; they cannot move it. Changing a live database's location requires closing it and a deliberate data relocation workflow. The settings screen and that relocation workflow are not part of this backend task.
 
