@@ -52,6 +52,11 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replie
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: WP14-B7 rules (backup reminder and retention)
+
+- [ ] **New file `pharmacy/services/backup/reminder.py`.** `reminder_message(last_backup, today)` gives the banner text or None. `backups_to_delete(session, backups)` names the files beyond `drive_backup_retention`; it deletes nothing.
+- [ ] **WP14-B5 and B6:** pass only app-created files as `DriveBackup(file_id, created_at)`, and call it after a successful upload. WP14-B7 stays open until your Drive client and `backup_log` exist.
+
 ### 2026-12-12, from Abhay: startup check for the data folder
 
 - [ ] **New file `pharmacy/services/startup.py`.** Call `check_data_location()` before `create_db_engine()`. `MISSING` means the chosen folder or its `billing.db` is gone: ask where it is, and create nothing.
