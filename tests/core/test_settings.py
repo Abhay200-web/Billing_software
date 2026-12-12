@@ -16,6 +16,7 @@ def test_defaults_use_the_open_database_folder(migrated_session, data_folder):
     assert settings.get_text(migrated_session, "shop_name") == ""
     assert settings.get_text(migrated_session, "printer_mode") == "A4"
     assert settings.get_int(migrated_session, "expiry_warning_days") == 90
+    assert settings.get_int(migrated_session, "urgent_expiry_days") == 30
     assert settings.get_int(migrated_session, "drive_backup_retention") == 12
     assert settings.get_bool(migrated_session, "cess_flag") is False
     assert settings.get_path(migrated_session, "data_folder") == data_folder
@@ -87,6 +88,8 @@ def test_updates_existing_key_and_logs_keys_only(migrated_session, user):
     [
         ("unknown", "value"),
         ("expiry_warning_days", -1),
+        ("expiry_warning_days", 29),  # below the urgent days
+        ("urgent_expiry_days", 91),  # above the short expiry days
         ("expiry_warning_days", True),
         ("expiry_warning_days", "30"),
         ("drive_backup_retention", 0),
