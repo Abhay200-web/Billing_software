@@ -160,8 +160,8 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 |---|---|---|
 | FR-STK-01 | Batch-wise stock with expiry dates. Each batch has its own MRP, rates, PTR, stock, locked flag, and entry date. | BATCHDETAILS |
 | FR-STK-02 | Stock is allocated to sales in FIFO order by entry date, skipping locked and expired batches (BR-01). | frmbilling, PublicFunction.bas |
-| FR-STK-03 | Stock verification: physical count against system count. Can compare with last year's data. | frmStockVerification |
-| FR-STK-04 | Product transfer moves stock between product codes or companies, with a log. Transfer check verifies it. | frmProductTransfer, FrmTransferCheck |
+| FR-STK-03 | Stock verification: physical count against system count. The count corrects the stock at once, with the reason "Stock verification", and is refused if the stock changed after the count list was opened. Comparing with last year's data is not built yet: it needs the year-end files (FR-CLS-03). | frmStockVerification |
+| FR-STK-04 | Product transfer moves a product, or all products of a company, to another company, with a log. As in the legacy program, the product gets a new code and its stock and old documents follow it. (The legacy "transfer check" checks account transfer, FR-ACC-02, not this.) | frmProductTransfer, FrmTransferCheck |
 | FR-STK-05 | Reorder list: items under reorder level. New in this system: the legacy ReOrderStock recalculates stock from the batches, it does not list low stock. | |
 | FR-STK-06 | Stock reports: register, ledger, closing register, stock and sales status, valuation by division, stock and sales summary. | frmrptstreg, frmrptstockled, frmrptstockreg, frmrptStockRegister, frmrptstval, frmstocksales, frmrptsalesrpt, frmrptprolist |
 | FR-STK-07 | Batch reports: batch details, productwise batchwise. | FRMRPTBATCH, frmrptprodbatch |
