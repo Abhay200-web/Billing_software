@@ -6,6 +6,8 @@ Read this file first. Then read `docs/TRACKER.md` and `docs/SRS.md`. The busines
 
 `docs/HANDOFF.md` holds dated news and to-dos between the two developers. Read the section for the current developer at the start of a session. Whenever a branch creates something the other developer must know (a new shared file, a migration, a call to add, a fix, a task now unblocked), add an entry for them in that file, in the same branch.
 
+A question for the other developer goes in the "Questions and answers" section of `docs/HANDOFF.md`, never only in chat. When an answer arrives, write it on that question's **Answer** line with the date. Never guess an answer.
+
 ## What this project is
 
 A Windows desktop billing and stock system for a pharmacy and surgical distributor. It rebuilds a VB6 + Access application (`Pharmacy.exe`) in Python 3.11, PySide6, and SQLite. Two developers work on it: **Abhay** (Developer 1) and **Aby** (Developer 2). The person you are working with is one of them. Ask which one if it is not clear, and only work on that person's tasks.

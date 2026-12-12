@@ -1,4 +1,7 @@
-"""Stock: batches of products (WP5, FR-STK-01, legacy BATCHDETAILS)."""
+"""Stock: batches, stock history and product transfers (WP5, FR-STK-01).
+
+Legacy tables: BATCHDETAILS and PRODUCTTRANSFERLOG.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +11,7 @@ from decimal import Decimal
 from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from pharmacy.db.base import Base
+from pharmacy.db.base import Base, LocalDateTime, local_now
 from pharmacy.db.models.masters import Product
 
 
@@ -59,3 +62,23 @@ class StockMovement(Base):
     moved_on: Mapped[dt.date] = mapped_column(index=True)
 
     batch: Mapped[Batch] = relationship()
+
+
+class ProductTransfer(Base):
+    """A product moved to another company under a new code (FR-STK-04).
+
+    The product keeps its id, so its batches, stock history and old
+    documents follow it, as in the legacy program.
+    """
+
+    __tablename__ = "product_transfers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    old_code: Mapped[str] = mapped_column(String(7))
+    new_code: Mapped[str] = mapped_column(String(7))
+    transferred_at: Mapped[dt.datetime] = mapped_column(
+        LocalDateTime, default=local_now
+    )
+
+    product: Mapped[Product] = relationship()

@@ -33,8 +33,14 @@ _TEXT_DEFAULTS = {
     "bank_account_number": "",
     "ifsc": "",
     "printer_mode": "A4",
+    "smtp_host": "smtp.gmail.com",
+    "smtp_user": "",
 }
-_INT_DEFAULTS = {"expiry_warning_days": 90, "drive_backup_retention": 12}
+_INT_DEFAULTS = {
+    "expiry_warning_days": 90,
+    "drive_backup_retention": 12,
+    "smtp_port": 587,
+}
 _BOOL_DEFAULTS = {"cess_flag": False}
 _PATH_KEYS = {"data_folder", "backup_folder", "export_folder", "logo_path"}
 

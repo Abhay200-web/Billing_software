@@ -134,3 +134,12 @@ def test_stock_changed_by_another_pc_is_seen(
         other_pc.commit()
     with pytest.raises(InvalidInput, match="Only 3 of"):
         allocate(migrated_session, product, 5, TODAY)
+
+
+@pytest.mark.parametrize(("days_left", "urgent"), [(29, True), (30, False)])
+def test_stronger_warning_within_30_days(
+    migrated_session, product, add, days_left, urgent
+):
+    add("A", 1, 5, TODAY + dt.timedelta(days=days_left))
+    result = allocate(migrated_session, product, 1, TODAY)
+    assert (result.short_expiry, result.urgent_expiry) == (True, urgent)

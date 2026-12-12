@@ -2,8 +2,8 @@
 
 Rules taken from the legacy product form:
 - A product code is the company code (3 digits) and an item number (4 digits).
-  The code and the company cannot be changed. Moving stock to another company
-  is a product transfer (WP05-B4).
+  The code and the company are not changed here. Moving a product to another
+  company is a product transfer (WP05-B4).
 - Two products may have the same name, but never the same code.
 - Nobody types prices here. Each purchase sets the latest prices.
 """

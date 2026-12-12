@@ -99,7 +99,8 @@ class Product(Base):
     __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    # Company code (3 digits) + item number (4 digits). It never changes.
+    # Company code (3 digits) + item number (4 digits). Only a product
+    # transfer (WP05-B4) changes it, together with the company.
     code: Mapped[str] = mapped_column(String(7), unique=True)
     name: Mapped[str] = mapped_column(String(50))
     company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"))

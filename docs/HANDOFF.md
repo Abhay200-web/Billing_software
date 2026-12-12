@@ -11,9 +11,67 @@ News that the other developer must act on. Read this file **at the start of ever
 
 ---
 
+## Questions and answers
+
+Every question one developer has for the other is written here, so nothing is lost in chat.
+
+- The person asked writes the answer on the **Answer** line, with the date, and pushes it in their own branch.
+- An answer given in chat is written here too, by whoever hears it.
+- Never delete an answered question. Never guess an answer: until the line is filled, the question is open.
+
+### Questions for Aby (from Abhay)
+
+**A1 (2026-12-12). Will you build the store master in WP03-B4?** It was left out of WP03-B2, which cannot be ticked until this is settled.
+- Answer: Yes. Aby will build the store master in WP03-B4. Confirmed by Aby on 2026-12-12.
+
+**A2 (2026-12-12). Do you agree with tax rounding D17:** CGST and SGST each rounded to 2 decimals on every line? The bill calculation (WP07-B1) is already built this way.
+- Answer: Yes. Round CGST and SGST separately to 2 decimals on each line, then add them. Confirmed by Aby on 2026-12-12.
+
+**A3 (2026-12-12). Can we drop WP17 (data migration) from the tracker?** The shop starts with an empty database (Q9).
+- Answer: Yes. Drop WP17 data migration from the tracker because the shop starts with an empty database. Confirmed by Aby on 2026-12-12.
+
+**A4 (2026-12-12). Who builds opening stock entry and opening customer and supplier balances?** They are needed because the shop starts empty, and are not in the tracker yet.
+- Answer:
+
+**A5 (2026-12-12). Should the shop be able to change the 30-day expiry warning?** It is fixed in code now. If yes, add an `urgent_expiry_days` setting.
+- Answer: Yes. Make the 30-day urgent expiry warning editable through settings. This replaces Aby's earlier request not to add the 30-day warning. Confirmed by Aby on 2026-12-12.
+
+**A6 (2026-12-12). Did you want the 90-day and 30-day warnings only while billing, or in the expiry reports too?** Only billing is built.
+- Answer: Both billing and expiry reports should include the 90-day and 30-day warning levels. Confirmed by Aby on 2026-12-12.
+
+**A7 (2026-12-12). When will the number generator (WP02-B2) and customers (WP04-B1) be ready?** Saving a bill (WP07-B2) needs both.
+- Answer:
+
+### Questions for Abhay (from Aby)
+
+See the WP02-B2 numbering discussion under **For Abhay** below. Abhay has replied; the shared versus separate bill counter decision still needs agreement.
+
+---
+
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-12, from Abhay: WP15-B2 (email)
+
+- [ ] **I edited your shared files. Pull before you edit them.** `pharmacy/services/settings.py` has three new settings: `smtp_host` (default `smtp.gmail.com`), `smtp_port` (587) and `smtp_user`. `pharmacy/common/errors.py` has a new type, `SendFailed`.
+- [ ] **WP02-F1 (settings screen):** show the three email settings, and a password box that calls `save_password()` from `pharmacy/services/integrations/email.py` after `smtp_user` is saved. Never show the saved password. It is kept per PC.
+- [ ] **WP16 (receipt PDF):** to email a PDF, call `send_email(..., attachments=[path])`.
+
+### 2026-12-12, from Abhay: WP07-B1 (bill calculation) and expiry warnings
+
+- [ ] **Your 90-day and 30-day expiry warnings are done.** `allocate()` now returns `short_expiry` (90 days, or the setting) and `urgent_expiry` (30 days). The 30 days is fixed in code. If it must be editable, add an `urgent_expiry_days` setting and tell Abhay.
+- [ ] **I added `round_to_whole_rupee()` to your shared file `pharmacy/common/money.py`** (BR-04). Pull before you edit that file.
+- [ ] **WP07-T1 (golden bill tests) can start.** Use `calculate_bill()` from `pharmacy/services/billing/calculator.py`. All 20 golden bills match in a manual check. WP07-B1 is ticked when your tests pass.
+
+### 2026-12-12, from Abhay: WP05-B4 (batch edit, stock count, product transfer)
+
+- [ ] **MUST, before you write any document table (WP06, WP08, WP10):** follow the five "Document lines" rules in `AGENTS.md` section 8. In short: each line saves `batch_id` and `product_id` plus its own copy of batch number, expiry, MRP and rate, and never copies the product code or company. Without this, editing a batch would change old bills.
+- [ ] **MUST NOT change `batch.batch_no`, expiry, prices of a batch, or `product.code` / `product.company` in your own code.** Use `edit_batch()` and `transfer_product()`. They commit by themselves, so do not call them inside your `unit_of_work`.
+- [ ] **New migration `wp05_product_transfers`**, on top of your `wp02_settings`. Pull before you add a migration.
+- [ ] **WP08-B5 (excess and shortage):** a stock count does not create Shortage or Excess entries. Those stay your documents.
+- [ ] **`Reason.TRANSFER` was removed:** a product transfer does not move stock between batches.
+- [ ] **WP05-T1:** split and count now exist too, if you want cases for them.
 
 ### 2026-12-11, from Abhay: WP00-7 (golden test data)
 
@@ -117,14 +175,47 @@ News that the other developer must act on. Read this file **at the start of ever
 ## For both (to agree in chat, then record in `docs/DECISIONS.md`)
 
 - [x] (agreed 2026-12-12) **Data folder memory (D18):** Abhay and Aby approved `%LOCALAPPDATA%/Billing Software/config.json` to remember the chosen database folder outside the database. Use `pharmacy.config`; never hardcode the user's profile path.
-- [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed.
-- [ ] **Bill tax rounding (D17):** Abhay agreed to round CGST and SGST separately on each line, as the printed bill does. Aby to confirm before WP07-B1.
+- [ ] **Store master:** listed in both WP03-B2 (Abhay) and WP03-B4 (Aby). Abhay proposes Aby, in WP03-B4. WP03-B2 is built without it, and is ticked once this is agreed. Answer under question A1 above.
+- [ ] **Bill tax rounding (D17):** Abhay agreed to round CGST and SGST separately on each line, as the printed bill does. Aby to confirm before WP07-B1. Answer under question A2 above.
 - [ ] **WP17:** drop the data-migration tasks from `TRACKER.md` (decision Q9).
-- [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`.
+- [ ] **New tasks:** opening stock entry and opening customer and supplier balances (needed because the shop starts empty). Decide owners and add them to `TRACKER.md`. Answer under question A4 above.
 
 ---
 
 ## For Abhay
+
+### 2026-12-12, from Aby: WP01-T1 additional security tests (awaiting CI and review)
+
+- [ ] **Review `tests/core/security/test_security_flows.py`.** Adds 16 test cases for failed-login counts and locks across fresh sessions, persisted successful-login resets, locked-user screen access (including administrators), locked/inactive administrator restrictions, first-admin validation and retry, rollback when activity logging fails, revoked permissions, and deleted-user references. Existing services and security fixtures are reused; no production code was changed.
+- [ ] **WP01-T1 stays unchecked until the tests pass in GitHub CI**, as required by the tracker. The first-administrator helper already exists in `users.py`; it was tested rather than rebuilt.
+
+### 2026-12-12, from Aby: WP02-B2 numbering rules for confirmation
+
+Aby prefers the following rules. Please confirm them before implementation; they are not yet recorded as a joint decision.
+
+- [ ] **Starting number:** each new document series starts at 1.
+- [ ] **Continue after restart:** the next number follows the last successfully saved number, even after closing and reopening the app.
+- [ ] **Financial years (revised by Aby on 2026-12-12):** restart each series at 1 every 1 April. This replaces Aby's earlier proposal to continue across financial years.
+- [ ] **Display format:** show plain numbers, such as 101, without prefixes or leading zeros.
+- [ ] **Cancellation:** retain a cancelled document's number and never reuse it.
+- [ ] **Separate counters:** cash bill, credit bill, receipt, credit note, debit note, claim, payment, supplier debit note, return, excess and shortage each have their own series.
+
+Please reply below or confirm in our developer chat. After both developers agree, record the final rules in `docs/DECISIONS.md` before building WP02-B2.
+
+**Abhay's reply (2026-12-12):** yes to all, except two points.
+
+- **Starting number, continue after restart, plain numbers, cancellation:** agreed.
+- **Financial years: not agreed.** Restart each series at 1 every 1 April, as the old program does (its bill 1 is dated 1 April 2026).
+- **Separate counters: not agreed for bills.** Cash and credit bills share one series, as in the old program, so that two bills never have the same number in one year. Receipts, credit notes and the other documents each have their own series, as you wrote.
+
+The two changed points should also be confirmed with the client or their accountant. When you agree, record the final rules in `docs/DECISIONS.md`, and check FR-SET-02 and FR-BIL-05 in the SRS, which speak of separate cash and credit counters.
+
+**Aby's reply (2026-12-12):**
+
+- **Financial years:** I agree with Abhay: restart every series at 1 on 1 April. Within a financial year, continue after app restarts.
+- **Cash and credit bills:** I choose separate counters (option A): cash bills 1, 2, 3... and credit bills 1, 2, 3.... This differs from Abhay's shared-series proposal and still needs agreement with him and confirmation with the client or accountant.
+- **Other rules:** start at 1, display plain numbers, keep separate document series, and never reuse cancelled document numbers.
+- **Status:** do not treat the cash/credit series decision as jointly agreed or implement it until the disagreement is resolved. When numbering restarts yearly, identify a bill by its financial year, bill type and number.
 
 ### 2026-12-12, from Aby: WP02-B1 settings (awaiting review)
 
