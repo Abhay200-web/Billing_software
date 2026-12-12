@@ -17,6 +17,8 @@ from pathlib import Path
 from sqlalchemy import URL, Engine, create_engine, event, make_url
 from sqlalchemy.orm import Session, sessionmaker
 
+from pharmacy.config import load_data_folder
+
 logger = logging.getLogger(__name__)
 
 DATA_FOLDER_NAME = "Billing Software"
@@ -28,15 +30,19 @@ _DRIVE_FIXED = 3  # GetDriveTypeW: a local hard disk, not USB, CD or network
 
 
 def suggest_data_folder() -> Path:
-    """Return the data folder to suggest on first run (decision D8).
+    """Return the override, saved location, or first-run suggestion (D8, D18).
 
     The folder is "Billing Software" on the first local disk that is not the
     Windows drive, so the data survives a Windows reinstall. A PC with only the
     Windows drive uses the user's local application data folder instead.
+    Resolving the location does not create files or open a database.
     """
     override = os.environ.get(DATA_FOLDER_ENV)
     if override:
         return Path(override)
+    saved = load_data_folder()
+    if saved is not None:
+        return saved
     fallback = Path(os.environ.get("LOCALAPPDATA") or Path.home())
     return choose_data_folder(
         fixed_drives=_fixed_drives(),
