@@ -236,6 +236,14 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ## For Abhay
 
+### 2026-12-12, from Aby: WP03-T1 additional master tests
+
+- Reviewed the existing product, company/division, category, content, tax, store and product-list tests. Required-field, duplicate-code and seeded-tax lookup cases already exist and remain unchanged.
+- Added 25 cases in `tests/core/masters/test_master_validation.py`: 4/6-digit HSN acceptance, invalid item numbers, missing division/content references with a successful retry, rejected product edits, company field boundaries, rejected and missing division edits, rejected tax edits, persisted new/updated exact tax lookups, and rollback of company/division deletion when activity logging fails.
+- Rejected operations are checked against saved records and activity logs; fresh sessions verify persisted values. Tests use temporary migrated databases and the existing fixtures. No application code, migration, dependency or shared fixture changed.
+- Branch: `wp/03-master-tests`. GitHub CI and Abhay's review/merge are pending; WP03-T1 stays unchecked until its CI requirement is met.
+- Local validation: all 25 new cases passed; full suite 526 passed. `ruff check .`, `ruff format --check .` and `git diff --check` passed.
+
 ### 2026-12-12, from Aby: WP03-B4 store master and product-list data
 
 - Aby confirmed that Abhay knows about the shared model/migration edits. Aby approved following the category/content pattern: required unique code (up to 5 characters), required name (up to 40), trimmed uppercase text, fixed code after creation, and no deletion while referenced.
