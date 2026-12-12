@@ -15,6 +15,12 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: WP07-B1 (bill calculation) and expiry warnings
+
+- [ ] **Your 90-day and 30-day expiry warnings are done.** `allocate()` now returns `short_expiry` (90 days, or the setting) and `urgent_expiry` (30 days). The 30 days is fixed in code. If it must be editable, add an `urgent_expiry_days` setting and tell Abhay.
+- [ ] **I added `round_to_whole_rupee()` to your shared file `pharmacy/common/money.py`** (BR-04). Pull before you edit that file.
+- [ ] **WP07-T1 (golden bill tests) can start.** Use `calculate_bill()` from `pharmacy/services/billing/calculator.py`. All 20 golden bills match in a manual check. WP07-B1 is ticked when your tests pass.
+
 ### 2026-12-12, from Abhay: WP05-B4 (batch edit, stock count, product transfer)
 
 - [ ] **MUST, before you write any document table (WP06, WP08, WP10):** follow the five "Document lines" rules in `AGENTS.md` section 8. In short: each line saves `batch_id` and `product_id` plus its own copy of batch number, expiry, MRP and rate, and never copies the product code or company. Without this, editing a batch would change old bills.
