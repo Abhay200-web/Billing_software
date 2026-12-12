@@ -74,6 +74,9 @@ The full text of each question is in `SRS.md` section 11.2. Each one has a defau
 | Q18 | Legacy duplicate modules: which behaviour is correct? | The copy the legacy forms call most | WP02, WP05 | Follow the newer copy of each duplicated module | 2026-12-10 |
 | Q19 | Does the shop sell to customers outside Kerala (IGST)? | IGST is stored with each tax code, but bills charge CGST and SGST, as the legacy program does | WP07-B1 | | |
 | Q20 | Is 12% GST still right for any product? Most medicines and medical items moved to 5% on 22 September 2025, but 273 legacy products still have 12% | Start with 0%, 5% and 18%. The shop can add 12% | Go-live (product entry) | | |
+| Q21 | Cancelling a bill from an earlier day: cancel it, or make a credit note as the old program did (with a password)? | Cancel it; any day | WP07-B3, WP08-B3 | | |
+| Q22 | Is a discount still given on a bill at the time of payment, as the old program allowed? | No discount at payment | WP09-B1 | | |
+| Q23 | Opening balances: on what date are old unpaid bills taken, and do they need a due date? | Not decided; needed before balances are built | Opening balances | | |
 
 ---
 

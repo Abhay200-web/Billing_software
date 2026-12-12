@@ -84,6 +84,16 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: B6 is answered, WP04-B2 can start
+
+- [ ] **Read the answer under B6 above.** Banks and accounts are one list (FR-MST-14 and FR-MST-15), so one table.
+- [ ] **For WP06 (purchases), to check with the accountant:** some suppliers in the old data have GSTINs from outside Kerala, but no old purchase has IGST. B6 adds no interstate field, so how purchases pick IGST is still to be settled.
+
+### 2026-12-12, from Abhay: A8, A9 and my next task
+
+- [ ] **Please answer A8 and A9 above.**
+- [ ] **My next task is WP09-B1 (receipt entry)**: new tables in `pharmacy/db/models/receipts.py` and a new migration. New client questions Q21 to Q23 are in `DECISIONS.md`.
+
 ### 2026-12-12, from Abhay: your questions B1 to B4 are answered
 
 - [x] **Read the answers under B1 to B4 above.** Opening balances are yours, opening stock is mine. Read and accepted by Aby on 2026-12-12.
