@@ -89,6 +89,9 @@ Only one developer edits these at a time. Before changing one, Aby tells Abhay i
 | `pharmacy/common/dates.py` | `parse_expiry("01-30")` gives the last day of that month; `format_expiry(date)` gives `01-30` for printing | Use them wherever an expiry is typed or printed |
 | `pharmacy/db/models/stock.py`, `pharmacy/services/stock/batches.py` | `Batch` (WP05-B1), `create_batch(...)`, `batches_for_product(...)` | Every purchase line makes its own batch; never merge batches. A batch starts with no stock. **Never change `batch.stock` or `product.stock` yourself**: only `post()` does |
 | `pharmacy/services/stock/posting.py` | `post(session, movements, reason, reference, date)` with `Movement(batch, change)` and `Reason` (WP05-B3) | The only way to change stock. Call it inside the document's `unit_of_work`; it does not commit. To cancel, post the opposite movements. Never edit or delete a `StockMovement` row |
+| `pharmacy/services/stock/batches.py` | `edit_batch`, `lock_batch`, `unlock_batch`, `split_batch` (WP05-B4) | Each one commits by itself: **never call them inside another `unit_of_work`**. A locked batch cannot be edited or split |
+| `pharmacy/services/stock/verification.py` | `count_stock(session, user, [BatchCount(batch_id, shown, counted)], date)`, `check_stock(session)` (WP05-B4) | A count corrects stock with the reason "Stock verification". It does not make Shortage or Excess documents. Tests can use `check_stock(session) == []` after posting |
+| `pharmacy/services/stock/transfer.py` | `transfer_product(...)`, `transfer_company_products(...)` (WP05-B4) | **The only way a product's code or company changes** |
 | `pharmacy/services/masters/taxes.py` | `tax_for_code(session, code)` returns `TaxRates(cgst, sgst, igst)` as `Decimal` percentages; also create, update, delete and search (WP03-B3) | Use it wherever a tax rate is needed (purchase, billing, returns). Save the rates on each line, so a later rate change never alters an old document |
 | `pharmacy/services/masters/companies.py`, `categories.py`, `contents.py` | Create, update, delete (blocked if used) and search for each master | Copy this pattern for the WP4 masters. `_code_name.py` holds the shared rules for a master that is only a code and a name |
 | `tests/core/conftest.py` | `user`, `company`, `details`, `product`, `logged` (reads the saved activity log), `product_stand_in` (a table that refers to the masters, for "cannot delete if used" tests) | Reuse them in every service test |
@@ -142,6 +145,12 @@ Dated news and to-dos are in `docs/HANDOFF.md`. When you finish something anothe
 - **WP02-B1 (settings):** the data folder the user picks on first run must be remembered **outside** the database, because the database file lives inside that folder. Agree the approach with Abhay before building it.
 - **WP02-B3 (money):** this module is the only place rounding happens (half-up, BR-03, BR-04). Everyone else depends on it, so build it early.
 - **WP01-T1:** starts after Abhay's WP01-B2 and WP01-B3 are merged. Build on the first-run helper from WP01-B2; do not rewrite it.
+- **Document lines (WP06, WP08, WP10, and billing). These are MUST rules, because a batch can be edited and a product can be transferred later:**
+  1. Every line table MUST have `batch_id` and `product_id` foreign keys wherever it is about a batch or a product.
+  2. Every line MUST also save its own copy of `batch_no`, `expiry_date`, `mrp` and the rate used, when the document is saved.
+  3. Showing, printing, editing or reporting an old document MUST read those four from the line, never from the batch.
+  4. A line MUST NOT copy the product code or the company. Join through `product_id`, so that old documents follow a product transfer.
+  5. Each of these needs a test: edit the batch after saving the document, and check that the document is unchanged.
 - **The store master is listed twice:** in WP03-B2 (Abhay) and in WP03-B4 (Aby). Abhay left it out of WP03-B2 and proposes that Aby builds it in WP03-B4. Confirm in chat.
 - **Opening stock and opening balances:** needed because the shop starts empty (Q9). The tasks are not in the tracker yet. Wait until both developers agree.
 

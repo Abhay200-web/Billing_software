@@ -15,6 +15,15 @@ News that the other developer must act on. Read this file **at the start of ever
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-12, from Abhay: WP05-B4 (batch edit, stock count, product transfer)
+
+- [ ] **MUST, before you write any document table (WP06, WP08, WP10):** follow the five "Document lines" rules in `AGENTS.md` section 8. In short: each line saves `batch_id` and `product_id` plus its own copy of batch number, expiry, MRP and rate, and never copies the product code or company. Without this, editing a batch would change old bills.
+- [ ] **MUST NOT change `batch.batch_no`, expiry, prices of a batch, or `product.code` / `product.company` in your own code.** Use `edit_batch()` and `transfer_product()`. They commit by themselves, so do not call them inside your `unit_of_work`.
+- [ ] **New migration `wp05_product_transfers`**, on top of `wp05_stock_movements`. Pull before you add a migration.
+- [ ] **WP08-B5 (excess and shortage):** a stock count does not create Shortage or Excess entries. Those stay your documents.
+- [ ] **`Reason.TRANSFER` was removed:** a product transfer does not move stock between batches.
+- [ ] **WP05-T1:** split and count now exist too, if you want cases for them.
+
 ### 2026-12-11, from Abhay: WP00-7 (golden test data)
 
 - [ ] **WP05-T1, WP07-T1 and WP09-T1 can use the data now.** `from tests.golden import read_golden`, then `read_golden("bills")`. The files and columns are explained in `tests/golden/__init__.py`.

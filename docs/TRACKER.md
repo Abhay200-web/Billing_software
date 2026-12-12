@@ -147,7 +147,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP05-B3** `Abhay`: Stock posting.
   - Do: `pharmacy/services/stock/posting.py`: `post(movements)` changes batch stock and product total in one transaction (BR-05). Used by purchase, sale, and return services.
   - Done when: a failed posting leaves stock unchanged (rollback test).
-- [ ] **WP05-B4** `Abhay`: Batch split, batch edit, verification, product transfer.
+- [x] **WP05-B4** `Abhay`: Batch split, batch edit, verification, product transfer.
   - Do: split a batch in two. Edit batch details (not locked). Stock verification (physical count against system). Product transfer with a log.
   - Done when: each action has a test and writes an activity log row.
 - [ ] **WP05-T1** `Aby`: Golden tests for stock.

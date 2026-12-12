@@ -64,10 +64,11 @@ NewApp/
 │   │   ├── numbering.py                   Document number counters (WP02-B2)
 │   │   ├── masters/                       products.py, companies.py, categories.py, contents.py, parties.py, stores.py, taxes.py, offers.py (WP3, WP4)
 │   │   ├── stock/
-│   │   │   ├── batches.py                 Create and list batches (WP05-B1)
+│   │   │   ├── batches.py                 Create, list, edit, lock and split batches (WP05-B1, B4)
 │   │   │   ├── allocation.py              FIFO batch allocation and expiry warning (WP05-B2)
 │   │   │   ├── posting.py                 Stock posting in one transaction (WP05-B3)
-│   │   │   └── verification.py            Batch split, batch edit, stock verification, product transfer (WP05-B4)
+│   │   │   ├── verification.py            Stock count and stock check (WP05-B4)
+│   │   │   └── transfer.py                Move products to another company (WP05-B4)
 │   │   ├── purchase/                      entry.py, returns.py, orders.py, payments.py (WP6)
 │   │   ├── billing/
 │   │   │   ├── calculator.py              Line and bill totals (WP07-B1)
