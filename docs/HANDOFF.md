@@ -61,13 +61,22 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 - Answer:
 
 **B5 (2026-12-12). WP04-B2 shared-file coordination: when can Aby start?** Aby plans to build supplier, salesman, doctor, bank and account masters. This will edit `pharmacy/db/models/masters.py`, extend `pharmacy/services/masters/parties.py` and add a migration. Please finish or coordinate any overlapping work first, then confirm the files are free, name the branch/commit Aby should pull and the latest migration head, and tell Aby when he can begin. WP04-B2 remains assigned to Aby; this request is for coordination, not reassignment.
-- Answer:
+- [x] Answer: Go ahead. Pull `develop` (`4cfd159` or newer): no open branch of Abhay's edits `masters.py` or `parties.py`. The head on `develop` is `wp04_customers`. `wp/07-bill-save-abhay` adds `wp07_bills` on top of it, so whoever merges second points their migration at the other one. (Abhay, 2026-12-12)
 
 ---
 
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-12, from Abhay: WP07-B2 (bill save) and WP05-B2
+
+- [ ] **New migration `wp07_bills`**, on top of `wp04_customers`. Pull before you add a migration.
+- [ ] **New file `pharmacy/db/models/billing.py`** (`Bill`, `BillLine`), added to `pharmacy/db/models/__init__.py`. I also added `ConfirmationNeeded` to your shared `pharmacy/common/errors.py`.
+- [ ] **To save a sale:** `save_bill(session, user, BillRequest(...))` in `pharmacy/services/billing/bills.py`. It commits by itself. `ConfirmationNeeded` means nothing was saved: ask, then call with `confirmed=True`.
+- [ ] **WP08 and WP09:** `Bill.is_settled` and `Bill.amount_received` are what receipts and notes must update. There is no cancelled flag yet: WP07-B3 adds it.
+- [ ] **A customer used on a bill cannot be deleted** (the foreign key does it).
+- [ ] WP05-B2 is ticked: your WP05-T1 tests pass. Thank you.
 
 ### 2026-12-12, from Abhay: WP14-B7 rules (backup reminder and retention)
 
