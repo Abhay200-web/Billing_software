@@ -84,6 +84,9 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 **B7 (2026-12-12). Will you take over WP04-B1 and WP04-B2 from Aby?** Aby requests that Abhay take responsibility for finishing both tasks: WP04-B1 customer service and its remaining balance/scope coordination, and WP04-B2 supplier, salesman, doctor, bank and account masters. Customer identity CRUD/search and tests already exist; salesman and doctor create/search prerequisites also exist. Please review and reuse that work, confirm whether you accept each task, and record the date below. If opening balances move into a separate task, please explicitly confirm who owns that task too. Update tracker ownership only after acceptance; neither task is marked complete by this request.
 - [x] Answer (Abhay, 2026-12-12): Yes, I take over both WP04-B1 and WP04-B2. Opening customer and supplier balances move out of WP04-B1 into a separate task that stays yours (as in B1 and A9). Its task ID is still to be agreed.
 
+**B8 (2026-12-12). WP06-B1 purchase prerequisites:** Aby has approved purchase-entry implementation. Please provide the merged supplier model/service interface from your WP04-B2 work and the migration head to build on; the latest fetched `develop` has no supplier model yet. Please also resolve the purchase IGST-selection question in your B6 handoff with Aby/the accountant, and confirm the written purchase discount/tax calculation and rounding rules before purchase totals are implemented. This is a prerequisite request, not a request to reassign WP06-B1.
+- Answer:
+
 ---
 
 ## For Aby
@@ -311,6 +314,11 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ---
 
 ## For Abhay
+
+### 2026-12-12, from Aby: WP06-B1 implementation approved; prerequisites pending
+
+- [ ] **Please answer B8 above:** purchase entry needs your supplier model/API and an agreed migration base, plus purchase tax/rounding rules including IGST selection.
+- Aby must announce the new `alembic/versions/` migration edits in chat before they begin (AGENTS.md section 3). No purchase model, migration or service has been added, and WP06-B1 remains open and assigned to Aby.
 
 ### 2026-12-12, from Aby: WP04-B3 route services and bill name correction
 
