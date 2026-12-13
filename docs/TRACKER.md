@@ -168,6 +168,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B1** `Aby`: Purchase entry.
   - Do: purchase header and line models. Saving posts stock through `posting.py` (WP05-B3). Migration `wp06_purchase`.
   - Done when: a purchase increases batch stock and product total.
+  - Status (2026-12-13): implemented on `wp/06-purchase-entry` using HANDOFF B12. Includes purchase models, migration `wp06_purchase` after `wp04_offers`, preview/save/read services, exact GST/discount calculations, stock posting, latest prices, snapshots and a separate yearly purchase counter chosen by Aby. All 77 purchase tests and all 799 full-suite tests passed; lint and formatting passed. Tax-exclusive rates and the Rs 1.00 mismatch limit remain provisional as authorized in B12. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
 - [ ] **WP06-B2** `Aby`: Purchase edit and cancel.
   - Do: edit at master and item level. Cancel reverses stock.
   - Done when: edit and cancel leave stock equal to the expected value in tests.

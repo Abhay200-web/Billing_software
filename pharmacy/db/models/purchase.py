@@ -1,0 +1,91 @@
+"""Purchase entry (WP06-B1). Historical prices and tax rates belong to each line."""
+
+from __future__ import annotations
+
+import datetime as dt
+from decimal import Decimal
+
+from sqlalchemy import ForeignKey, Numeric, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from pharmacy.db.base import Base, LocalDateTime, local_now
+from pharmacy.db.models.masters import Product, Supplier
+from pharmacy.db.models.stock import Batch
+
+
+def _money() -> Mapped[Decimal]:
+    return mapped_column(Numeric(12, 2), default=Decimal("0.00"))
+
+
+class Purchase(Base):
+    __tablename__ = "purchase_headers"
+    __table_args__ = (UniqueConstraint("financial_year", "number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    financial_year: Mapped[int]
+    number: Mapped[int]
+    entry_date: Mapped[dt.date] = mapped_column(index=True)
+    invoice_number: Mapped[str] = mapped_column(String(15))
+    invoice_date: Mapped[dt.date]
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id"), index=True)
+    supplier_name: Mapped[str] = mapped_column(String(50))
+    supplier_gstin: Mapped[str] = mapped_column(Text)
+    tax_mode: Mapped[str] = mapped_column(String(10))
+    gross: Mapped[Decimal] = _money()
+    discount: Mapped[Decimal] = _money()
+    taxable: Mapped[Decimal] = _money()
+    cgst: Mapped[Decimal] = _money()
+    sgst: Mapped[Decimal] = _money()
+    igst: Mapped[Decimal] = _money()
+    other_charges: Mapped[Decimal] = _money()
+    calculated_total: Mapped[Decimal] = _money()
+    supplier_invoice_total: Mapped[Decimal] = _money()
+    rounding: Mapped[Decimal] = _money()
+    net: Mapped[Decimal] = _money()
+    created_at: Mapped[dt.datetime] = mapped_column(LocalDateTime, default=local_now)
+
+    supplier: Mapped[Supplier] = relationship()
+    lines: Mapped[list[PurchaseLine]] = relationship(
+        cascade="all, delete-orphan", order_by="PurchaseLine.line_no"
+    )
+
+
+class PurchaseLine(Base):
+    __tablename__ = "purchase_lines"
+    __table_args__ = (UniqueConstraint("purchase_id", "line_no"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    purchase_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase_headers.id", ondelete="CASCADE"), index=True
+    )
+    line_no: Mapped[int]
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("batches.id"), index=True)
+    batch_no: Mapped[str] = mapped_column(String(15))
+    expiry_date: Mapped[dt.date | None]
+    quantity: Mapped[int]
+    free_quantity: Mapped[int]
+    mrp: Mapped[Decimal] = _money()
+    purchase_rate: Mapped[Decimal] = _money()
+    sales_rate: Mapped[Decimal] = _money()
+    ptr: Mapped[Decimal] = _money()
+    mrp_changed: Mapped[bool]
+    purchase_rate_changed: Mapped[bool]
+    sales_rate_changed: Mapped[bool]
+    ptr_changed: Mapped[bool]
+    discount_kind: Mapped[str] = mapped_column(String(10))
+    discount_value: Mapped[Decimal] = _money()
+    tax_code: Mapped[str] = mapped_column(String(5))
+    cgst_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    sgst_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    igst_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    gross: Mapped[Decimal] = _money()
+    discount: Mapped[Decimal] = _money()
+    taxable: Mapped[Decimal] = _money()
+    cgst: Mapped[Decimal] = _money()
+    sgst: Mapped[Decimal] = _money()
+    igst: Mapped[Decimal] = _money()
+    total: Mapped[Decimal] = _money()
+
+    product: Mapped[Product] = relationship()
+    batch: Mapped[Batch] = relationship()
