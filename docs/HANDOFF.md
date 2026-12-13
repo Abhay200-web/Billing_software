@@ -146,6 +146,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: WP07-B5 (bill print data)
+
+- [ ] **WP16-B2 is needed:** bill print data is built (`pharmacy/services/billing/printing.py`) except the amount in words. Please build `rupees_in_words(amount: Decimal) -> str` in `pharmacy/common/rupees.py`, as the tracker says, when you can. The old bill prints it for the rounded net amount, followed by "Only".
+- No migration and no shared model changed, so this does not clash with your WP06-B2 migration.
+
 ### 2026-12-13, from Abhay: WP07-B4 (search)
 
 - No migration and nothing for you to change. New `services/billing/search.py`. It reads your `PurchaseLine` to show which supplier a batch came from, so tell me if WP06-B2 changes how a batch and its purchase line are linked.
