@@ -122,6 +122,28 @@ def save_bill(
     return bill
 
 
+def dummy_bill(
+    session: Session, request: BillRequest, *, today: dt.date | None = None
+) -> Bill:
+    """Work out a training bill and keep nothing (FR-BIL-16).
+
+    The batches, rates, taxes and totals are those of a real bill, but no stock,
+    number, money owed or log is saved. The bill returned has no id and its
+    number is 0. Whatever prints it must mark it NOT A BILL.
+
+    It undoes everything in the session, so call it with nothing waiting to be
+    saved.
+    """
+    _check_request(request)
+    expiry_day = max(request.bill_date, today or dt.date.today())
+    bill = Bill(number=0, financial_year=financial_year(request.bill_date))
+    try:
+        _fill(session, bill, request, expiry_day, True, _Previous())
+    finally:
+        session.rollback()
+    return bill
+
+
 def edit_bill(
     session: Session,
     user: User,
