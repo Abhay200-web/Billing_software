@@ -50,6 +50,9 @@ A tick on an Answer line means Aby has replied. It does not mean the feature is 
 **A9 (2026-12-12). Which task IDs do we use for opening stock entry and opening balances?** They are not in the tracker yet (B1). Should balances also come out of WP04-B1, so it can be ticked?
 - [x] Answer: Aby prefers moving opening customer and supplier balances into a separate task assigned to Aby, leaving WP04-B1 for customer master details. Confirmed by Aby on 2026-12-12. Abhay and Aby still need to agree the tracker scope change and unused task IDs for opening balances and Abhay's opening-stock entry. This reply does not itself change the tracker scope or mark WP04-B1 complete. Opening-date and due-date rules remain undecided.
 
+**A10 (2026-12-13). Do you agree with the rules marked NEW in `docs/TEAM_RULES.md`?** Say which ones you would change.
+- Answer:
+
 ### Questions for Abhay (from Aby)
 
 See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abhay's shared bill counter and yearly restart proposal on 2026-12-12 (D19). Client/accountant confirmation remains pending.
@@ -86,6 +89,12 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-13, from Abhay: one rules file for both of us
+
+- [ ] **Read `docs/TEAM_RULES.md` and answer A10 above.**
+- [ ] **Your WP04-B3 merge damaged `TRACKER.md`:** the task's ID, Do and Done when lines are gone. Please restore them.
+- [ ] **WP04-B4:** tell me before you edit `masters.py` or add a migration. My WP04-B2 changes both.
 
 ### 2026-12-12, from Abhay: I take over WP04-B1 and WP04-B2
 
