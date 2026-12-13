@@ -212,6 +212,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP07-B5** `Abhay`: Print data for bills.
   - Do: build the data for the GST invoice, simple bill, and copies (FR-BIL-17). Amount in words uses `rupees_in_words` from WP16-B2 (agree the function signature with Aby first). Bill format settings (FR-BIL-19).
   - Done when: print data for one bill has all the fields of the legacy printout.
+  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Waiting: amount in words (WP16-B2) and bill format settings (FR-BIL-19; the old screen does nothing, to be agreed). Credit and debit note lines come with WP08.
 - [ ] **WP07-T1** `Aby`: Golden bill tests.
   - Do: take 20 real legacy bills (anonymised) and recreate them in tests. Check every line, tax, and total.
   - Done when: all 20 pass.

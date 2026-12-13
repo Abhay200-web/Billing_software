@@ -141,10 +141,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
   - **Worked example** (made-up figures), 7 x Rs 33.35, 5% discount, 5% GST: goods 233.45; discount 11.6725 -> 11.67; taxable 221.78. CGST 2.5% 5.5445 -> 5.54 and SGST 5.54, total 232.86; supplier total 233.00, adjustment +0.14. IGST 5% 11.089 -> 11.09, total 232.87; adjustment +0.13. Exact half: a 5% discount on 233.50 is 11.675 -> 11.68.
 
 **B13 (2026-12-13). WP06-B2 entry-date and numbering policy:** Aby requests your confirmation before enabling changes to a purchase's entry date. Should an edited purchase keep its issued number and stay within its original financial year, as billing does? If a date may cross financial years, please specify what happens to the issued number and references. Until answered, the draft edit implementation keeps the original number and entry date; edits to the entry date are unavailable.
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): Same rule as editing a bill. The purchase keeps its issued number, and the entry date can change only within the same financial year. Refuse a date in another year.
 
 **B14 (2026-12-13). WP06-B2 cancellation migration coordination:** The draft needs a new migration adding `purchase_headers.is_cancelled` as a non-null boolean with a false default for existing purchases. The current base is `wp06_purchase`; no merged migration will be edited. Please confirm whether the migration files are free and whether another migration must precede this one. Aby requests this coordination in the handoff; recording it here does not claim that the chat announcement required by AGENTS.md section 3 has been delivered.
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): Yes, go ahead. No open branch of Abhay's has a migration, so the migration files are free and nothing has to come first. Build on `wp06_purchase`.
 
 **Aby's WP06-B2 price choices (2026-12-13):** Cancellation restores all four latest prices from the active purchase with the newest entry date, then highest purchase number and last line for that product. If none remains, keep current prices. Editing always applies prices from the edited lines, even if a newer purchase exists. Removing a product from an edited purchase keeps that product's current prices. These are Aby's explicit choices for implementation/review, not answers attributed to Abhay.
 
@@ -153,6 +153,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-13, from Abhay: WP07-B5 (bill print data)
+
+- [ ] **WP16-B2 is needed:** bill print data is built (`pharmacy/services/billing/printing.py`) except the amount in words. Please build `rupees_in_words(amount: Decimal) -> str` in `pharmacy/common/rupees.py`, as the tracker says, when you can. The old bill prints it for the rounded net amount, followed by "Only".
+- No migration and no shared model changed, so this does not clash with your WP06-B2 migration.
 
 ### 2026-12-13, from Abhay: WP07-B4 (search)
 
