@@ -6,7 +6,7 @@ Read this file first, every session. It is for **Codex**, which **Aby (Developer
 
 - You are working with **Aby (Developer 2)**. Work **only on tasks marked `Aby`** (or `Both`) in `docs/TRACKER.md`.
 - Read, in this order:
-  1. this file,
+  1. this file, then `docs/TEAM_RULES.md` (the short do and do not list for both developers),
   2. `docs/HANDOFF.md`, section **"For Aby"**: news and to-dos from Abhay. Do the open items that belong to the current task, and tell Aby about the rest,
   3. `CLAUDE.md`: every rule there applies to you too. Where it says "Claude", read "you".
   4. `docs/TRACKER.md`: the tasks, and who owns each one,
