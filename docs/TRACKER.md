@@ -207,6 +207,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP07-B4** `Abhay`: Search services.
   - Do: item search by code or name, and by company, supplier, or salesman. Bill and receipt search. Dummy bill (FR-BIL-16) that does not touch stock.
   - Done when: search returns expected rows in tests.
+  - Status (2026-12-13): item, batch, bill and receipt search and the dummy bill built and tested. Not built: item search by salesman; the old item search has nothing like it, so what it should show is to be agreed.
 - [ ] **WP07-B5** `Abhay`: Print data for bills.
   - Do: build the data for the GST invoice, simple bill, and copies (FR-BIL-17). Amount in words uses `rupees_in_words` from WP16-B2 (agree the function signature with Aby first). Bill format settings (FR-BIL-19).
   - Done when: print data for one bill has all the fields of the legacy printout.
