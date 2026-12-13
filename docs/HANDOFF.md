@@ -51,7 +51,7 @@ A tick on an Answer line means Aby has replied. It does not mean the feature is 
 - [x] Answer: Aby prefers moving opening customer and supplier balances into a separate task assigned to Aby, leaving WP04-B1 for customer master details. Confirmed by Aby on 2026-12-12. Abhay and Aby still need to agree the tracker scope change and unused task IDs for opening balances and Abhay's opening-stock entry. This reply does not itself change the tracker scope or mark WP04-B1 complete. Opening-date and due-date rules remain undecided.
 
 **A10 (2026-12-13). Do you agree with the rules marked NEW in `docs/TEAM_RULES.md`?** Say which ones you would change.
-- Answer:
+- [x] Answer: Yes. Aby agrees with all proposed rules marked NEW in `docs/TEAM_RULES.md`. Confirmed by Aby on 2026-12-13.
 
 ### Questions for Abhay (from Aby)
 
@@ -84,6 +84,18 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 **B7 (2026-12-12). Will you take over WP04-B1 and WP04-B2 from Aby?** Aby requests that Abhay take responsibility for finishing both tasks: WP04-B1 customer service and its remaining balance/scope coordination, and WP04-B2 supplier, salesman, doctor, bank and account masters. Customer identity CRUD/search and tests already exist; salesman and doctor create/search prerequisites also exist. Please review and reuse that work, confirm whether you accept each task, and record the date below. If opening balances move into a separate task, please explicitly confirm who owns that task too. Update tracker ownership only after acceptance; neither task is marked complete by this request.
 - [x] Answer (Abhay, 2026-12-12): Yes, I take over both WP04-B1 and WP04-B2. Opening customer and supplier balances move out of WP04-B1 into a separate task that stays yours (as in B1 and A9). Its task ID is still to be agreed.
 
+**B8 (2026-12-12). WP06-B1 purchase prerequisites:** Aby has approved purchase-entry implementation. Please provide the merged supplier model/service interface from your WP04-B2 work and the migration head to build on; the latest fetched `develop` has no supplier model yet. Please also resolve the purchase IGST-selection question in your B6 handoff with Aby/the accountant, and confirm the written purchase discount/tax calculation and rounding rules before purchase totals are implemented. This is a prerequisite request, not a request to reassign WP06-B1.
+- Answer:
+
+**B9 (2026-12-13). WP04-B4 shared-file coordination:** Aby is ready to start free offers and plans to edit `pharmacy/db/models/masters.py`, register the model if needed, and add a migration. Are these files free from your WP04-B2 work? Please confirm the branch/commit Aby should pull and the latest migration head before he begins. Record your reply below. This request does not itself confirm that the files are free.
+- Answer:
+
+**B10 (2026-12-13). D5 backup retention:** Aby approves keeping the latest 12 Google Drive backups, configurable in Settings. Do you agree, so the joint decision can be closed?
+- Answer:
+
+**B11 (2026-12-13). D13 legacy reference setup:** Aby confirms he does not have the legacy VB6 source on his PC. Please help provide and set up a read-only reference copy containing the source files (`.frm`, `.bas`, `.cls`, `.vbp`), excluding `.MDB` files and client data. Share it privately outside Git, confirm where Aby should keep it, and confirm whether your own read-only copy is ready. D13 remains open until the copies are available and verified.
+- Answer:
+
 ---
 
 ## For Aby
@@ -92,8 +104,8 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 ### 2026-12-13, from Abhay: one rules file for both of us
 
-- [ ] **Read `docs/TEAM_RULES.md` and answer A10 above.**
-- [ ] **Your WP04-B3 merge damaged `TRACKER.md`:** the task's ID, Do and Done when lines are gone. Please restore them.
+- [x] **Read `docs/TEAM_RULES.md` and answer A10 above.** Read and answered; verified 2026-12-13. Aby's agreement is recorded under A10.
+- [x] **Your WP04-B3 merge damaged `TRACKER.md`:** the task's ID, Do and Done when lines are gone. Please restore them. Restored in `2a9b78f`; verified on the current branch on 2026-12-13. The task checkbox remains open pending its completion gates.
 - [ ] **WP04-B4:** tell me before you edit `masters.py` or add a migration. My WP04-B2 changes both.
 
 ### 2026-12-12, from Abhay: I take over WP04-B1 and WP04-B2
@@ -311,6 +323,28 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ---
 
 ## For Abhay
+
+### 2026-12-13, from Aby: help needed with D13 legacy source
+
+- Please answer B11 and help Aby obtain and set up the read-only legacy source reference. Aby confirms he has no copy. Exclude `.MDB` files and client data; do not commit legacy files to Git. No reference files have been copied or changed.
+
+### 2026-12-13, from Aby: D7 approved; Aby's D5 agreement recorded
+
+- Aby approved D7: a PyInstaller bundle wrapped with Inno Setup. The answer is recorded in `DECISIONS.md`; this does not resolve the separate D11 licence check or authorize package changes.
+- Aby also approved D5: retain the latest 12 Google Drive backups, configurable in Settings. Please confirm under B10 so the joint decision can be closed. No backup or installer code changed.
+
+### 2026-12-13, from Aby: WP07-T1 golden bill tests ready for review
+
+- Branch `wp/07-golden-bills`: new `tests/core/billing/test_golden_bills.py` replays all 20 anonymised bills through `calculate_bill()`, covering all 39 lines. The CSV fixtures and application code are unchanged.
+- The CSVs supply inputs, net amounts and rounding; fixed expected line amounts were calculated separately from BR-03/D17. Tests compare gross, line discount, taxable, CGST, SGST, tax and total on each line, plus zero item/bill discounts, bill aggregates, original rounding and original net amounts. A coverage case checks that no bill or line is omitted or duplicated.
+- Includes the fixture's 5%, 12% and 18% GST, 15% discounts, free lines and positive/negative rounding. Existing calculator unit tests cover separate item discounts, bill discounts and other synthetic boundaries; these replays do not claim those are legacy examples.
+- Local validation: all 21 new cases and all 668 full-suite cases passed; `ruff check .` and `ruff format --check .` passed. Temporary in-memory faults (ignored line discounts, charged free lines, omitted SGST and half-even whole-rupee rounding) were each caught by the new replays. No faults were written to application files.
+- GitHub CI, review and merge remain pending. Please review the fixed expectations and use these results for your WP07-B1 completion condition; Aby has not ticked your task or WP07-T1.
+
+### 2026-12-12, from Aby: WP06-B1 implementation approved; prerequisites pending
+
+- [ ] **Please answer B8 above:** purchase entry needs your supplier model/API and an agreed migration base, plus purchase tax/rounding rules including IGST selection.
+- Aby must announce the new `alembic/versions/` migration edits in chat before they begin (AGENTS.md section 3). No purchase model, migration or service has been added, and WP06-B1 remains open and assigned to Aby.
 
 ### 2026-12-12, from Aby: WP04-B3 route services and bill name correction
 
