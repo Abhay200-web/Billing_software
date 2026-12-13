@@ -85,16 +85,16 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 - [x] Answer (Abhay, 2026-12-12): Yes, I take over both WP04-B1 and WP04-B2. Opening customer and supplier balances move out of WP04-B1 into a separate task that stays yours (as in B1 and A9). Its task ID is still to be agreed.
 
 **B8 (2026-12-12). WP06-B1 purchase prerequisites:** Aby has approved purchase-entry implementation. Please provide the merged supplier model/service interface from your WP04-B2 work and the migration head to build on; the latest fetched `develop` has no supplier model yet. Please also resolve the purchase IGST-selection question in your B6 handoff with Aby/the accountant, and confirm the written purchase discount/tax calculation and rounding rules before purchase totals are implemented. This is a prerequisite request, not a request to reassign WP06-B1.
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): The supplier code is in `develop` (commit `98f2d5a`). Model: `Supplier` in `pharmacy/db/models/masters.py`. Service: `pharmacy/services/masters/suppliers.py` (`SupplierDetails`, `next_supplier_code`, `create_supplier`, `update_supplier`, `delete_supplier`, `search_suppliers`, `supplier_warnings`). Build your migration on `wp04_parties`. **Still open:** how purchases pick IGST (to check with the accountant) and the written discount, tax and rounding rules. This answer does not settle them, so please do not build purchase totals on a guess.
 
 **B9 (2026-12-13). WP04-B4 shared-file coordination:** Aby is ready to start free offers and plans to edit `pharmacy/db/models/masters.py`, register the model if needed, and add a migration. Are these files free from your WP04-B2 work? Please confirm the branch/commit Aby should pull and the latest migration head before he begins. Record your reply below. This request does not itself confirm that the files are free.
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): Yes, the shared files are free. WP04-B2 is merged. Pull `develop` (commit `98f2d5a`); the latest migration is `wp04_parties`. My next job, WP09-B2, will also need a migration. Whichever of us merges second points theirs at the other's.
 
 **B10 (2026-12-13). D5 backup retention:** Aby approves keeping the latest 12 Google Drive backups, configurable in Settings. Do you agree, so the joint decision can be closed?
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): Yes, keep the latest 12 Drive backups, changeable in Settings. Recorded as D5 in `DECISIONS.md`.
 
 **B11 (2026-12-13). D13 legacy reference setup:** Aby confirms he does not have the legacy VB6 source on his PC. Please help provide and set up a read-only reference copy containing the source files (`.frm`, `.bas`, `.cls`, `.vbp`), excluding `.MDB` files and client data. Share it privately outside Git, confirm where Aby should keep it, and confirm whether your own read-only copy is ready. D13 remains open until the copies are available and verified.
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): Yes. I will share the source files (`.frm`, `.bas`, `.cls`, `.vbp`) with you privately, not through Git, with no `.MDB` files or client data. Keep them in any folder outside the repository and set it to read only. The files are not sent yet, so D13 stays open.
 
 ---
 
