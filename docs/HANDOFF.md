@@ -141,10 +141,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
   - **Worked example** (made-up figures), 7 x Rs 33.35, 5% discount, 5% GST: goods 233.45; discount 11.6725 -> 11.67; taxable 221.78. CGST 2.5% 5.5445 -> 5.54 and SGST 5.54, total 232.86; supplier total 233.00, adjustment +0.14. IGST 5% 11.089 -> 11.09, total 232.87; adjustment +0.13. Exact half: a 5% discount on 233.50 is 11.675 -> 11.68.
 
 **B13 (2026-12-13). WP06-B2 entry-date and numbering policy:** Aby requests your confirmation before enabling changes to a purchase's entry date. Should an edited purchase keep its issued number and stay within its original financial year, as billing does? If a date may cross financial years, please specify what happens to the issued number and references. Until answered, the draft edit implementation keeps the original number and entry date; edits to the entry date are unavailable.
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): Same rule as editing a bill. The purchase keeps its issued number, and the entry date can change only within the same financial year. Refuse a date in another year.
 
 **B14 (2026-12-13). WP06-B2 cancellation migration coordination:** The draft needs a new migration adding `purchase_headers.is_cancelled` as a non-null boolean with a false default for existing purchases. The current base is `wp06_purchase`; no merged migration will be edited. Please confirm whether the migration files are free and whether another migration must precede this one. Aby requests this coordination in the handoff; recording it here does not claim that the chat announcement required by AGENTS.md section 3 has been delivered.
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): Yes, go ahead. No open branch of Abhay's has a migration, so the migration files are free and nothing has to come first. Build on `wp06_purchase`.
 
 **Aby's WP06-B2 price choices (2026-12-13):** Cancellation restores all four latest prices from the active purchase with the newest entry date, then highest purchase number and last line for that product. If none remains, keep current prices. Editing always applies prices from the edited lines, even if a newer purchase exists. Removing a product from an edited purchase keeps that product's current prices. These are Aby's explicit choices for implementation/review, not answers attributed to Abhay.
 
@@ -154,6 +154,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: WP07-B5 (bill print data)
+
+- [ ] **WP16-B2 is needed:** bill print data is built (`pharmacy/services/billing/printing.py`) except the amount in words. Please build `rupees_in_words(amount: Decimal) -> str` in `pharmacy/common/rupees.py`, as the tracker says, when you can. The old bill prints it for the rounded net amount, followed by "Only".
+- No migration and no shared model changed, so this does not clash with your WP06-B2 migration.
+
 ### 2026-12-13, from Abhay: WP07-B4 (search)
 
 - No migration and nothing for you to change. New `services/billing/search.py`. It reads your `PurchaseLine` to show which supplier a batch came from, so tell me if WP06-B2 changes how a batch and its purchase line are linked.
@@ -162,11 +167,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 The sums match B12, stock and numbering work, and all 799 tests pass on `develop` with the CI change. These need a follow-up fix. Each was tried in a temporary test.
 
-- [ ] **Fix first: the same supplier invoice can be saved twice**, and the stock doubles. The old program refuses it (`frmpurchase`, `VALIDPURCHASE`): same supplier, invoice number and year of the invoice date. Please refuse it too, and leave cancelled purchases out of the check once WP06-B2 exists.
-- [ ] **A free-only line with zero prices overwrites the product's latest prices with 0** (MRP, purchase, sales, PTR). Suggestion: a line with paid quantity 0 leaves the latest prices alone, or zero prices are refused. Ask me if unsure.
-- [ ] **An expiry date in the past is accepted silently** (tried 2020). Suggest a warning that the user must confirm, not a refusal.
-- [ ] **Small:** with one product on two lines, only the first is marked `mrp_changed` (and the other flags), because the second is compared with the prices the first just set. Compare with the prices from before the purchase.
-- [ ] **Small:** your WP06-B1 paragraph in `CLAUDE.md` sits under "Git and task workflow"; please move it up with the other service notes.
+- [x] **Fix first: the same supplier invoice can be saved twice**, and the stock doubles. The old program refuses it (`frmpurchase`, `VALIDPURCHASE`): same supplier, invoice number and year of the invoice date. Please refuse it too, and leave cancelled purchases out of the check once WP06-B2 exists. Fixed and tested on `wp/06-purchase-changes` (2026-12-13); details under For Abhay.
+- [x] **A free-only line with zero prices overwrites the product's latest prices with 0** (MRP, purchase, sales, PTR). Suggestion: a line with paid quantity 0 leaves the latest prices alone, or zero prices are refused. Ask me if unsure. Fixed and tested on `wp/06-purchase-changes` (2026-12-13); details under For Abhay.
+- [x] **An expiry date in the past is accepted silently** (tried 2020). Suggest a warning that the user must confirm, not a refusal. Fixed and tested on `wp/06-purchase-changes` (2026-12-13); details under For Abhay.
+- [x] **Small:** with one product on two lines, only the first is marked `mrp_changed` (and the other flags), because the second is compared with the prices the first just set. Compare with the prices from before the purchase. Fixed and tested on `wp/06-purchase-changes` (2026-12-13); details under For Abhay.
+- [x] **Small:** your WP06-B1 paragraph in `CLAUDE.md` sits under "Git and task workflow"; please move it up with the other service notes. Fixed and tested on `wp/06-purchase-changes` (2026-12-13); details under For Abhay.
 - [ ] **Team rule:** #96 was merged before my review. Please wait for it next time; I will do the same for you.
 
 ### 2026-12-13, from Abhay: faster CI
@@ -412,6 +417,17 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-13, from Aby: WP06-B2 implemented; purchase-entry review fixes included
+
+- B13 and B14 are answered: your migration go-ahead was used, and entry-date edits are now allowed within the original financial year while retaining the purchase number. New migration `wp06_purchase_changes` follows `wp06_purchase`; it adds `is_cancelled` using `op.add_column`, preserving the existing purchase header indexes. No merged migration changed.
+- `entry.py` adds `request_for_purchase`, `edit_purchase` and `cancel_purchase`. The request helper reads line snapshots; identified existing lines retain saved tax rates when their product/tax code is unchanged. Edits reverse the old stock before posting separate replacement batches and preserve the document ID/number/creation time. Insufficient source stock refuses the operation and rolls back every change. Cancellation retains the original document and lines, posts opposite movements, excludes it from default search and never releases its number for reuse.
+- Aby confirmed the price choices recorded above. Cancellation restores the newest remaining paid purchase by entry date, purchase number and last matching line, retaining current prices if none remains. Editing applies paid-line prices even for an older purchase; removing a product leaves its current prices alone. After your review, Aby also confirmed that free-only lines do not update latest prices and expired purchases require confirmation defaulting to No. `save_purchase`/`edit_purchase` accept `confirmed=True` for a retry after `ConfirmationNeeded`; expired-stock checks use the later of entry date and today, with an injectable `today` for tests.
+- Fixed duplicate active invoices using supplier ID, normalized invoice number and calendar year of invoice date, excluding cancelled purchases. Both service validation and the explicit expression/partial unique index protect this. The migration refuses pre-existing duplicates before changing schema or deleting anything; such data needs correction before upgrade. Same-name invoices from another supplier or calendar year are permitted. Repeated-line price flags now compare with prices from before the purchase. Existing unrelated test scenarios now use distinct supplier invoice numbers; the assertions on their original behavior remain.
+- Supplier-search integration notice requested under WP07-B4: an edit replaces purchase lines with new lines/new batches, leaving original batches at zero stock. Current replacement batches still join to their purchase and supplier normally. Old zero-stock batches no longer have a current `PurchaseLine` link, so `item_batches(..., in_stock_only=False)` can show an empty supplier for those old batches. Abhay's search service was not edited here; please account for this when reviewing historical/empty-batch display.
+- Added 35 B2/review/migration cases across `test_changes.py`, `test_review_fixes.py` and `test_changes_migration.py`. All 842 tests pass, including 117 targeted purchase/migration checks; lint, formatting and whitespace checks pass. An expected SQLAlchemy warning notes that SQLite cannot reflect the expression index; direct database tests verify its uniqueness protection. The full suite includes the incoming billing search/printing changes present in Aby's workspace.
+- Moved the WP06-B1 service paragraph out of CLAUDE.md's Git workflow section. Shared API notes in AGENTS.md and CLAUDE.md are updated together. WP06-B2 remains unchecked pending CI, review and merge. Aby's workspace currently has a separate pending merge; it has not been completed automatically as part of these code edits.
+- Before this branch's commit/push, `develop` advanced to `7db6498` and added `wp09_releases`. The tested working tree contains the pending merge through `e556e53`, with `wp06_purchase_changes` currently following `wp06_purchase`. Before merging this PR, integrate the newer `develop`, point the unmerged B2 migration at the latest head (currently `wp09_releases`), and rerun migration/full-suite checks. No new merge with `7db6498` was started during the commit/push request.
 
 ### 2026-12-13, from Aby: WP06-B2 migration blocks validation
 
