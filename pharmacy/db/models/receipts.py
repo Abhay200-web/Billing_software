@@ -66,3 +66,17 @@ class ReceiptBill(Base):
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
 
     bill: Mapped[Bill] = relationship()
+
+
+class CustomerRelease(Base):
+    """One permission to bill a customer who has old unpaid bills (FR-REC-04,
+    legacy RELEASE). Rows are kept after the permission is used."""
+
+    __tablename__ = "customer_releases"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), index=True)
+    released_on: Mapped[dt.date] = mapped_column(index=True)
+    released_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+
+    customer: Mapped[Customer] = relationship()

@@ -6,7 +6,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "wp06_purchase_changes"
-down_revision: str | Sequence[str] | None = "wp06_purchase"
+down_revision: str | Sequence[str] | None = "wp09_releases"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

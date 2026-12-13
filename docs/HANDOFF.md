@@ -154,6 +154,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: WP09-B4 (release list, overdue warning)
+
+- [ ] **New migration `wp09_releases`** after `wp06_purchase` (adds `customers.credit_days` and table `customer_releases`; edits `models/masters.py` and `models/receipts.py`). Your WP06-B2 migration is also planned after `wp06_purchase`: whichever merges second points `down_revision` at the other one.
+- `CustomerDetails` now has `credit_days` and no `released`. The customer screen (WP04-F1) releases through `services/receipts/release.py`.
+- Saving a bill can now raise `ConfirmationNeeded` for an old unpaid bill, as it does for short expiry.
+
 ### 2026-12-13, from Abhay: WP07-B5 (bill print data)
 
 - [ ] **WP16-B2 is needed:** bill print data is built (`pharmacy/services/billing/printing.py`) except the amount in words. Please build `rupees_in_words(amount: Decimal) -> str` in `pharmacy/common/rupees.py`, as the tracker says, when you can. The old bill prints it for the rounded net amount, followed by "Only".
@@ -418,9 +424,15 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-13, from Aby: fixed WP06-B2 multiple migration heads
+
+- CI's `Multiple head revisions` failure came from `wp06_purchase_changes` and the newer `wp09_releases` both following `wp06_purchase`. With Aby's explicit approval, the task branch now integrates `develop` at `7db6498`, and the unmerged purchase migration follows `wp09_releases`. The chain is `wp06_purchase -> wp09_releases -> wp06_purchase_changes`. The merged release migration was not edited.
+- `alembic heads` now returns only `wp06_purchase_changes`. All 117 targeted purchase/migration checks and all 846 full-suite tests pass; lint, formatting and whitespace checks pass. Existing one-head, schema-match and downgrade/upgrade guard tests are unchanged. No real database was upgraded during validation.
+- The original pre-merge migration-chain warning below is resolved by this fix. GitHub CI still needs to confirm the pushed revision; WP06-B2 remains unchecked pending CI, review and merge.
+
 ### 2026-12-13, from Aby: WP06-B2 implemented; purchase-entry review fixes included
 
-- B13 and B14 are answered: your migration go-ahead was used, and entry-date edits are now allowed within the original financial year while retaining the purchase number. New migration `wp06_purchase_changes` follows `wp06_purchase`; it adds `is_cancelled` using `op.add_column`, preserving the existing purchase header indexes. No merged migration changed.
+- B13 and B14 are answered: your migration go-ahead was used, and entry-date edits are now allowed within the original financial year while retaining the purchase number. New migration `wp06_purchase_changes` now follows `wp09_releases` after the migration-chain fix above; it adds `is_cancelled` using `op.add_column`, preserving the existing purchase header indexes. No merged migration changed.
 - `entry.py` adds `request_for_purchase`, `edit_purchase` and `cancel_purchase`. The request helper reads line snapshots; identified existing lines retain saved tax rates when their product/tax code is unchanged. Edits reverse the old stock before posting separate replacement batches and preserve the document ID/number/creation time. Insufficient source stock refuses the operation and rolls back every change. Cancellation retains the original document and lines, posts opposite movements, excludes it from default search and never releases its number for reuse.
 - Aby confirmed the price choices recorded above. Cancellation restores the newest remaining paid purchase by entry date, purchase number and last matching line, retaining current prices if none remains. Editing applies paid-line prices even for an older purchase; removing a product leaves its current prices alone. After your review, Aby also confirmed that free-only lines do not update latest prices and expired purchases require confirmation defaulting to No. `save_purchase`/`edit_purchase` accept `confirmed=True` for a retry after `ConfirmationNeeded`; expired-stock checks use the later of entry date and today, with an injectable `today` for tests.
 - Fixed duplicate active invoices using supplier ID, normalized invoice number and calendar year of invoice date, excluding cancelled purchases. Both service validation and the explicit expression/partial unique index protect this. The migration refuses pre-existing duplicates before changing schema or deleting anything; such data needs correction before upgrade. Same-name invoices from another supplier or calendar year are permitted. Repeated-line price flags now compare with prices from before the purchase. Existing unrelated test scenarios now use distinct supplier invoice numbers; the assertions on their original behavior remain.

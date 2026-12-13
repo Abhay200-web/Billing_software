@@ -172,7 +172,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B2** `Aby`: Purchase edit and cancel.
   - Do: edit at master and item level. Cancel reverses stock.
   - Done when: edit and cancel leave stock equal to the expected value in tests.
-  - Status (2026-12-13): implemented on `wp/06-purchase-changes` after B13/B14 clearance. Adds cancellation migration, transactional edit/cancel, same-financial-year date edits, snapshot-based edit requests and the agreed price handling. Also addresses the WP06-B1 review: duplicate active supplier invoices, free-only prices, confirmed expiry warnings and repeated-line flags. All 842 tests, lint and formatting pass; CI, Abhay's review and merge remain pending. Checkbox stays open.
+  - Status (2026-12-13): implemented on `wp/06-purchase-changes` after B13/B14 clearance. Adds cancellation migration, transactional edit/cancel, same-financial-year date edits, snapshot-based edit requests and the agreed price handling. Also addresses the WP06-B1 review: duplicate active supplier invoices, free-only prices, confirmed expiry warnings and repeated-line flags. Fixed CI's multiple-head failure by integrating newer `develop` and pointing `wp06_purchase_changes` at `wp09_releases`; one head remains. All 846 tests, lint and formatting pass; CI, Abhay's review and merge remain pending. Checkbox stays open.
 - [ ] **WP06-B3** `Aby`: Purchase return and cancel.
   - Do: return to supplier reduces stock. Cancel of the return restores it.
   - Done when: return and its cancel are tested.
@@ -251,9 +251,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: outstanding list, aging buckets 35, 60, 90, 90+ (FR-REC-02), customer ledger (FR-REC-03), receipt ledger and payment report.
   - Done when: aging totals equal the outstanding total.
   - Status (2026-12-13): outstanding, aging, customer ledger and receipt ledger built and tested. Not built: the report of payments to suppliers, which needs WP06-B5. The ledger does not yet have credit and debit notes (WP08) or opening balances.
-- [ ] **WP09-B4** `Abhay`: Release list and credit-limit warning.
+- [x] **WP09-B4** `Abhay`: Release list and credit-limit warning.
   - Do: release list (FR-REC-04). Credit-limit warning at billing (decision Q5; default is warn only).
   - Done when: the default behaviour is tested.
+  - Status (2026-12-13): release list and overdue warning built and tested, warn only (Abhay's choice; Q4 and Q5 still to confirm with the shop). The rupee credit limit warning was already in billing.
 - [ ] **WP09-T1** `Aby`: Tests for WP9.
   - Do: receipt allocation tests and aging tests.
   - Done when: tests pass in CI.
