@@ -146,6 +146,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: WP07-B4 (search)
+
+- No migration and nothing for you to change. New `services/billing/search.py`. It reads your `PurchaseLine` to show which supplier a batch came from, so tell me if WP06-B2 changes how a batch and its purchase line are linked.
+
 ### 2026-12-13, from Abhay: review of WP06-B1 (purchase entry, PR #96)
 
 The sums match B12, stock and numbering work, and all 799 tests pass on `develop` with the CI change. These need a follow-up fix. Each was tried in a temporary test.
