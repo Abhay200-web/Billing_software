@@ -51,7 +51,7 @@ A tick on an Answer line means Aby has replied. It does not mean the feature is 
 - [x] Answer: Aby prefers moving opening customer and supplier balances into a separate task assigned to Aby, leaving WP04-B1 for customer master details. Confirmed by Aby on 2026-12-12. Abhay and Aby still need to agree the tracker scope change and unused task IDs for opening balances and Abhay's opening-stock entry. This reply does not itself change the tracker scope or mark WP04-B1 complete. Opening-date and due-date rules remain undecided.
 
 **A10 (2026-12-13). Do you agree with the rules marked NEW in `docs/TEAM_RULES.md`?** Say which ones you would change.
-- Answer:
+- [x] Answer: Yes. Aby agrees with all proposed rules marked NEW in `docs/TEAM_RULES.md`. Confirmed by Aby on 2026-12-13.
 
 ### Questions for Abhay (from Aby)
 

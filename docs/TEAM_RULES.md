@@ -3,7 +3,7 @@
 Read this before every task. It is for both developers and for their AI tools (Claude and Codex).
 It is the short version. The full rules are in `CLAUDE.md` and `AGENTS.md`.
 
-**Status:** rules marked **NEW** are proposed by Abhay and wait for Aby's answer (`HANDOFF.md`, question A10).
+**Status:** rules marked **NEW** were proposed by Abhay and accepted by Aby on 2026-12-13 (`HANDOFF.md`, question A10).
 
 ## Every time you work
 
