@@ -18,6 +18,7 @@ from pharmacy.db.models.settings import Counter
 
 class CounterName(StrEnum):
     BILL = "bill"
+    PURCHASE = "purchase"
     RECEIPT = "receipt"
     CREDIT_NOTE = "credit_note"
     DEBIT_NOTE = "debit_note"

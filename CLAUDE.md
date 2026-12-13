@@ -53,6 +53,8 @@ WP02-B1 (settings), decision D18: `pharmacy/config.py` remembers the chosen data
 
 ## Git and task workflow
 
+WP06-B1 purchase APIs: `pharmacy/services/purchase/entry.py` supplies `PurchaseItem`, `PurchaseRequest`, `preview_purchase`, `save_purchase`, `purchase_for_id`, `search_purchases` and `suggested_tax_mode`. `save_purchase` commits the purchase, separate batches, stock, latest prices and activity log together. Purchase arithmetic lives in `services/purchase/calculator.py` and follows HANDOFF B12; tax-exclusive rates and the Rs 1.00 adjustment limit remain provisional as recorded there. Aby selected the separate `CounterName.PURCHASE` series on 2026-12-13; it uses the entry date's financial year. Read historical prices and tax amounts from `PurchaseLine`, never recalculate them from the batch or tax master. Edit/cancel and supplier payments remain separate tasks.
+
 - Work on a branch named `wp/<nn>-<name>`, for example `wp/01-security`. Never commit to `develop` directly.
 - Commit message starts with the task ID: `WP01-B2: add PBKDF2 password hashing`.
 - Run `ruff check .`, `ruff format --check .` and `pytest` before every commit. Fix failures. Do not skip tests.
