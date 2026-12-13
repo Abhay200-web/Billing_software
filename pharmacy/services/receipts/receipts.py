@@ -75,6 +75,23 @@ def amount_owed(session: Session, customer_id: int) -> Decimal:
     return sum((bill.net - bill.amount_received for bill in bills), _ZERO)
 
 
+def mode_totals(
+    session: Session, date_from: dt.date, date_to: dt.date
+) -> dict[ReceiptMode, Decimal]:
+    """Money received by cash, cheque and DD, by receipt date (FR-RCP-04).
+
+    Both days are included. A cheque counts whether or not it has cleared.
+    """
+    totals = dict.fromkeys(ReceiptMode, _ZERO)
+    query = select(Receipt.mode, Receipt.amount).where(
+        Receipt.is_cancelled.is_(False),
+        Receipt.receipt_date.between(date_from, date_to),
+    )
+    for mode, amount in session.execute(query):
+        totals[ReceiptMode(mode)] += amount
+    return totals
+
+
 def save_receipt(session: Session, user: User, request: ReceiptRequest) -> Receipt:
     """Save the receipt and take it off the oldest unpaid bills."""
     with unit_of_work(
@@ -94,16 +111,7 @@ def save_receipt(session: Session, user: User, request: ReceiptRequest) -> Recei
 def cancel_receipt(session: Session, user: User, receipt_id: int) -> Receipt:
     """Put the money back as owing on the bills, and keep the receipt."""
     with unit_of_work(session):
-        # Writing first locks the database, so it cannot be cancelled twice.
-        session.execute(
-            update(Receipt)
-            .where(Receipt.id == receipt_id)
-            .values(is_cancelled=Receipt.is_cancelled)
-            .execution_options(synchronize_session=False)
-        )
-        receipt = session.get(Receipt, receipt_id, populate_existing=True)
-        if receipt is None:
-            raise NotFound("The receipt was not found.")
+        receipt = locked_receipt(session, receipt_id)
         if receipt.is_cancelled:
             raise NotAllowed("This receipt is already cancelled.")
         for part in receipt.bills:
@@ -112,6 +120,24 @@ def cancel_receipt(session: Session, user: User, receipt_id: int) -> Receipt:
             bill.is_settled = bill.amount_received >= bill.net
         receipt.is_cancelled = True
         _log(session, user, "Cancel receipt", receipt)
+    return receipt
+
+
+def locked_receipt(session: Session, receipt_id: int) -> Receipt:
+    """The saved receipt, locked so that nobody else can change it meanwhile.
+
+    Call it inside a unit of work.
+    """
+    # Writing first locks the database.
+    session.execute(
+        update(Receipt)
+        .where(Receipt.id == receipt_id)
+        .values(is_cancelled=Receipt.is_cancelled)
+        .execution_options(synchronize_session=False)
+    )
+    receipt = session.get(Receipt, receipt_id, populate_existing=True)
+    if receipt is None:
+        raise NotFound("The receipt was not found.")
     return receipt
 
 

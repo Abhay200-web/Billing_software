@@ -6,9 +6,18 @@ record by its id, never by its code.
 
 from __future__ import annotations
 
+import datetime as dt
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, Numeric, String, Text, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    column,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pharmacy.db.base import Base
@@ -221,3 +230,29 @@ class Product(Base):
 
     company: Mapped[Company] = relationship()
     tax: Mapped[Tax] = relationship()
+
+
+class FreeOffer(Base):
+    """A dated quantity offer (FR-MST-16); company comes through the product."""
+
+    __tablename__ = "free_offers"
+    __table_args__ = (
+        CheckConstraint(
+            column("qualifying_quantity") > 0, name="positive_qualifying_quantity"
+        ),
+        CheckConstraint(column("free_quantity") > 0, name="positive_free_quantity"),
+        CheckConstraint(column("ends_on") >= column("starts_on"), name="valid_dates"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    qualifying_quantity: Mapped[int]
+    free_quantity: Mapped[int]
+    starts_on: Mapped[dt.date]
+    ends_on: Mapped[dt.date]
+
+    product: Mapped[Product] = relationship()
+
+    @property
+    def company(self) -> Company:
+        return self.product.company

@@ -136,10 +136,11 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP04-B3** `Aby`: Routes, route change, customer change.
   - Do: route master. `move_customers_to_route(from, to)` and `rename_customer_on_bill(bill, new_name)` (FR-MST-12).
   - Done when: moving a customer changes only the customer's route.
-  - Status (2026-12-12): implemented and pushed on `wp/04-routes` (commit `b7f5370`) with 25 new tests. All 647 local tests, lint and formatting passed. GitHub CI, Abhay's review and merge remain pending. Checkbox stays open until those completion gates pass.
+  - Status (2026-12-13): implemented with 25 new tests; all 647 local tests, lint and formatting passed. Merged into `develop` through PR #82 (`8e71916`). Aby confirmed Abhay's approval on 2026-12-13. GitHub CI confirmation remains pending; checkbox stays open until it is confirmed.
 - [ ] **WP04-B4** `Aby`: Free offers.
   - Do: product-based free-quantity offer with dates and company (FR-MST-16). Offer lookup for a product on a date.
   - Done when: an offer outside its dates is not returned.
+  - Status (2026-12-13): implemented on `wp/04-offers` after Abhay's shared-file clearance under HANDOFF B9. Adds `FreeOffer`, migration `wp04_offers` after `wp09_cheques`, master CRUD/search and inclusive product/date lookup. All 35 new offer tests and the full 717-test suite passed; lint and formatting passed. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
 - [ ] **WP04-T1** `Abhay`: Tests for WP4.
   - Do: validation tests and the customer search service (used by billing).
   - Done when: tests pass in CI.
@@ -190,10 +191,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 ## Phase 2: Backend sales (Weeks 3 to 6)
 
 ### WP7: Billing (FR-BIL-01 to FR-BIL-19, FR-CUS-01)
-- [ ] **WP07-B1** `Abhay`: Bill calculation.
+- [x] **WP07-B1** `Abhay`: Bill calculation.
   - Do: `pharmacy/services/billing/calculator.py` for lines and totals (BR-03, BR-04), all in rupees as `Decimal` (D15).
   - Done when: totals match the legacy bills in the golden tests (WP07-T1).
-  - Status (2026-12-12): built, with its own tests. Ticked when WP07-T1 passes. The 90-day and 30-day expiry warnings (BR-02) are done in `allocate()`; the billing screen (WP07-F1) must show both.
+  - Status (2026-12-12): built, with its own tests. WP07-T1 passes and is merged, so this is ticked (2026-12-13). The 90-day and 30-day expiry warnings (BR-02) are done in `allocate()`; the billing screen (WP07-F1) must show both.
 - [x] **WP07-B2** `Abhay`: Bill save.
   - Do: cash bills are settled at save (BR-06); credit bills stay open. Uses `numbering.py` for the number, `allocation.py` for batches, `posting.py` for stock. Sets the KFC flag per BR-09 (decision Q1).
   - Done when: saving a bill updates stock and creates the right receivable or settled amount.
@@ -238,9 +239,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: cash, cheque, or DD. Cheque details. Bank charges. Link to bills paid (oldest first, decision Q15). Cancel.
   - Done when: a receipt reduces the bill balance and cancel restores it.
   - Status (2026-12-12): built and tested. Added later: opening (old unpaid) bills (question A8) and the link to the bank list (after WP04-B2).
-- [ ] **WP09-B2** `Abhay`: Cheques and mode-wise totals.
+- [x] **WP09-B2** `Abhay`: Cheques and mode-wise totals.
   - Do: cheque cleared-date update. Not-deposited cheques list. Mode-wise receipt totals (FR-RCP-04).
   - Done when: marking a cheque cleared updates the list.
+  - Status (2026-12-13): cheque cleared date, not-deposited list and totals by cash, cheque and DD built and tested (Abhay chose simple totals). The old `FrmModewiseReceipt` screen is a different report, a salesman's collection split by bill age; build it with the other reports.
 - [ ] **WP09-B3** `Abhay`: Outstanding, aging, customer ledger.
   - Do: outstanding list, aging buckets 35, 60, 90, 90+ (FR-REC-02), customer ledger (FR-REC-03), receipt ledger and payment report.
   - Done when: aging totals equal the outstanding total.
