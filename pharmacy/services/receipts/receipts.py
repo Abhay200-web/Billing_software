@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import select, update
+from sqlalchemy import ColumnElement, select, update
 from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import InvalidInput, NotAllowed, NotFound
@@ -53,20 +53,25 @@ class ReceiptRequest:
     paper_number: str = ""  # from the shop's receipt book
 
 
-def unpaid_bills(session: Session, customer_id: int) -> list[Bill]:
-    """The customer's bills that still have money owing, oldest first."""
+def owing_bills(session: Session, *conditions: ColumnElement[bool]) -> list[Bill]:
+    """Credit bills that still have money owing, oldest first."""
     query = (
         select(Bill)
         .where(
-            Bill.customer_id == customer_id,
             Bill.is_cash.is_(False),
             Bill.is_cancelled.is_(False),
             Bill.is_settled.is_(False),
+            *conditions,
         )
         .order_by(Bill.bill_date, Bill.financial_year, Bill.number)
         .execution_options(populate_existing=True)
     )
     return [bill for bill in session.scalars(query) if bill.net > bill.amount_received]
+
+
+def unpaid_bills(session: Session, customer_id: int) -> list[Bill]:
+    """The customer's bills that still have money owing, oldest first."""
+    return owing_bills(session, Bill.customer_id == customer_id)
 
 
 def amount_owed(session: Session, customer_id: int) -> Decimal:

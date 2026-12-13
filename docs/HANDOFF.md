@@ -136,6 +136,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: WP09-B3 (money owed)
+
+- [ ] **No migration.** New `services/receipts/outstanding.py`; `receipts.py` now has `owing_bills(session, ...)`.
+- [ ] **WP08 (returns and notes):** credit and debit notes must be added to `customer_ledger` and to what is owed. Tell me when you start.
+- [ ] **WP06-B5 (supplier payments):** WP09-B3 also lists the payment entry report, which needs your payments. Say whether you will build that report with WP06-B5.
+
 ### 2026-12-13, from Abhay: WP09-B2 (cheques)
 
 - [ ] **New migration `wp09_cheques`**, on top of `wp04_parties` (adds `receipts.cleared_date`). Point your WP04-B4 (offers) migration at it. If yours is merged first, tell me and I will move mine.
