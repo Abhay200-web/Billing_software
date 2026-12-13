@@ -36,6 +36,8 @@ Cheques (WP09-B2): `pharmacy/services/receipts/cheques.py` supplies `cheques` (w
 
 Money owed (WP09-B3): `pharmacy/services/receipts/outstanding.py` supplies `outstanding` (per customer, split by bill age: up to 35, 36-60, 61-90, over 90 days), `customer_ledger` and `receipt_register`. Use these for screens and reports. Credit and debit notes and opening balances are not in them yet; whoever builds those adds them here.
 
+Releases (WP09-B4): `pharmacy/services/receipts/release.py` supplies `overdue_since`, `release_customer`, `withdraw_release` (administrator only) and `release_list`. Billing warns, and never blocks, when a customer has a credit bill unpaid for `customers.credit_days` or more (0: no limit). A release skips that warning once. Set `released` only through `release.py`; `CustomerDetails` no longer has it.
+
 Search (WP07-B4): `pharmacy/services/billing/search.py` supplies `search_items`, `item_batches` (with the supplier), `search_bills`, `search_receipts` and `bill_payments`. `dummy_bill` in `billing/bills.py` works out a training bill and saves nothing; anything that prints it must mark it **NOT A BILL** and give it no bill number.
 
 Bill print data (WP07-B5): `pharmacy/services/billing/printing.py` supplies `bill_print_data` and `dummy_print_data`. Every printed bill, copy or screen preview reads from these. The amount in words is added once `rupees_in_words` (WP16-B2) exists. The old bill format screen does nothing, so FR-BIL-19 is not built until it is agreed what it should do.

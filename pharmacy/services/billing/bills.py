@@ -33,6 +33,7 @@ from pharmacy.services.billing.calculator import LineInput, calculate_bill
 from pharmacy.services.masters._common import clean_text, get_or_not_found
 from pharmacy.services.masters.taxes import tax_for_code
 from pharmacy.services.numbering import CounterName, financial_year, next_number
+from pharmacy.services.receipts.release import overdue_since
 from pharmacy.services.security import activity
 from pharmacy.services.stock.allocation import allocate
 from pharmacy.services.stock.posting import Movement, Reason, post
@@ -238,6 +239,8 @@ def _fill(
     bill.is_settled = request.is_cash  # BR-06
     bill.amount_received = amounts.net if request.is_cash else _ZERO
 
+    if customer is not None:  # a cash bill too, as the legacy program did
+        _check_overdue(session, customer, bill, expiry_day, warnings)
     if not request.is_cash:
         _check_credit_limit(session, customer, bill, warnings)
     if warnings and not confirmed:
@@ -428,6 +431,27 @@ def _add_item(
                 sgst_percent=sgst,
             )
         )
+
+
+def _check_overdue(
+    session: Session,
+    customer: Customer,
+    bill: Bill,
+    today: dt.date,
+    warnings: list[str],
+) -> None:
+    """Warn about an old unpaid bill. A release skips the warning once."""
+    # ASSUMPTION Q4, Q5: warn only; see SRS 11.2.
+    since = overdue_since(session, customer, today, except_bill_id=bill.id)
+    if since is None:
+        return
+    if customer.released:
+        customer.released = False  # undone with the rest if nothing is saved
+        return
+    warnings.append(
+        f"{customer.name} has a bill of {since:%d-%m-%Y} unpaid for "
+        f"{(today - since).days} days (allowed: {customer.credit_days})."
+    )
 
 
 def _check_credit_limit(

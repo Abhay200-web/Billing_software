@@ -251,9 +251,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: outstanding list, aging buckets 35, 60, 90, 90+ (FR-REC-02), customer ledger (FR-REC-03), receipt ledger and payment report.
   - Done when: aging totals equal the outstanding total.
   - Status (2026-12-13): outstanding, aging, customer ledger and receipt ledger built and tested. Not built: the report of payments to suppliers, which needs WP06-B5. The ledger does not yet have credit and debit notes (WP08) or opening balances.
-- [ ] **WP09-B4** `Abhay`: Release list and credit-limit warning.
+- [x] **WP09-B4** `Abhay`: Release list and credit-limit warning.
   - Do: release list (FR-REC-04). Credit-limit warning at billing (decision Q5; default is warn only).
   - Done when: the default behaviour is tested.
+  - Status (2026-12-13): release list and overdue warning built and tested, warn only (Abhay's choice; Q4 and Q5 still to confirm with the shop). The rupee credit limit warning was already in billing.
 - [ ] **WP09-T1** `Aby`: Tests for WP9.
   - Do: receipt allocation tests and aging tests.
   - Done when: tests pass in CI.
