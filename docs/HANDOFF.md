@@ -90,6 +90,13 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: WP04-B2 (suppliers, salesmen, doctors, banks)
+
+- [ ] **New migration `wp04_parties`**, on top of `wp09_receipts`. Point your WP04-B4 (offers) migration at it, so there is one chain.
+- [ ] **Shared files changed:** `db/models/masters.py` (new `Supplier` and `Account`, `Salesman.area`), `services/masters/parties.py` and `_code_name.py` (`create` and `update` take extra columns; `unique_name` option). Your `routes.py` needs no change.
+- [ ] **For WP06 (purchases):** use `Supplier` and `services/masters/suppliers.py`. A purchase table that points to `suppliers.id` blocks deleting that supplier by itself.
+- [ ] **For supplier payments:** pick the bank from `Account` (`services/masters/accounts.py`).
+
 ### 2026-12-13, from Abhay: one rules file for both of us
 
 - [ ] **Read `docs/TEAM_RULES.md` and answer A10 above.**
