@@ -140,6 +140,14 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
   - **Other charges** (freight and the like): one optional amount added after tax, as the old screen had. The mismatch check includes it.
   - **Worked example** (made-up figures), 7 x Rs 33.35, 5% discount, 5% GST: goods 233.45; discount 11.6725 -> 11.67; taxable 221.78. CGST 2.5% 5.5445 -> 5.54 and SGST 5.54, total 232.86; supplier total 233.00, adjustment +0.14. IGST 5% 11.089 -> 11.09, total 232.87; adjustment +0.13. Exact half: a 5% discount on 233.50 is 11.675 -> 11.68.
 
+**B13 (2026-12-13). WP06-B2 entry-date and numbering policy:** Aby requests your confirmation before enabling changes to a purchase's entry date. Should an edited purchase keep its issued number and stay within its original financial year, as billing does? If a date may cross financial years, please specify what happens to the issued number and references. Until answered, the draft edit implementation keeps the original number and entry date; edits to the entry date are unavailable.
+- Answer:
+
+**B14 (2026-12-13). WP06-B2 cancellation migration coordination:** The draft needs a new migration adding `purchase_headers.is_cancelled` as a non-null boolean with a false default for existing purchases. The current base is `wp06_purchase`; no merged migration will be edited. Please confirm whether the migration files are free and whether another migration must precede this one. Aby requests this coordination in the handoff; recording it here does not claim that the chat announcement required by AGENTS.md section 3 has been delivered.
+- Answer:
+
+**Aby's WP06-B2 price choices (2026-12-13):** Cancellation restores all four latest prices from the active purchase with the newest entry date, then highest purchase number and last line for that product. If none remains, keep current prices. Editing always applies prices from the edited lines, even if a newer purchase exists. Removing a product from an edited purchase keeps that product's current prices. These are Aby's explicit choices for implementation/review, not answers attributed to Abhay.
+
 ---
 
 ## For Aby
@@ -404,6 +412,18 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-13, from Aby: WP06-B2 migration blocks validation
+
+- Please answer B14 about the new `purchase_headers.is_cancelled` migration, and B13 about purchase entry-date changes. The schema/model guard was run and fails solely because that column has no migration yet. No new migration has been created, and the unfinished application changes must not be committed with a failing schema check.
+- This commit contains documentation only; draft application changes and draft integration tests remain local. Once migration coordination is settled, add the migration, run the purchase and migration checks plus the full required suite, fix any failures, and then commit the implementation. WP06-B2 remains unchecked.
+
+### 2026-12-13, from Aby: WP06-B2 draft; migration notice and date policy pending
+
+- Branch `wp/06-purchase-changes` starts from `develop` at `f7c6341` after purchase entry merged through PR #96. The draft adds edit-request reconstruction from line snapshots, stock reversal/reposting, cancellation, retained document numbers, active-purchase search and the price behavior Aby chose above. Existing tax rates are retained for identified old lines unless their product or selected tax code changes.
+- Please answer B13 about entry-date/financial-year changes. That part is deliberately unavailable in the draft, rather than choosing a rule without agreement.
+- A new migration will add `purchase_headers.is_cancelled`. Aby has been asked to confirm that he told you before edits to `alembic/versions/`; that confirmation is still pending. No B2 migration has been created yet. The draft model/service depend on that migration, so they are not ready to commit or use yet.
+- Draft tests are in `tests/core/purchase/test_changes.py`; integration and migration validation await the migration. The 37 existing calculator tests and lint pass. WP06-B2 remains unfinished and unchecked. This entry does not mark a shared-file announcement as delivered.
 
 ### 2026-12-13, from Aby: WP06-B1 purchase entry implemented for review
 
