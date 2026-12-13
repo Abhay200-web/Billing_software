@@ -128,7 +128,17 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 - The example above has no fractional-paisa or final-rounding boundary. Please add an agreed example covering those boundaries and confirm both tax modes before we implement the calculations.
 
 Aby's support is for this proposed workflow, not confirmation of the unresolved calculation rules. Purchase calculations remain pending your answer; no purchase code is changed by this request.
-- Answer:
+- [x] Answer (Abhay, 2026-12-13): Build to the rules below. The two points marked **to confirm** may still change, so keep them easy to change.
+
+  What the old program did: on a copy of the old data, every purchase (129 this year, 178 last year) was saved as quantity x purchase rate. No GST, line discount or round-off was entered on any of them, so there is no old rule to copy.
+
+  - **Tax type:** the user picks CGST + SGST or IGST for each invoice. Pre-select it from the supplier's GSTIN (starting `32`, Kerala: CGST + SGST; another state: IGST) and let the user change it. With no GSTIN, pre-select CGST + SGST.
+  - **Rates:** entered before GST; tax is added on top. No tax-inclusive mode. **To confirm with the shop.**
+  - **Discounts:** per line only, as a percentage or a fixed amount, taken off before tax. Refuse a discount larger than the line amount. No whole-invoice discount for now (ask the shop whether any supplier gives one).
+  - **Rounding:** on every line, round the discount, CGST, SGST and IGST each to 2 decimals, half up. The invoice total keeps paise; do not round it to whole rupees.
+  - **Mismatch:** the user types the supplier's invoice total. A difference of up to Rs 1.00 is shown and saved as a separate rounding adjustment. A larger difference refuses the save until the lines are corrected. Tax amounts are never changed to force agreement. **The Rs 1.00 limit is to confirm with the accountant.**
+  - **Other charges** (freight and the like): one optional amount added after tax, as the old screen had. The mismatch check includes it.
+  - **Worked example** (made-up figures), 7 x Rs 33.35, 5% discount, 5% GST: goods 233.45; discount 11.6725 -> 11.67; taxable 221.78. CGST 2.5% 5.5445 -> 5.54 and SGST 5.54, total 232.86; supplier total 233.00, adjustment +0.14. IGST 5% 11.089 -> 11.09, total 232.87; adjustment +0.13. Exact half: a 5% discount on 233.50 is 11.675 -> 11.68.
 
 ---
 
