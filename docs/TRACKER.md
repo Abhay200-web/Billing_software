@@ -211,6 +211,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP07-T1** `Aby`: Golden bill tests.
   - Do: take 20 real legacy bills (anonymised) and recreate them in tests. Check every line, tax, and total.
   - Done when: all 20 pass.
+  - Status (2026-12-13): implemented on `wp/07-golden-bills` in `tests/core/billing/test_golden_bills.py`. All 20 bills and 39 lines match fixed line expectations and the original CSV header totals; 21 new cases pass. Full local suite: 668 passed; lint and formatting passed. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
 
 ### WP8: Returns, notes, excess and shortage (FR-RET-01 to FR-RET-05, FR-BIL-08)
 - [ ] **WP08-B1** `Aby`: Sales return.
