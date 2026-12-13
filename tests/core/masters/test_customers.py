@@ -43,7 +43,7 @@ def test_all_details_and_links_survive_new_session(
         cst_number="CST1",
         kgst_number="KGST1",
         credit_limit="1235.145",
-        released=True,
+        credit_days=30,
         route_id=route.id,
         salesman_id=salesman.id,
         doctor_id=doctor.id,
@@ -110,7 +110,8 @@ def test_duplicate_code_is_rejected_without_extra_activity(
         ("credit_limit", float("1.25")),
         ("credit_limit", True),
         ("credit_limit", "NaN"),
-        ("released", "false"),
+        ("credit_days", "30"),
+        ("credit_days", -1),
         ("route_id", True),
     ],
 )

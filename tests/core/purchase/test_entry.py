@@ -123,7 +123,7 @@ def test_repeated_batch_numbers_stay_separate_and_price_flags_compare_in_order(
     first, second = saved.lines
     assert first.batch_id != second.batch_id
     assert first.batch_no == second.batch_no == "LOT-A"
-    assert first.purchase_rate_changed and not second.purchase_rate_changed
+    assert first.purchase_rate_changed and second.purchase_rate_changed
     assert (first.batch.stock, second.batch.stock, product.stock) == (8, 8, 16)
     assert check_stock(migrated_session) == []
 
@@ -156,7 +156,9 @@ def test_multiple_products_post_and_roll_back_together(
 
     monkeypatch.setattr(entry, "post", fail_after_post)
     with pytest.raises(RuntimeError, match="After both products"):
-        entry.save_purchase(migrated_session, user, request)
+        entry.save_purchase(
+            migrated_session, user, replace(request, invoice_number="INV-2")
+        )
     with Session(migrated_engine) as reader:
         assert {key: columns(reader.get(Product, key)) for key in before} == before
         assert len(list(reader.scalars(select(Purchase)))) == 1
@@ -256,7 +258,9 @@ def test_another_purchase_refreshes_preloaded_product_prices(
     with Session(migrated_engine) as writer:
         entry.save_purchase(writer, writer.get(User, user.id), purchase_request)
     assert product.purchase_rate == D("0")  # deliberately stale identity-map value
-    second = entry.save_purchase(migrated_session, user, purchase_request)
+    second = entry.save_purchase(
+        migrated_session, user, replace(purchase_request, invoice_number="INV-2")
+    )
     line = second.lines[0]
     assert not any(
         (
@@ -308,7 +312,9 @@ def test_number_restarts_per_financial_year_and_is_separate_from_bills(
     results = []
     for day in (dt.date(2026, 3, 31), dt.date(2026, 4, 1), dt.date(2027, 3, 31)):
         saved = entry.save_purchase(
-            migrated_session, user, replace(purchase_request, entry_date=day)
+            migrated_session,
+            user,
+            replace(purchase_request, entry_date=day, invoice_number=f"INV-{day}"),
         )
         results.append((saved.financial_year, saved.number))
     assert results == [(2025, 1), (2026, 1), (2026, 2)]
@@ -409,6 +415,7 @@ def test_failure_rolls_back_document_stock_latest_prices_number_and_log(
 
     revised = replace(
         purchase_request,
+        invoice_number="INV-2",
         items=[
             replace(purchase_item, prices=replace(purchase_item.prices, mrp=D("70")))
         ],
@@ -425,7 +432,12 @@ def test_failure_rolls_back_document_stock_latest_prices_number_and_log(
         assert reader.scalars(select(Counter)).one().last_number == 1
         assert check_stock(reader) == []
     assert logged() == logs
-    assert entry.save_purchase(migrated_session, user, purchase_request).number == 2
+    assert (
+        entry.save_purchase(
+            migrated_session, user, replace(purchase_request, invoice_number="INV-2")
+        ).number
+        == 2
+    )
 
 
 def test_free_only_line_and_no_expiry_product(

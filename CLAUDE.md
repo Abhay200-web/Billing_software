@@ -36,7 +36,11 @@ Cheques (WP09-B2): `pharmacy/services/receipts/cheques.py` supplies `cheques` (w
 
 Money owed (WP09-B3): `pharmacy/services/receipts/outstanding.py` supplies `outstanding` (per customer, split by bill age: up to 35, 36-60, 61-90, over 90 days), `customer_ledger` and `receipt_register`. Use these for screens and reports. Credit and debit notes and opening balances are not in them yet; whoever builds those adds them here.
 
+Releases (WP09-B4): `pharmacy/services/receipts/release.py` supplies `overdue_since`, `release_customer`, `withdraw_release` (administrator only) and `release_list`. Billing warns, and never blocks, when a customer has a credit bill unpaid for `customers.credit_days` or more (0: no limit). A release skips that warning once. Set `released` only through `release.py`; `CustomerDetails` no longer has it.
+
 Search (WP07-B4): `pharmacy/services/billing/search.py` supplies `search_items`, `item_batches` (with the supplier), `search_bills`, `search_receipts` and `bill_payments`. `dummy_bill` in `billing/bills.py` works out a training bill and saves nothing; anything that prints it must mark it **NOT A BILL** and give it no bill number.
+
+Bill print data (WP07-B5): `pharmacy/services/billing/printing.py` supplies `bill_print_data` and `dummy_print_data`. Every printed bill, copy or screen preview reads from these. The amount in words is added once `rupees_in_words` (WP16-B2) exists. The old bill format screen does nothing, so FR-BIL-19 is not built until it is agreed what it should do.
 
 Numbering (D19, WP02-B2): call `next_number(session, CounterName.BILL, document_date)` from `pharmacy/services/numbering.py` for cash and credit bills. Other documents use separate `CounterName` values. Call inside the document's `unit_of_work`; the helper never commits or logs a document. Counters are keyed by financial-year start year (April-March) and series, start at 1, and never decrement. Cancelled committed numbers remain issued. Include financial year in document uniqueness and references. If a database write conflict occurs, roll back and retry the whole document transaction, not just numbering. Client/accountant confirmation remains pending.
 
@@ -53,9 +57,11 @@ WP02-B1 (settings), decision D18: `pharmacy/config.py` remembers the chosen data
 9. **Google calls never run in tests.** Use the fake client in `tests/backup/`.
 10. **Logging of key actions.** Any service that saves or cancels a business document writes an activity log row (`services/security/activity.py`).
 
-## Git and task workflow
+WP06-B1 purchase APIs: `pharmacy/services/purchase/entry.py` supplies `PurchaseItem`, `PurchaseRequest`, `preview_purchase`, `save_purchase`, `purchase_for_id`, `search_purchases` and `suggested_tax_mode`. `save_purchase` commits the purchase, separate batches, stock, latest prices and activity log together. Purchase arithmetic lives in `services/purchase/calculator.py` and follows HANDOFF B12; tax-exclusive rates and the Rs 1.00 adjustment limit remain provisional as recorded there. Aby selected the separate `CounterName.PURCHASE` series on 2026-12-13; it uses the entry date's financial year. Read historical prices and tax amounts from `PurchaseLine`, never recalculate them from the batch or tax master. Supplier payments remain a separate task.
 
-WP06-B1 purchase APIs: `pharmacy/services/purchase/entry.py` supplies `PurchaseItem`, `PurchaseRequest`, `preview_purchase`, `save_purchase`, `purchase_for_id`, `search_purchases` and `suggested_tax_mode`. `save_purchase` commits the purchase, separate batches, stock, latest prices and activity log together. Purchase arithmetic lives in `services/purchase/calculator.py` and follows HANDOFF B12; tax-exclusive rates and the Rs 1.00 adjustment limit remain provisional as recorded there. Aby selected the separate `CounterName.PURCHASE` series on 2026-12-13; it uses the entry date's financial year. Read historical prices and tax amounts from `PurchaseLine`, never recalculate them from the batch or tax master. Edit/cancel and supplier payments remain separate tasks.
+WP06-B2 purchase changes: `request_for_purchase()` reconstructs edits from saved line snapshots. `edit_purchase()` and `cancel_purchase()` own their transaction and stock reversal; never change purchase stock directly. Edits retain the number and financial year; only same-year entry-date changes are allowed. Cancelled purchases remain stored; leave `Purchase.is_cancelled` rows out of purchase totals. Default `search_purchases()` excludes them; `include_cancelled=True` is for explicit lookup. Supplier invoice identity is supplier, normalized invoice number and calendar invoice year, excluding cancelled records. Free-only lines leave latest prices unchanged. Expired stock raises `ConfirmationNeeded`; retry with `confirmed=True` only after user confirmation.
+
+## Git and task workflow
 
 - Work on a branch named `wp/<nn>-<name>`, for example `wp/01-security`. Never commit to `develop` directly.
 - Commit message starts with the task ID: `WP01-B2: add PBKDF2 password hashing`.
