@@ -5,7 +5,15 @@ from __future__ import annotations
 import datetime as dt
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, Numeric, String, Text, UniqueConstraint
+from sqlalchemy import (
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    extract,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pharmacy.db.base import Base, LocalDateTime, local_now
@@ -24,6 +32,7 @@ class Purchase(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     financial_year: Mapped[int]
     number: Mapped[int]
+    is_cancelled: Mapped[bool] = mapped_column(default=False, server_default="0")
     entry_date: Mapped[dt.date] = mapped_column(index=True)
     invoice_number: Mapped[str] = mapped_column(String(15))
     invoice_date: Mapped[dt.date]
@@ -89,3 +98,15 @@ class PurchaseLine(Base):
 
     product: Mapped[Product] = relationship()
     batch: Mapped[Batch] = relationship()
+
+
+# Calendar invoice year, not the entry's financial year. Cancelled copies may repeat.
+Index(
+    "uq_purchase_active_supplier_invoice",
+    Purchase.supplier_id,
+    Purchase.invoice_number,
+    extract("year", Purchase.invoice_date),
+    unique=True,
+    sqlite_where=Purchase.is_cancelled.is_(False),
+    postgresql_where=Purchase.is_cancelled.is_(False),
+)
