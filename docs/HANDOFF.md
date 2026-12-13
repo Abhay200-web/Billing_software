@@ -146,6 +146,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: faster CI
+
+- [ ] **Shared files changed: `tests/conftest.py` and `.github/workflows/ci.yml`.** `migrated_engine` now copies a database that is migrated once per test run, so your tests need no change. CI keeps downloaded packages and cancels an older run when you push again.
+
 ### 2026-12-13, from Abhay: WP09-B3 (money owed)
 
 - [ ] **No migration.** New `services/receipts/outstanding.py`; `receipts.py` now has `owing_bills(session, ...)`.
