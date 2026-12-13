@@ -102,6 +102,11 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: WP09-B2 (cheques)
+
+- [ ] **New migration `wp09_cheques`**, on top of `wp04_parties` (adds `receipts.cleared_date`). Point your WP04-B4 (offers) migration at it. If yours is merged first, tell me and I will move mine.
+- [ ] **WP07-B1 is ticked.** Your golden bill tests (WP07-T1) pass on `develop`.
+
 ### 2026-12-13, from Abhay: WP04-B2 (suppliers, salesmen, doctors, banks)
 
 - [ ] **New migration `wp04_parties`**, on top of `wp09_receipts`. Point your WP04-B4 (offers) migration at it, so there is one chain.

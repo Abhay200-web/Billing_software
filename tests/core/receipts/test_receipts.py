@@ -1,7 +1,6 @@
 """WP09-B1: receipt entry and cancel."""
 
 import datetime as dt
-from dataclasses import replace
 
 import pytest
 from sqlalchemy import select
@@ -11,33 +10,12 @@ from pharmacy.db.models.receipts import Receipt
 from pharmacy.services.billing.bills import cancel_bill
 from pharmacy.services.receipts.receipts import (
     ReceiptMode,
-    ReceiptRequest,
     amount_owed,
     cancel_receipt,
-    save_receipt,
+    mode_totals,
     unpaid_bills,
 )
 from tests.core.billing.conftest import TODAY, money
-
-
-@pytest.fixture
-def bills(add, save, hospital):
-    """Three credit bills of Rs 105, 210 and 315, saved newest date first."""
-    add("A", 100)
-    credit = {"is_cash": False, "customer_id": hospital.id}
-    third = save(3, **credit)
-    second = save(2, bill_date=TODAY - dt.timedelta(days=1), **credit)
-    first = save(1, bill_date=TODAY - dt.timedelta(days=2), **credit)
-    return [first, second, third]
-
-
-@pytest.fixture
-def receive(migrated_session, user, hospital):
-    def run(amount, **changes) -> Receipt:
-        request = ReceiptRequest(TODAY, hospital.id, money(amount))
-        return save_receipt(migrated_session, user, replace(request, **changes))
-
-    return run
 
 
 def paid(session, bills) -> list[tuple[str, bool]]:
@@ -133,3 +111,19 @@ def test_cheque_counts_as_paid_and_charges_are_only_noted(
 def test_wrong_details_are_refused(bills, receive, amount, changes, message):
     with pytest.raises(InvalidInput, match=message):
         receive(amount, **changes)
+
+
+def test_totals_by_mode_leave_out_cancelled_and_other_dates(
+    migrated_session, user, bills, receive
+):
+    receive("10.10")
+    receive("20.20")
+    receive("40.00", mode=ReceiptMode.CHEQUE, cheque_date=TODAY)
+    receive("5.00", receipt_date=TODAY + dt.timedelta(days=1))
+    cancel_receipt(migrated_session, user, receive("7.00").id)
+
+    assert mode_totals(migrated_session, TODAY, TODAY) == {
+        ReceiptMode.CASH: money("30.30"),
+        ReceiptMode.CHEQUE: money("40.00"),
+        ReceiptMode.DD: money("0.00"),
+    }
