@@ -129,10 +129,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: all fields in FR-MST-08, including credit limit, GSTIN, route, salesman. Migration `wp04_customers`.
   - Done when: a customer with a GSTIN that is not 15 characters is flagged, not blocked (BR-09).
   - Status (2026-12-12): built by Aby and merged into `develop`; Abhay took the task over (HANDOFF B7). Opening balances moved to a separate task for Aby; its ID is still to be agreed (A9).
-- [ ] **WP04-B2** `Abhay`: Supplier, salesman, doctor, bank, account.
+- [x] **WP04-B2** `Abhay`: Supplier, salesman, doctor, bank, account.
   - Do: one model and service per master.
   - Done when: each has create, edit, delete (blocked if used), and search.
-  - Status (2026-12-12): taken over from Aby (HANDOFF B7). Field rules are in HANDOFF B6.
+  - Status (2026-12-13): taken over from Aby (HANDOFF B7); built and tested with the field rules in HANDOFF B6.
 - [ ] **WP04-B3** `Aby`: Routes, route change, customer change.
   - Do: route master. `move_customers_to_route(from, to)` and `rename_customer_on_bill(bill, new_name)` (FR-MST-12).
   - Done when: moving a customer changes only the customer's route.

@@ -117,6 +117,7 @@ class Salesman(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(String(10), unique=True)
     name: Mapped[str] = mapped_column(String(50))
+    area: Mapped[str] = mapped_column(String(50), default="", server_default="")
 
 
 class Doctor(Base):
@@ -125,6 +126,32 @@ class Doctor(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(String(10), unique=True)
     name: Mapped[str] = mapped_column(String(50))
+
+
+class Supplier(Base):
+    """Who the shop buys from (FR-MST-09, legacy SUPPLIERMASTER)."""
+
+    __tablename__ = "suppliers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(10), unique=True)
+    name: Mapped[str] = mapped_column(String(50))
+    address_line_1: Mapped[str] = mapped_column(String(50), default="")
+    address_line_2: Mapped[str] = mapped_column(String(50), default="")
+    address_line_3: Mapped[str] = mapped_column(String(50), default="")
+    phone: Mapped[str] = mapped_column(String(50), default="")
+    # Retain incorrect lengths so the shop can correct them after a warning.
+    gstin: Mapped[str] = mapped_column(Text, default="")
+
+
+class Account(Base):
+    """A bank or ledger account, one list for both (FR-MST-14, 15, ACCMASTER)."""
+
+    __tablename__ = "accounts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(8), unique=True)
+    name: Mapped[str] = mapped_column(String(50), unique=True)
 
 
 class Customer(Base):
