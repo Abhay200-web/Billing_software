@@ -40,6 +40,8 @@ class Receipt(Base):
     cheque_number: Mapped[str] = mapped_column(String(20), default="")
     cheque_date: Mapped[dt.date | None]
     bank_name: Mapped[str] = mapped_column(String(50), default="")
+    # The day the bank paid it (FR-RCP-05). Empty: not cleared yet.
+    cleared_date: Mapped[dt.date | None]
 
     # A cancelled receipt is kept, and its number is never used again.
     is_cancelled: Mapped[bool] = mapped_column(default=False, server_default="0")
