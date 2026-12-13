@@ -96,6 +96,40 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 **B11 (2026-12-13). D13 legacy reference setup:** Aby confirms he does not have the legacy VB6 source on his PC. Please help provide and set up a read-only reference copy containing the source files (`.frm`, `.bas`, `.cls`, `.vbp`), excluding `.MDB` files and client data. Share it privately outside Git, confirm where Aby should keep it, and confirm whether your own read-only copy is ready. D13 remains open until the copies are available and verified.
 - [x] Answer (Abhay, 2026-12-13): Yes. I will share the source files (`.frm`, `.bas`, `.cls`, `.vbp`) with you privately, not through Git, with no `.MDB` files or client data. Keep them in any folder outside the repository and set it to read only. The files are not sent yet, so D13 stays open.
 
+**B12 (2026-12-13). WP06-B1 purchase-entry proposal and calculation rules (follow-up to B8):** Aby supports the workflow below as a proposal and asks you to review it and confirm the accounting rules with the accountant where needed before purchase code is implemented.
+
+- The user selects `CGST + SGST` or `IGST` to match the supplier's invoice, and enters purchase rates and applicable discounts. Please confirm whether this explicit selection is sufficient and what validation is required.
+- The software calculates taxable amounts, tax and totals using fixed, agreed rules. Please specify whether purchase rates include or exclude tax; which item/line/bill discounts are supported; whether discounts are percentages or amounts; their application order; and whether each discount reduces the taxable value.
+- The user enters the supplier's invoice total, and the software shows the difference from its calculated total. Please confirm what happens on a mismatch: warning, refusal, or an explicit adjustment, and whether any difference limit applies.
+- Show any permitted rounding as a separate adjustment. Please specify the rounding mode and precision for discounts, each tax component and document totals, whether rounding happens per line or per document, and whether the final total retains paise or rounds to whole rupees. Do not assume the sales whole-rupee rule applies to purchases.
+- Please provide one worked CGST/SGST example and one IGST example with discounts and rounding, using fictional values, so the implementation and tests have agreed expected amounts. Record your confirmed answers below; identify any accountant questions that remain open.
+
+**Aby's proposed rules (2026-12-13), for Abhay's review:**
+
+| Item | Aby's recommendation |
+|---|---|
+| Tax selection | User selects CGST + SGST or IGST to match the supplier invoice and applicable treatment. |
+| Tax rates | User selects the applicable GST rate. |
+| Purchase discount | Support a percentage or a fixed amount. |
+| Discount application | Apply the discount before GST; calculate tax on the discounted taxable value. |
+| Precision and final rounding | Calculate monetary amounts to 2 decimals and round the final invoice total; the exact rounding points and final precision still need confirmation below. |
+| Invoice total | Compare the calculated total with the supplier's entered invoice total. |
+| Rounding difference | Show a separate rounding adjustment. |
+
+**Fictional example supplied by Aby:** product amount Rs 10,000.00; 10% discount Rs 1,000.00; taxable value Rs 9,000.00. At 18% GST, CGST 9% is Rs 810.00 and SGST 9% is Rs 810.00, or IGST 18% is Rs 1,620.00. Either calculation gives Rs 10,620.00 before any rounding adjustment. This illustrates the arithmetic, not a decision about which tax treatment applies to a particular purchase.
+
+**Please explicitly confirm the remaining details:**
+
+- Are purchase rates tax-exclusive, or must tax-inclusive rates also be supported?
+- Are discounts per line, per invoice, or both? If both, what is their order and how is any invoice discount allocated to taxable lines/rates? Proposed control: select percentage or fixed amount for each discount and reject a discount greater than the amount being discounted.
+- Is half-up rounding to 2 decimals applied to each discount and each tax component on each line? What are the remaining document-level rounding points?
+- Does the final invoice total retain 2 decimal places or round to whole rupees?
+- What happens when the calculated total differs from the supplier invoice? Proposed behavior: display the difference and require an explicit permitted adjustment, keeping the supplier total and rounding adjustment separately recorded. Please define any permitted limit and whether saving a mismatch warns or is refused; tax amounts should not be silently changed to force agreement.
+- The example above has no fractional-paisa or final-rounding boundary. Please add an agreed example covering those boundaries and confirm both tax modes before we implement the calculations.
+
+Aby's support is for this proposed workflow, not confirmation of the unresolved calculation rules. Purchase calculations remain pending your answer; no purchase code is changed by this request.
+- Answer:
+
 ---
 
 ## For Aby
@@ -335,6 +369,10 @@ See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abh
 ---
 
 ## For Abhay
+
+### 2026-12-13, from Aby: please answer B12 before purchase implementation
+
+- Aby supports user entry of the supplier-invoice tax mode, GST rate, purchase rates, percentage/fixed discounts and invoice total, with discounts before GST, a displayed total difference and a separate permitted rounding adjustment. His proposal and Rs 10,000.00 example are recorded under B12. Please review and answer the explicit questions on tax-inclusive rates, discount scope/order, rounding points/final precision and mismatch controls. B8's calculation questions remain open until those answers are agreed. No purchase code has been added or changed.
 
 ### 2026-12-13, from Aby: WP04-B4 free offers implemented
 
