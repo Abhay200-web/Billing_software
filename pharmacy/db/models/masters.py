@@ -186,7 +186,10 @@ class Customer(Base):
     cst_number: Mapped[str] = mapped_column(String(25), default="")
     kgst_number: Mapped[str] = mapped_column(String(25), default="")
     credit_limit: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
+    # Lets one bill through despite old unpaid bills. Set only by release.py.
     released: Mapped[bool] = mapped_column(default=False)
+    # How long a credit bill may stay unpaid before billing warns. 0: no limit.
+    credit_days: Mapped[int] = mapped_column(default=0, server_default="0")
     route_id: Mapped[int | None] = mapped_column(ForeignKey("routes.id"))
     salesman_id: Mapped[int | None] = mapped_column(ForeignKey("salesmen.id"))
     doctor_id: Mapped[int | None] = mapped_column(ForeignKey("doctors.id"))

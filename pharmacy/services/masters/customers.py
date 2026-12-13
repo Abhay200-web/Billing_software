@@ -41,7 +41,7 @@ class CustomerDetails:
     cst_number: str = ""
     kgst_number: str = ""
     credit_limit: RupeeInput = "0.00"
-    released: bool = False
+    credit_days: int = 0
     route_id: int | None = None
     salesman_id: int | None = None
     doctor_id: int | None = None
@@ -141,9 +141,9 @@ def _fill(session: Session, customer: Customer, details: CustomerDetails) -> Non
     if not 0 <= limit <= Decimal("9999999999.99"):
         raise InvalidInput("The credit limit must be from 0 to 9999999999.99 rupees.")
     customer.credit_limit = limit
-    if type(details.released) is not bool:
-        raise InvalidInput("The release flag must be true or false.")
-    customer.released = details.released
+    if type(details.credit_days) is not int or not 0 <= details.credit_days <= 9999:
+        raise InvalidInput("The allowed days must be a whole number from 0 to 9999.")
+    customer.credit_days = details.credit_days
     for key, model, label in (
         ("route_id", Route, "route"),
         ("salesman_id", Salesman, "salesman"),

@@ -154,6 +154,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: WP09-B4 (release list, overdue warning)
+
+- [ ] **New migration `wp09_releases`** after `wp06_purchase` (adds `customers.credit_days` and table `customer_releases`; edits `models/masters.py` and `models/receipts.py`). Your WP06-B2 migration is also planned after `wp06_purchase`: whichever merges second points `down_revision` at the other one.
+- `CustomerDetails` now has `credit_days` and no `released`. The customer screen (WP04-F1) releases through `services/receipts/release.py`.
+- Saving a bill can now raise `ConfirmationNeeded` for an old unpaid bill, as it does for short expiry.
+
 ### 2026-12-13, from Abhay: WP07-B5 (bill print data)
 
 - [ ] **WP16-B2 is needed:** bill print data is built (`pharmacy/services/billing/printing.py`) except the amount in words. Please build `rupees_in_words(amount: Decimal) -> str` in `pharmacy/common/rupees.py`, as the tracker says, when you can. The old bill prints it for the rounded net amount, followed by "Only".
