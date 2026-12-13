@@ -172,6 +172,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B2** `Aby`: Purchase edit and cancel.
   - Do: edit at master and item level. Cancel reverses stock.
   - Done when: edit and cancel leave stock equal to the expected value in tests.
+  - Status (2026-12-13): draft model/service changes and tests on `wp/06-purchase-changes`; latest-price behavior recorded in HANDOFF. Cancellation migration coordination is requested under B14; the schema/model check currently fails because `is_cancelled` has no migration yet. Entry-date/financial-year changes await B13. Draft integration tests are not yet run; task remains unfinished and unchecked. Documentation is committed separately from the unfinished code.
 - [ ] **WP06-B3** `Aby`: Purchase return and cancel.
   - Do: return to supplier reduces stock. Cancel of the return restores it.
   - Done when: return and its cancel are tested.
