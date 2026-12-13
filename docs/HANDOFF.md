@@ -146,6 +146,17 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-13, from Abhay: review of WP06-B1 (purchase entry, PR #96)
+
+The sums match B12, stock and numbering work, and all 799 tests pass on `develop` with the CI change. These need a follow-up fix. Each was tried in a temporary test.
+
+- [ ] **Fix first: the same supplier invoice can be saved twice**, and the stock doubles. The old program refuses it (`frmpurchase`, `VALIDPURCHASE`): same supplier, invoice number and year of the invoice date. Please refuse it too, and leave cancelled purchases out of the check once WP06-B2 exists.
+- [ ] **A free-only line with zero prices overwrites the product's latest prices with 0** (MRP, purchase, sales, PTR). Suggestion: a line with paid quantity 0 leaves the latest prices alone, or zero prices are refused. Ask me if unsure.
+- [ ] **An expiry date in the past is accepted silently** (tried 2020). Suggest a warning that the user must confirm, not a refusal.
+- [ ] **Small:** with one product on two lines, only the first is marked `mrp_changed` (and the other flags), because the second is compared with the prices the first just set. Compare with the prices from before the purchase.
+- [ ] **Small:** your WP06-B1 paragraph in `CLAUDE.md` sits under "Git and task workflow"; please move it up with the other service notes.
+- [ ] **Team rule:** #96 was merged before my review. Please wait for it next time; I will do the same for you.
+
 ### 2026-12-13, from Abhay: faster CI
 
 - [ ] **Shared files changed: `tests/conftest.py` and `.github/workflows/ci.yml`.** `migrated_engine` now copies a database that is migrated once per test run, so your tests need no change. CI keeps downloaded packages and cancels an older run when you push again.
