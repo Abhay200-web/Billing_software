@@ -136,10 +136,11 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP04-B3** `Aby`: Routes, route change, customer change.
   - Do: route master. `move_customers_to_route(from, to)` and `rename_customer_on_bill(bill, new_name)` (FR-MST-12).
   - Done when: moving a customer changes only the customer's route.
-  - Status (2026-12-12): implemented and pushed on `wp/04-routes` (commit `b7f5370`) with 25 new tests. All 647 local tests, lint and formatting passed. GitHub CI, Abhay's review and merge remain pending. Checkbox stays open until those completion gates pass.
+  - Status (2026-12-13): implemented with 25 new tests; all 647 local tests, lint and formatting passed. Merged into `develop` through PR #82 (`8e71916`). Aby confirmed Abhay's approval on 2026-12-13. GitHub CI confirmation remains pending; checkbox stays open until it is confirmed.
 - [ ] **WP04-B4** `Aby`: Free offers.
   - Do: product-based free-quantity offer with dates and company (FR-MST-16). Offer lookup for a product on a date.
   - Done when: an offer outside its dates is not returned.
+  - Status (2026-12-13): implemented on `wp/04-offers` after Abhay's shared-file clearance under HANDOFF B9. Adds `FreeOffer`, migration `wp04_offers` after `wp09_cheques`, master CRUD/search and inclusive product/date lookup. All 35 new offer tests and the full 717-test suite passed; lint and formatting passed. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
 - [ ] **WP04-T1** `Abhay`: Tests for WP4.
   - Do: validation tests and the customer search service (used by billing).
   - Done when: tests pass in CI.
