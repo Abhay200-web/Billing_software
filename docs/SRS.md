@@ -121,7 +121,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 
 | ID | Master | Key fields | Legacy |
 |---|---|---|---|
-| FR-MST-01 | Product | code (company code + 4-digit item number, fixed after saving), name, company, tax code, HSN (4, 6 or 8 digits), MFR (printed on bills; the company's short name if left empty), packing, strip size. Optional: division, category, content, rack no, reorder level, no-expiry flag, company's own code for the product. Latest MRP, purchase rate, sales rate and PTR are set by each purchase, not typed | frmproduct, listreports |
+| FR-MST-01 | Product | code (company code + 4-digit item number, fixed after saving), name, company, tax code, HSN (4, 6 or 8 digits), MFR (printed on bills; the company's short name if left empty), packing, strip size. Optional: division, category, content, rack no, reorder level, no-expiry flag, low-margin tick (lists the product in the less-margin sales report), company's own code for the product. Latest MRP, purchase rate, sales rate and PTR are set by each purchase, not typed | frmproduct, listreports |
 | FR-MST-02 | Company | code (001 to 999, fixed after saving), name, short name (printed on bills), place, address, phone, account code, group, FTP folder | frmcompany |
 | FR-MST-03 | Division | number (1 to 39 within a company), name, FTP folder | DIVISIONMASTER |
 | FR-MST-04 | Category | product category | frmcategory |
@@ -247,7 +247,7 @@ Sales reports (WP11):
 - Billwise sales, cash and credit sales, sales register, sales ledger, daily sales ledger
 - Company-wise sales and average sales, customer-wise sales, customer-wise sales summary, customer-wise product-wise sales, company-wise customer-wise sales (Excel)
 - Regionwise and salesman-wise sales, salesman item sales
-- Less-margin product sales, credit-note adjusted bills, notewise sales return, sales return register and ledger, sales report
+- Less-margin product sales (the products ticked "low margin"; the legacy program marked them by starting the name with "/"), credit-note adjusted bills, notewise sales return, sales return register and ledger, sales report
 - Billed items details; "More reports" and "Summary reports" menu pages
 - The report in `frmrptpurret` (title "BILLWISE SALES"): decision Q14
 

@@ -1,20 +1,28 @@
-"""WP11-B1: the lines and totals that every sales report is built from."""
+"""WP11-B1 and B2: the lines, bills and totals of the sales reports."""
 
 import datetime as dt
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
 
+from pharmacy.common.errors import InvalidInput
 from pharmacy.reports.sales import (
     SalesFilter,
     add_up,
+    add_up_bills,
+    sales_bills,
     sales_lines,
     total_by,
 )
 from pharmacy.services.billing.bills import SaleItem, cancel_bill
 from pharmacy.services.masters.companies import CompanyDetails, create_company
 from pharmacy.services.masters.parties import create_route, create_salesman
-from pharmacy.services.masters.products import ProductPrices, create_product
+from pharmacy.services.masters.products import (
+    ProductPrices,
+    create_product,
+    update_product,
+)
 from pharmacy.services.stock.batches import create_batch
 from pharmacy.services.stock.posting import Movement, Reason, post
 from tests.core.billing.conftest import FAR, TODAY, money
@@ -135,3 +143,98 @@ def test_nothing_sold_adds_up_to_zero():
     total = add_up([])
 
     assert (total.quantity, total.total) == (0, money("0.00"))
+
+
+def bills_of(session, **wanted):
+    wanted = {"date_from": TODAY, "date_to": TODAY} | wanted
+    include_cancelled = wanted.pop("include_cancelled", False)
+    return sales_bills(
+        session, SalesFilter(**wanted), include_cancelled=include_cancelled
+    )
+
+
+def test_cash_and_credit_sales_list_cancelled_bills_but_do_not_add_them(
+    migrated_session, shop
+):
+    session = migrated_session
+    every = bills_of(session, include_cancelled=True)
+
+    total = add_up_bills(every)
+
+    assert [bill.is_cancelled for bill in every] == [False, True, False]
+    assert (total.bills, total.cancelled) == (2, 1)
+    assert (total.first_number, total.last_number) == (every[0].number, every[2].number)
+    assert total.cash == total.net == shop.both.net + shop.later.net
+    assert total.credit == money("0.00")
+    assert [bill.id for bill in bills_of(session)] == [shop.both.id, shop.later.id]
+    assert bills_of(session, is_cash=False) == []
+    assert find(session, is_cash=False) == []
+
+
+def test_ledger_register_and_customer_reports(migrated_session, shop):
+    bills = bills_of(migrated_session)
+    lines = find(migrated_session)
+
+    # Daily sales ledger, and the cash and credit sales register.
+    by_day = total_by(bills, lambda bill: bill.bill_date, add_up_bills)
+    assert by_day == {TODAY: add_up_bills(bills)}
+
+    # Sales register by tax rate.
+    by_rate = total_by(
+        lines,
+        lambda row: (
+            row.bill.bill_date,
+            row.line.cgst_percent + row.line.sgst_percent,
+        ),
+    )
+    assert by_rate == {(TODAY, money("5.00")): add_up(lines)}
+
+    # Customer-wise sales: a cash sale with no customer record is under None.
+    by_customer = total_by(bills, lambda bill: bill.customer_id, add_up_bills)
+    assert {key: total.net for key, total in by_customer.items()} == {
+        shop.hospital.id: shop.both.net,
+        None: shop.later.net,
+    }
+
+
+def test_billwise_salesman_region_and_product_reports(migrated_session, shop):
+    lines = find(migrated_session)
+
+    def quantities(key):
+        return {name: total.quantity for name, total in total_by(lines, key).items()}
+
+    assert quantities(lambda row: row.bill.number) == {
+        shop.both.number: 3,
+        shop.later.number: 1,
+    }
+    assert quantities(lambda row: row.bill.salesman_id) == {
+        shop.ravi.id: 3,
+        shop.anu.id: 1,
+    }
+    assert sorted(quantities(lambda row: row.bill.route_id).values()) == [1, 3]
+    # Company-wise average sales: the quantity sold of each product.
+    assert sorted(quantities(lambda row: row.product.id).values()) == [1, 3]
+    # Customer-wise product-wise.
+    assert len(quantities(lambda row: (row.bill.customer_id, row.product.id))) == 3
+
+
+def test_a_bill_report_cannot_be_limited_to_a_company(migrated_session, shop):
+    with pytest.raises(InvalidInput):
+        bills_of(migrated_session, company_id=shop.other.id)
+
+
+def test_less_margin_sales_list_only_ticked_products(
+    migrated_session, user, product, details, shop
+):
+    assert find(migrated_session, low_margin=True) == []
+
+    update_product(
+        migrated_session, user, product.id, replace(details, low_margin=True)
+    )
+
+    assert sold(find(migrated_session, low_margin=True)) == [
+        (shop.both.number, 2),
+        (shop.later.number, 1),
+    ]
+    with pytest.raises(InvalidInput):
+        bills_of(migrated_session, low_margin=True)
