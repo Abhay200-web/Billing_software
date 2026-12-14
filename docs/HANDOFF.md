@@ -182,6 +182,15 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **WP08-B1 customer-refund clarification (2026-12-14):** Should GST be refunded on partial returns or on a full return completed over multiple visits?
 - [x] Answer (Aby, 2026-12-14): A partial return refunds only the returned product value after discounts, excluding GST. GST is included only when the entire original quantity is returned together. Buying 100 and returning 5 refunds those 5 without GST; returning all 100 together includes GST. Returning 5 first and the remaining 95 later excludes GST on both returns; there is no later GST catch-up. These are Aby's explicit rules, not an answer attributed to Abhay.
 
+**WP08-B1 full-return scope (2026-12-14):** Does "everything returned together" mean the whole original bill, one product across batches, or one bill line?
+- [x] Answer (Aby, 2026-12-14): Option 1: the whole original bill. GST is included only when every item from that bill is returned together, with no earlier active returns from the bill. Returning all units of just one product or one batch line is still a partial bill return and excludes GST. This clarifies the grouping for the existing rule; shop/accountant confirmation, bill-discount/rounding allocation and the WP08 migration announcement remain pending. No return-service code is changed by this answer.
+
+**WP08-B1 shop/accountant confirmation (2026-12-14):** Has the shop or accountant confirmed the exact customer-refund rule above, including no GST catch-up across separate returns?
+- [x] Answer (Aby, 2026-12-14): Yes. Aby reports that the shop or accountant confirmed partial returns exclude GST and only a full original-bill return made together includes GST. The worked example was a Rs 1,050 bill (Rs 1,000 product value plus Rs 50 GST): returning 5 of 100 refunds Rs 50; returning all 100 together refunds Rs 1,050; returning 5 and then 95 refunds Rs 1,000 in total without GST catch-up. This resolves the customer-refund confirmation pending above; it does not confirm the separate supplier-return GST rule. Bill-discount/rounding allocation and the WP08 migration announcement still await Aby's answers.
+
+**WP08-B1 bill-discount and rounding allocation (2026-12-14):** May the original bill discount and rounding adjustment be shared proportionally across returns so refunds reflect what the customer paid?
+- [x] Answer (Aby, 2026-12-14): Approved. Calculate refunds from the original saved amounts after discounts, allocate the original bill discount and rounding adjustment proportionally, use half-up rounding through `money.py`, and give the final return any remaining paise. This resolves the allocation question above. The confirmed whole-bill GST eligibility rule still applies. The WP08 migration announcement has not yet been confirmed; no application code or migration has been changed.
+
 ## For Aby
 
 ### 2026-12-14, from Abhay: WP06-T1 done; return fixes still open
