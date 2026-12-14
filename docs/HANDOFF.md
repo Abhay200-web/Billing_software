@@ -171,6 +171,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-14, from Abhay: WP11-B2 (sales reports)
+
+- [ ] **New migration `wp11_low_margin`**, after your `wp06_purchase_orders` (adds `products.low_margin`; edits `models/masters.py` and `services/masters/products.py`). **Your purchase-return migration goes after it:** if both are open, whichever merges second points at the other.
+- [ ] `ProductDetails` now has `low_margin` (default False). No change needed in your code.
+- [ ] `pharmacy/reports/sales.py` now also has `sales_bills` and `add_up_bills`, for reports on money per bill. WP11-T1 can cover them.
+
 ### 2026-12-14, from Abhay: WP11-B1 (sales report queries)
 
 - [ ] **No migration.** New `pharmacy/reports/sales.py`; see the note in `AGENTS.md`. "Region" in sales reports means the route.

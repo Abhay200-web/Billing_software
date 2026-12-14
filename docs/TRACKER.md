@@ -291,6 +291,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP11-B2** `Abhay`: Sales reports.
   - Do: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise, customer-wise, customer-wise summary, customer-wise product-wise, regionwise and salesman-wise, less-margin, notewise sales return, sales return register and ledger.
   - Done when: each report runs for a test period.
+  - Status (2026-12-14): built and tested: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise and its average, customer-wise, summary and product-wise, region and salesman-wise, and less-margin sales (products ticked "low margin", Abhay, 2026-12-14). Not built: the sales return reports and notewise sales return (need WP08).
 - [ ] **WP11-B3** `Abhay`: Report menu pages and extra reports.
   - Do: "More reports" and "Summary reports" pages. Billed items details. Credit-note adjusted bills. Company-wise customer-wise Excel data (for WP15-B3). Build `frmrptpurret` after decision Q14.
   - Done when: each entry in the menu pages has a report.

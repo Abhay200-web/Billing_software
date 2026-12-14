@@ -221,6 +221,8 @@ class Product(Base):
     rack_no: Mapped[str] = mapped_column(String(10), default="")
     reorder_level: Mapped[int] = mapped_column(default=0)
     no_expiry: Mapped[bool] = mapped_column(default=False)
+    # Listed by the less-margin sales report (WP11-B2).
+    low_margin: Mapped[bool] = mapped_column(default=False, server_default="0")
     company_own_code: Mapped[str] = mapped_column(String(15), default="")
     # The total of its batches. Changed only by stock posting (WP05-B3).
     stock: Mapped[int] = mapped_column(default=0, server_default="0")
