@@ -225,6 +225,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP08-B1** `Aby`: Sales return.
   - Do: return linked to the original bill. Stock goes back in through `posting.py`.
   - Done when: a return cannot exceed the quantity sold on the bill.
+  - Status (2026-12-14): customer refund calculation component added on `wp/08-sales-refund-policy`, using Aby's clarified rule: partial returns exclude GST; only returning the entire original quantity together includes GST. Split returns never catch up GST. All 38 focused calculation tests and all 944 full-suite tests passed; lint, formatting and diff checks passed. Bill linkage, persistence, stock posting, settlement and the screen remain unbuilt; checkbox stays open.
 - [ ] **WP08-B2** `Aby`: Damage, expiry, breakage return.
   - Do: separate return type. Stock is written off, not returned to sale stock.
   - Done when: stock for damaged goods is reduced and not added back.

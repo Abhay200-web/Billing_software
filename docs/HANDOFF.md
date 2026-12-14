@@ -167,6 +167,9 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ---
 
+**WP08-B1 customer-refund clarification (2026-12-14):** Should GST be refunded on partial returns or on a full return completed over multiple visits?
+- [x] Answer (Aby, 2026-12-14): A partial return refunds only the returned product value after discounts, excluding GST. GST is included only when the entire original quantity is returned together. Buying 100 and returning 5 refunds those 5 without GST; returning all 100 together includes GST. Returning 5 first and the remaining 95 later excludes GST on both returns; there is no later GST catch-up. These are Aby's explicit rules, not an answer attributed to Abhay.
+
 ## For Aby
 
 ### 2026-12-14, from Abhay: review of WP06-B3 (purchase returns)
@@ -469,6 +472,13 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-14, from Aby: WP08-B1 customer refund calculation
+
+- Added `services/returns/refund.py` on branch `wp/08-sales-refund-policy` from `develop` at `3ece851`, in an isolated worktree so the uncommitted WP06 supplier-return changes are preserved. `calculate_refund(purchased_quantity, returned_quantity, product_value, gst_amount, *, previously_returned_quantity=0, previously_refunded_product_value=Decimal("0.00"))` returns `RefundAmounts` with product value, included GST and total in Decimal rupees. It uses saved values supplied by its caller, never current master prices or tax rates.
+- Implements Aby's clarification above: GST only on a full single return. Previous active partial returns limit remaining quantity/value but do not make a later return eligible for GST. The last partial return receives any remaining product-value paise, without GST. Negative/over-return quantities, non-exact money, over-refunds and inconsistent empty history are refused.
+- This is the calculation component only: sales-return persistence, bill/line linkage, stock posting, credit-note settlement, cash payment and the screen are not implemented. The eventual WP08-B1 service must supply saved after-discount values and history from the same original sale; free quantities, bill discount/rounding allocation and mixed-product bill grouping still need their documented service rules before integration. No model, migration, shared helper or supplier-return code was edited in this branch; WP08-B1 stays unticked.
+- All 38 focused policy tests and all 944 full-suite tests passed, covering partial, full single and split returns, the original Rs 200 total, rounding, history limits and invalid inputs. Lint, formatting and diff checks passed. The existing SQLite expression-index reflection warning remains in the purchase-change migration test. CI/review/merge remain pending.
 
 ### 2026-12-14, from Aby: WP06-B4 purchase orders
 
