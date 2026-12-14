@@ -171,6 +171,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-14, from Abhay: WP13-B4 (tax registers)
+
+- [ ] **No migration.** New `pharmacy/reports/tax.py`; it reads your `PurchaseLine`. Purchase returns will need to be subtracted there: tell me when WP06-B3 is merged.
+- [ ] **WP13-T1 (ledger and tax tests)** can start on the tax part.
+
 ### 2026-12-14, from Abhay: WP11-B2 (sales reports)
 
 - [ ] **New migration `wp11_low_margin`**, after your `wp06_purchase_orders` (adds `products.low_margin`; edits `models/masters.py` and `services/masters/products.py`). **Your purchase-return migration goes after it:** if both are open, whichever merges second points at the other.
