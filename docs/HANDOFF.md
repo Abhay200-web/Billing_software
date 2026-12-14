@@ -147,16 +147,20 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 - [x] Answer (Abhay, 2026-12-13): Yes, go ahead. No open branch of Abhay's has a migration, so the migration files are free and nothing has to come first. Build on `wp06_purchase`.
 
 **B15 (2026-12-13). WP06-B3 migration coordination:** Aby is preparing purchase return and cancellation. This needs new return header/line tables in `pharmacy/db/models/purchase.py` and a new migration after the current head `wp06_purchase_changes`. Are the migration files free, and must another migration precede this one? This written request does not claim that Aby has delivered the chat announcement required by AGENTS.md section 3.
-- [ ] Answer:
+- [x] Answer (Abhay, 2026-12-14): Yes, the migration files are free and nothing has to come first. Build after `wp06_purchase_changes`. You have two new migrations (returns and orders): the second one to merge follows the first.
 
 **B16 (2026-12-13). WP06-B3 return rules:** FR-PUR-04 specifies return and cancellation but does not define purchase linkage or valuation. Proposed for review: select lines from an active purchase, limit returned paid/free quantities to the remaining original quantities, preserve historical batch/price/tax snapshots, use a separate purchase-return number series, and refuse a second cancellation. Please confirm whether linking to an original purchase is required; how partial returns allocate a fixed line discount and rounding; whether other charges can be returned; and whether active returns block editing/cancelling the source purchase. No return valuation or source-purchase restrictions are implemented pending confirmation.
-- [ ] Answer:
+- [x] Answer (Abhay, 2026-12-14):
+  - **Linking:** required. A return is made against an active purchase, and cannot be more than the quantity still left on it.
+  - **Fixed line discount on a partial return:** split in proportion to the quantity returned, rounded to 2 decimals (half up). The last return takes what remains. **To confirm with the accountant**, so keep it easy to change.
+  - **Other charges** (freight and the like): not returned.
+  - **Source purchase:** while it has an active return, it cannot be edited or cancelled. Cancel the return first.
 
 **B17 (2026-12-13). WP06-B4 purchase-order scope:** FR-PUR-05 specifies an order to a company with print; the tracker also requires status and cancellation. Proposed for review: order date, company, optional notes, and product lines with positive whole-number quantities; products belong to the selected company. Quantity-only orders, without prices, tax, stock posting or purchase conversion. A separate financial-year purchase-order counter follows D19. Status is OPEN or CANCELLED; cancellation retains the document and number, and repeated cancellation is refused. Save company name, product name and packing snapshots for A4 print data. Please confirm this scope, whether edits/additional statuses are needed, and whether WP06-B4 requires an actual A4 PDF as well as print data. These are proposals, not agreed business rules.
 - [x] Answer (Aby, 2026-12-13): Confirmed the proposed initial scope: quantity-only orders with date, company, notes and product quantities; OPEN/CANCELLED status; a separate yearly counter; saved company/product name and packing snapshots; and A4 printing. No price fields, editing or additional statuses were requested. Abhay's migration coordination remains separate under B18.
 
 **B18 (2026-12-13). WP06-B4 migration coordination:** Purchase orders need new tables in `pharmacy/db/models/purchase.py` and a new migration after the latest merged head (currently `wp06_purchase_changes`). Are migration files free, and must another migration precede this one? Aby must announce migration edits in chat before implementation. B15 concerns purchase returns and does not clear this task.
-- [ ] Answer:
+- [x] Answer (Abhay, 2026-12-14): Yes, the migration files are free and nothing has to come first. Build after `wp06_purchase_changes`, or after your returns migration if that merges first.
 
 **Aby's WP06-B2 price choices (2026-12-13):** Cancellation restores all four latest prices from the active purchase with the newest entry date, then highest purchase number and last line for that product. If none remains, keep current prices. Editing always applies prices from the edited lines, even if a newer purchase exists. Removing a product from an edited purchase keeps that product's current prices. These are Aby's explicit choices for implementation/review, not answers attributed to Abhay.
 
@@ -165,6 +169,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-14, from Abhay: B15, B16 and B18 answered
+
+- [ ] **WP06-B3 and WP06-B4 are unblocked.** Read the answers under B15, B16 and B18 above. You still need to tell me in chat before you edit `alembic/versions/` (AGENTS.md section 3).
 
 ### 2026-12-13, from Abhay: WP09-B4 (release list, overdue warning)
 
