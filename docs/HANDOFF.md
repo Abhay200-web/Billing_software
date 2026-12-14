@@ -169,6 +169,22 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-14, from Abhay: review of purchase returns (new branch) and customer refunds
+
+Reviewed `wp/06-return-product-value` and `wp/08-sales-refund-policy` with `develop` at `aec7bdc` on my PC: 957 tests passed with the first, 995 with both, ruff clean, one migration head. **Please do not merge either yet.**
+
+`wp/06-return-product-value`:
+
+- [ ] **Still open from my last review: a return can be dated before its purchase.** `_prepare` in `services/purchase/returns.py` does not compare `return_date` with `purchase.entry_date`. Refuse it, with a test.
+- [ ] **Still open: add the returns calls to `CLAUDE.md` and `AGENTS.md`.**
+- [ ] **Confirm with the accountant before merging: GST left out of the return value.** Rs 500 of goods plus Rs 25 GST, all sent back, now gives a return value of Rs 500. How is the Rs 25 recovered? The tax registers also need the answer before they subtract returns.
+
+`wp/08-sales-refund-policy` (I found no arithmetic fault in the calculation):
+
+- [ ] **Confirm the GST rule with the shop or accountant.** The old `frmsalesreturn` adds GST to every sales return when GST applies, including part returns. Your rule refunds GST only when everything comes back at once: 1 of 10 items at Rs 100 and 5% GST refunds Rs 100, not Rs 105. The SRS does not cover this, so do not build the return service on it until confirmed.
+- [ ] **Say what "everything" means**: one bill line, one product (a sale can split it over several batches), or the whole bill.
+- [ ] The two branches conflict in `docs/HANDOFF.md`; whichever merges second resolves it.
+
 ### 2026-12-14, from Abhay: WP15-B3 (Excel and CSV files)
 
 - [ ] **No migration, no new library.** `pharmacy/reports/export.py` writes any table to `.xlsx` or `.csv`: `write_table(path, Table(headers, rows))`. Use it for your reports and screens too.
