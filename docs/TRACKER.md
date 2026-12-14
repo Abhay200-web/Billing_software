@@ -187,6 +187,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
   - Do: payment entry with cheque details (FR-PUR-06). Supplier debit note with its number from the counter (FR-PUR-07). Supplier outstanding list (FR-PUR-08).
   - Done when: a payment reduces the supplier outstanding amount.
+  - Status (2026-12-14): payment portion implemented on `wp/06-supplier-payments`: new header/allocation models and migration `wp06_supplier_payments` after `wp06_purchase_returns`; selected-purchase cash/cheque/DD entry, cancellation, read/search, activity logging and supplier dues from active purchases/payments/returns. Cancelled payment entries restore recorded debt without changing stock. Active payments block purchase edit/cancel until cancelled. All 34 targeted payment/migration checks and all 1026 full-suite tests passed; lint, formatting and diff checks passed. Debit-note amounts/deductions await HANDOFF B20; payment-report ownership awaits B19. CI/review/merge remain pending; checkbox stays open.
 - [x] **WP06-T1** `Abhay`: Tests for WP6.
   - Do: stock-reversal tests for purchase cancel and return cancel.
   - Done when: tests pass in CI.
