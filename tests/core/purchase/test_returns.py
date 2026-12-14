@@ -58,7 +58,8 @@ def test_preview_save_cancel_stock_history_and_activity(
         preview.cgst,
         preview.sgst,
         preview.net,
-    ) == tuple(map(D, ["66.70", "3.33", "63.37", "1.58", "1.58", "66.53"]))
+    ) == tuple(map(D, ["66.70", "3.33", "63.37", "1.58", "1.58", "63.37"]))
+    assert preview.lines[0].total == D("63.37")
     assert migrated_session.get(Counter, ("purchase_return", 2026)) is None
     assert migrated_session.scalars(select(PurchaseReturn)).all() == []
     assert saved_purchase.lines[0].batch.stock == 8
@@ -214,7 +215,7 @@ def test_partial_returns_conserve_original_line_amounts_and_cancel_reopens_quant
         partials.append(returns.save_return(migrated_session, user, request))
     for name, original in source_values.items():
         assert sum((getattr(saved, name) for saved in partials), D(0)) == original
-    assert sum((saved.net for saved in partials), D(0)) == D("232.86")
+    assert sum((saved.net for saved in partials), D(0)) == D("221.78")
     assert saved_purchase.supplier_invoice_total == D("233.00")
     with pytest.raises(InvalidInput, match="quantity still available"):
         returns.save_return(
@@ -518,7 +519,7 @@ def test_full_igst_return_excludes_freight_and_invoice_adjustment(
         ),
     )
     assert (saved.cgst, saved.sgst, saved.igst, saved.net) == tuple(
-        map(D, ["0", "0", "11.09", "232.87"])
+        map(D, ["0", "0", "11.09", "221.78"])
     )
 
 
@@ -571,7 +572,48 @@ def test_fixed_discount_last_return_takes_remaining_paise(
         for _ in range(3)
     ]
     assert [saved.discount for saved in results] == [D("0.01"), D("0.01"), D("0.00")]
-    assert sum((saved.net for saved in results), D(0)) == D("3.12")
+    assert sum((saved.net for saved in results), D(0)) == D("2.98")
+
+
+@pytest.mark.parametrize("mode", list(TaxMode))
+def test_five_products_return_only_product_price_and_keep_gst_reference(
+    migrated_session, migrated_engine, user, purchase_request, mode
+):
+    item = replace(
+        purchase_request.items[0],
+        quantity=5,
+        free_quantity=0,
+        prices=entry.ProductPrices(D("150"), D("100"), D("120"), D("130")),
+        discount_value=D(0),
+    )
+    purchase = entry.save_purchase(
+        migrated_session,
+        user,
+        replace(
+            purchase_request,
+            items=[item],
+            tax_mode=mode,
+            supplier_invoice_total=D("525.00"),
+        ),
+    )
+    request = returns.ReturnRequest(
+        purchase.id, DAY, [returns.ReturnItem(purchase.lines[0].id, 5)]
+    )
+    preview = returns.preview_return(migrated_session, request)
+    assert preview.net == D("500.00")
+    assert preview.lines[0].total == D("500.00")
+    assert preview.cgst + preview.sgst + preview.igst == D("25.00")
+    saved_id = returns.save_return(migrated_session, user, request).id
+    with Session(migrated_engine) as reader:
+        saved = returns.return_for_id(reader, saved_id)
+        assert saved.net == D("500.00")
+        assert saved.lines[0].total == D("500.00")
+        assert saved.cgst + saved.sgst + saved.igst == D("25.00")
+    returns.cancel_return(migrated_session, user, saved_id)
+    with Session(migrated_engine) as reader:
+        saved = returns.return_for_id(reader, saved_id)
+        assert saved.net == D("500.00")
+        assert saved.lines[0].batch.stock == 5
 
 
 def test_missing_return_is_plain_error(migrated_session, user):

@@ -6,14 +6,18 @@ import pytest
 
 from pharmacy.common.errors import InvalidInput
 from pharmacy.services.purchase.calculator import LineAmounts
-from pharmacy.services.purchase.return_calculator import EMPTY, calculate_return_line
+from pharmacy.services.purchase.return_calculator import (
+    EMPTY,
+    ReturnLineAmounts,
+    calculate_return_line,
+)
 
 D = Decimal
 
 
 def amounts(gross, discount, cgst, sgst, igst):
     gross, discount, cgst, sgst, igst = map(D, (gross, discount, cgst, sgst, igst))
-    return LineAmounts(gross, discount, gross - discount, cgst, sgst, igst)
+    return ReturnLineAmounts(gross, discount, gross - discount, cgst, sgst, igst)
 
 
 def test_half_paise_rounds_up_and_final_component_takes_remainder():
@@ -44,7 +48,15 @@ def test_igst_partial_return_uses_saved_amount_and_not_a_current_tax_rate():
     source = amounts("233.45", "11.67", "0", "0", "11.09")
     result = calculate_return_line(source, 7, 2)
     assert result == amounts("66.70", "3.33", "0", "0", "3.17")
-    assert result.total == D("66.54")
+    assert result.total == D("63.37")
+
+
+def test_return_excludes_gst_without_changing_purchase_calculation():
+    purchase = LineAmounts(D("500"), D("0"), D("500"), D("12.50"), D("12.50"), D("0"))
+    result = calculate_return_line(purchase, 5, 5)
+    assert purchase.total == D("525.00")
+    assert result.total == D("500.00")
+    assert (result.cgst, result.sgst, result.igst) == (D("12.50"), D("12.50"), D("0"))
 
 
 @pytest.mark.parametrize(
