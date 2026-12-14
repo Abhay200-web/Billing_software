@@ -498,6 +498,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-14, from Aby: main/develop return conflict resolution prepared
+
+- GitHub's `main <- develop` comparison has six conflicts: `docs/HANDOFF.md`, `docs/TRACKER.md`, the two purchase-return service/calculation files and their two test files. The original return implementation reached main as `22d68c4` and develop as `f494a8b`; develop also contains the approved product-only return-value update. This history produces add/add conflicts even though the purchase-return migration itself is identical on both branches.
+- Resolution branch `wp/06-main-develop-resolution` starts from `origin/main` at `2fdf45e`, applies the six-file content difference from `origin/develop` at `fb8d00d`, and retains both developers' notes and answers. It preserves approved supplier-return pricing and the separately approved customer-refund policy already present on both branches. No migration, protected rule, other developer's task or protected branch was changed.
+- All 995 full-suite tests, lint, formatting and whitespace checks passed on the resolved content. The existing expression-index reflection warning remains in the purchase-change migration test. This branch is for review against main; main/develop have not been merged by Aby's tool. The separate WP06-B3 date/API-documentation review items remain pending.
+
 ### 2026-12-14, from Aby: WP08-B1 customer refund calculation
 
 - Added `services/returns/refund.py` on branch `wp/08-sales-refund-policy` from `develop` at `3ece851`, in an isolated worktree so the uncommitted WP06 supplier-return changes are preserved. `calculate_refund(purchased_quantity, returned_quantity, product_value, gst_amount, *, previously_returned_quantity=0, previously_refunded_product_value=Decimal("0.00"))` returns `RefundAmounts` with product value, included GST and total in Decimal rupees. It uses saved values supplied by its caller, never current master prices or tax rates.
