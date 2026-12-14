@@ -15,7 +15,7 @@ from pharmacy.common.errors import (
     NotFound,
 )
 from pharmacy.db.models.masters import Product, Supplier
-from pharmacy.db.models.purchase import Purchase, PurchaseLine
+from pharmacy.db.models.purchase import Purchase, PurchaseLine, PurchaseReturn
 from pharmacy.db.models.security import User
 from pharmacy.db.models.stock import Batch
 from pharmacy.db.unit_of_work import unit_of_work
@@ -330,6 +330,18 @@ def _changeable_purchase(session: Session, purchase_id: int) -> Purchase:
         raise NotFound("The purchase was not found.")
     if purchase.is_cancelled:
         raise NotAllowed("This purchase is cancelled.")
+    active_return = session.scalar(
+        select(PurchaseReturn.id)
+        .where(
+            PurchaseReturn.purchase_id == purchase_id,
+            PurchaseReturn.is_cancelled.is_(False),
+        )
+        .limit(1)
+    )
+    if active_return is not None:
+        raise NotAllowed(
+            "Cancel this purchase's active returns before editing or cancelling it."
+        )
     session.expire(purchase, ["lines"])
     return purchase
 
