@@ -157,6 +157,7 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
   - **Other charges** (freight and the like): not returned.
   - **Source purchase:** while it has an active return, it cannot be edited or cancelled. Cancel the return first.
 - Additional implementation approval (Aby, 2026-12-14): allocate the original saved discount and GST components in proportion to returned paid quantity, round half up through `money.py`, cap each allocation at the remaining component, and let the final paid return take the remaining paise. Free goods carry no value or tax. Exclude freight/other charges and the original supplier-invoice adjustment. This is Aby's explicit approval, not an answer attributed to Abhay; the fixed-discount rule still awaits accountant confirmation.
+- Product-only value approval (Aby, 2026-12-14): Aby subsequently approved excluding GST from the return/refund value. For newly saved WP06-B3 supplier returns, header `net` and line `total` equal the product value after the allocated original discount (`taxable`). Allocated CGST/SGST/IGST and original rates remain separate reference information; they are not added to the return value. This supersedes the earlier GST-inclusive return totals, without changing original purchase invoices or rewriting existing saved return amounts. Customer cash refunds belong to the unbuilt WP08-B1 sales-return workflow.
 
 **B17 (2026-12-13). WP06-B4 purchase-order scope:** FR-PUR-05 specifies an order to a company with print; the tracker also requires status and cancellation. Proposed for review: order date, company, optional notes, and product lines with positive whole-number quantities; products belong to the selected company. Quantity-only orders, without prices, tax, stock posting or purchase conversion. A separate financial-year purchase-order counter follows D19. Status is OPEN or CANCELLED; cancellation retains the document and number, and repeated cancellation is refused. Save company name, product name and packing snapshots for A4 print data. Please confirm this scope, whether edits/additional statuses are needed, and whether WP06-B4 requires an actual A4 PDF as well as print data. These are proposals, not agreed business rules.
 - [x] Answer (Aby, 2026-12-13): Confirmed the proposed initial scope: quantity-only orders with date, company, notes and product quantities; OPEN/CANCELLED status; a separate yearly counter; saved company/product name and packing snapshots; and A4 printing. No price fields, editing or additional statuses were requested. Abhay's migration coordination remains separate under B18.
@@ -496,6 +497,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-14, from Aby: main/develop return conflict resolution prepared
+
+- GitHub's `main <- develop` comparison has six conflicts: `docs/HANDOFF.md`, `docs/TRACKER.md`, the two purchase-return service/calculation files and their two test files. The original return implementation reached main as `22d68c4` and develop as `f494a8b`; develop also contains the approved product-only return-value update. This history produces add/add conflicts even though the purchase-return migration itself is identical on both branches.
+- Resolution branch `wp/06-main-develop-resolution` starts from `origin/main` at `2fdf45e`, applies the six-file content difference from `origin/develop` at `fb8d00d`, and retains both developers' notes and answers. It preserves approved supplier-return pricing and the separately approved customer-refund policy already present on both branches. No migration, protected rule, other developer's task or protected branch was changed.
+- All 995 full-suite tests, lint, formatting and whitespace checks passed on the resolved content. The existing expression-index reflection warning remains in the purchase-change migration test. This branch is for review against main; main/develop have not been merged by Aby's tool. The separate WP06-B3 date/API-documentation review items remain pending.
 
 ### 2026-12-14, from Aby: WP08-B1 customer refund calculation
 
