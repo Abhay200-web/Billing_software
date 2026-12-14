@@ -38,7 +38,7 @@ Money owed (WP09-B3): `pharmacy/services/receipts/outstanding.py` supplies `outs
 
 Releases (WP09-B4): `pharmacy/services/receipts/release.py` supplies `overdue_since`, `release_customer`, `withdraw_release` (administrator only) and `release_list`. Billing warns, and never blocks, when a customer has a credit bill unpaid for `customers.credit_days` or more (0: no limit). A release skips that warning once. Set `released` only through `release.py`; `CustomerDetails` no longer has it.
 
-Sales reports (WP11-B1): `pharmacy/reports/sales.py` supplies `SalesFilter`, `sales_lines`, `total_by` and `add_up`. Build every sales report on these. A "region" is the bill's route. Cancelled bills are left out; returns are not subtracted until WP08. A bill's discount and rounding are not in line totals.
+Sales reports (WP11-B1): `pharmacy/reports/sales.py` supplies `SalesFilter`, `sales_lines`, `sales_bills`, `total_by`, `add_up` and `add_up_bills`. Build every sales report on these: `sales_lines` for what was sold, `sales_bills` (net amounts) for cash and credit, ledgers, register and customer-wise. A "region" is the bill's route. Cancelled bills are left out; returns are not subtracted until WP08. A bill's discount and rounding are not in line totals. Less-margin sales are `SalesFilter(low_margin=True)`: products with `Product.low_margin` ticked (`ProductDetails.low_margin`).
 
 Search (WP07-B4): `pharmacy/services/billing/search.py` supplies `search_items`, `item_batches` (with the supplier), `search_bills`, `search_receipts` and `bill_payments`. `dummy_bill` in `billing/bills.py` works out a training bill and saves nothing; anything that prints it must mark it **NOT A BILL** and give it no bill number.
 

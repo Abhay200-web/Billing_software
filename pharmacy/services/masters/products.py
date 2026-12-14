@@ -64,6 +64,7 @@ class ProductDetails:
     reorder_level: int = 0
     no_expiry: bool = False
     company_own_code: str = ""
+    low_margin: bool = False
 
 
 @dataclass(frozen=True)
@@ -197,6 +198,7 @@ def _fill(
     product.strip_size = details.strip_size
     product.reorder_level = details.reorder_level
     product.no_expiry = details.no_expiry
+    product.low_margin = details.low_margin
 
 
 def _hsn_code(text: str) -> str:

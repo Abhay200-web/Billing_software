@@ -176,6 +176,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B3** `Aby`: Purchase return and cancel.
   - Do: return to supplier reduces stock. Cancel of the return restores it.
   - Done when: return and its cancel are tested.
+  - Status (2026-12-14): implemented on `wp/06-purchase-return-entry`, updated onto `develop` at `c3e1e1f`, following HANDOFF B15/B16 and Aby's approved saved-component allocation. Adds migration `wp06_purchase_returns` after `wp11_low_margin` (which follows purchase orders), historical return models, preview/save/read/search/cancel, separate yearly numbering, stock posting and activity logging. Active returns block source-purchase edits/cancellation; cancelled return snapshots survive later purchase edits. Freight and the original invoice adjustment are excluded. All 925 full-suite tests passed, including 41 new return/calculation cases and the additional numbering-series case; lint, formatting and diff checks passed. Fixed-discount allocation still awaits accountant confirmation. CI, Abhay's review and merge remain pending; checkbox stays open.
 - [ ] **WP06-B4** `Aby`: Purchase order.
   - Do: order to a company with lines, status, and print data.
   - Done when: an order can be saved, printed, and cancelled.
@@ -291,6 +292,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP11-B2** `Abhay`: Sales reports.
   - Do: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise, customer-wise, customer-wise summary, customer-wise product-wise, regionwise and salesman-wise, less-margin, notewise sales return, sales return register and ledger.
   - Done when: each report runs for a test period.
+  - Status (2026-12-14): built and tested: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise and its average, customer-wise, summary and product-wise, region and salesman-wise, and less-margin sales (products ticked "low margin", Abhay, 2026-12-14). Not built: the sales return reports and notewise sales return (need WP08).
 - [ ] **WP11-B3** `Abhay`: Report menu pages and extra reports.
   - Do: "More reports" and "Summary reports" pages. Billed items details. Credit-note adjusted bills. Company-wise customer-wise Excel data (for WP15-B3). Build `frmrptpurret` after decision Q14.
   - Done when: each entry in the menu pages has a report.
