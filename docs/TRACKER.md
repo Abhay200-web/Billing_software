@@ -165,14 +165,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Status (2026-12-12): complete. Merged into `develop` through PR #62 (merge commit `4cfd159`); Aby confirmed GitHub CI passed and Abhay approved. Includes five historical replays, ten hand-worked FIFO/posting cases and two rollback cases; expected arithmetic is in `docs/STOCK_GOLDEN_CASES.md`. All 587 local tests, lint and formatting passed.
 
 ### WP6: Purchase (FR-PUR-01 to FR-PUR-08, FR-PUR-11)
-- [ ] **WP06-B1** `Aby`: Purchase entry.
+- [x] **WP06-B1** `Aby`: Purchase entry.
   - Do: purchase header and line models. Saving posts stock through `posting.py` (WP05-B3). Migration `wp06_purchase`.
   - Done when: a purchase increases batch stock and product total.
-  - Status (2026-12-13): implemented on `wp/06-purchase-entry` using HANDOFF B12. Includes purchase models, migration `wp06_purchase` after `wp04_offers`, preview/save/read services, exact GST/discount calculations, stock posting, latest prices, snapshots and a separate yearly purchase counter chosen by Aby. All 77 purchase tests and all 799 full-suite tests passed; lint and formatting passed. Tax-exclusive rates and the Rs 1.00 mismatch limit remain provisional as authorized in B12. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
-- [ ] **WP06-B2** `Aby`: Purchase edit and cancel.
+  - Status (2026-12-13): complete. Purchase entry merged through PR #96 (`f7c6341`); follow-up review fixes merged through WP06-B2, PR #104 (`562cfac`). Includes purchase models, migration `wp06_purchase` after `wp04_offers`, preview/save/read services, exact GST/discount calculations, stock posting, latest prices, snapshots and a separate yearly purchase counter chosen by Aby. Reverified locally: all 846 full-suite tests passed; `ruff check .` and `ruff format --check .` passed. Tax-exclusive rates and the Rs 1.00 mismatch limit remain provisional as authorized in HANDOFF B12.
+- [x] **WP06-B2** `Aby`: Purchase edit and cancel.
   - Do: edit at master and item level. Cancel reverses stock.
   - Done when: edit and cancel leave stock equal to the expected value in tests.
-  - Status (2026-12-13): implemented on `wp/06-purchase-changes` after B13/B14 clearance. Adds cancellation migration, transactional edit/cancel, same-financial-year date edits, snapshot-based edit requests and the agreed price handling. Also addresses the WP06-B1 review: duplicate active supplier invoices, free-only prices, confirmed expiry warnings and repeated-line flags. Fixed CI's multiple-head failure by integrating newer `develop` and pointing `wp06_purchase_changes` at `wp09_releases`; one head remains. All 846 tests, lint and formatting pass; CI, Abhay's review and merge remain pending. Checkbox stays open.
+  - Status (2026-12-13): complete. Merged through PR #104 (`562cfac`) from `wp/06-purchase-changes` after B13/B14 clearance. Adds cancellation migration, transactional edit/cancel, same-financial-year date edits, snapshot-based edit requests and the agreed price handling. Also addresses the WP06-B1 review: duplicate active supplier invoices, free-only prices, confirmed expiry warnings and repeated-line flags. Fixed CI's multiple-head failure by integrating newer `develop` and pointing `wp06_purchase_changes` at `wp09_releases`; one head remains. Reverified locally: all 846 full-suite tests passed; `ruff check .` and `ruff format --check .` passed.
 - [ ] **WP06-B3** `Aby`: Purchase return and cancel.
   - Do: return to supplier reduces stock. Cancel of the return restores it.
   - Done when: return and its cancel are tested.
