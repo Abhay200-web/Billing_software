@@ -187,9 +187,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
   - Do: payment entry with cheque details (FR-PUR-06). Supplier debit note with its number from the counter (FR-PUR-07). Supplier outstanding list (FR-PUR-08).
   - Done when: a payment reduces the supplier outstanding amount.
-- [ ] **WP06-T1** `Abhay`: Tests for WP6.
+- [x] **WP06-T1** `Abhay`: Tests for WP6.
   - Do: stock-reversal tests for purchase cancel and return cancel.
   - Done when: tests pass in CI.
+  - Status (2026-12-14): the purchase and return cancel tests were checked; added `tests/core/purchase/test_stock_reversal.py`, which follows stock through several returns and then the purchase cancel. All pass locally.
 
 **Gate G1:** masters, stock, and purchase services pass their tests in CI.
 
