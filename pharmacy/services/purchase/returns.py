@@ -19,7 +19,11 @@ from pharmacy.db.models.stock import Batch
 from pharmacy.db.unit_of_work import unit_of_work
 from pharmacy.services.numbering import CounterName, financial_year, next_number
 from pharmacy.services.purchase.calculator import LineAmounts, money
-from pharmacy.services.purchase.return_calculator import EMPTY, calculate_return_line
+from pharmacy.services.purchase.return_calculator import (
+    EMPTY,
+    ReturnLineAmounts,
+    calculate_return_line,
+)
 from pharmacy.services.security import activity
 from pharmacy.services.stock.posting import Movement, Reason, post
 
@@ -43,7 +47,9 @@ class ReturnRequest:
 
 @dataclass(frozen=True)
 class ReturnAmounts:
-    lines: tuple[LineAmounts, ...]
+    """Product-only net; GST components are retained separately for reference."""
+
+    lines: tuple[ReturnLineAmounts, ...]
     gross: Decimal
     discount: Decimal
     taxable: Decimal
@@ -277,10 +283,7 @@ def _prepare(session: Session, request: ReturnRequest):
         name: money(sum((getattr(line, name) for line in values), ZERO), name)
         for name in AMOUNTS
     }
-    net = money(
-        totals["taxable"] + totals["cgst"] + totals["sgst"] + totals["igst"],
-        "return total",
-    )
+    net = money(totals["taxable"], "return total")
     return purchase, prepared, ReturnAmounts(tuple(values), **totals, net=net)
 
 
