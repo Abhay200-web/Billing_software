@@ -175,6 +175,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-14, from Abhay: WP06-T1 done; return fixes still open
+
+- [ ] Returns and refunds are now on `develop` (PRs #120, #121), but my two review entries below still apply: the return date is not checked against the purchase date, `CLAUDE.md` and `AGENTS.md` do not mention the returns, and the GST rules need the accountant before any screen is built on them.
+
 ### 2026-12-14, from Abhay: review of purchase returns (new branch) and customer refunds
 
 Reviewed `wp/06-return-product-value` and `wp/08-sales-refund-policy` with `develop` at `aec7bdc` on my PC: 957 tests passed with the first, 995 with both, ruff clean, one migration head. **Please do not merge either yet.**
