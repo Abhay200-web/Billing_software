@@ -18,6 +18,9 @@ def test_defaults_use_the_open_database_folder(migrated_session, data_folder):
     assert settings.get_int(migrated_session, "expiry_warning_days") == 90
     assert settings.get_int(migrated_session, "urgent_expiry_days") == 30
     assert settings.get_int(migrated_session, "drive_backup_retention") == 12
+    assert settings.get_text(migrated_session, "smtp_host") == "smtp.gmail.com"
+    assert settings.get_int(migrated_session, "smtp_port") == 587
+    assert settings.get_text(migrated_session, "smtp_user") == ""
     assert settings.get_bool(migrated_session, "cess_flag") is False
     assert settings.get_path(migrated_session, "data_folder") == data_folder
     assert (

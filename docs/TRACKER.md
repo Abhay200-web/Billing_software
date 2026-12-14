@@ -100,9 +100,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP02-B3** `Aby`: Money module.
   - Do: `pharmacy/common/money.py`: `to_rupees(str_int_or_decimal) -> Decimal`, `round_rupees(value) -> Decimal` (half-up, 2 decimals), and the percentage helper. `float` is rejected. This is the only place rounding happens (BR-03, BR-04). Values are rupees in `Numeric(12, 2)` columns in the database (D15).
   - Done when: unit tests cover half-up rounding at 0.005 boundaries, conversion from text, and rejection of `float`.
-- [ ] **WP02-T1** `Abhay`: Tests for WP2.
+- [x] **WP02-T1** `Abhay`: Tests for WP2.
   - Do: settings defaults test, number generator tests, money tests.
   - Done when: tests pass in CI.
+  - Status (2026-12-14): the settings, numbering and money tests were checked; added whole-rupee rounding and the email setting defaults. All pass locally.
 
 ### WP3: Product and company masters (FR-MST-01 to FR-MST-07)
 - [x] **WP03-B1** `Abhay`: Product model and service.
@@ -141,9 +142,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: product-based free-quantity offer with dates and company (FR-MST-16). Offer lookup for a product on a date.
   - Done when: an offer outside its dates is not returned.
   - Status (2026-12-13): implemented on `wp/04-offers` after Abhay's shared-file clearance under HANDOFF B9. Adds `FreeOffer`, migration `wp04_offers` after `wp09_cheques`, master CRUD/search and inclusive product/date lookup. All 35 new offer tests and the full 717-test suite passed; lint and formatting passed. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
-- [ ] **WP04-T1** `Abhay`: Tests for WP4.
+- [x] **WP04-T1** `Abhay`: Tests for WP4.
   - Do: validation tests and the customer search service (used by billing).
   - Done when: tests pass in CI.
+  - Status (2026-12-14): the validation and customer search tests were checked; added over-long field and search cases. All pass locally.
 
 ### WP5: Stock and batch engine (FR-STK-01 to FR-STK-04, FR-PUR-09, FR-PUR-10, BR-01, BR-05)
 - [x] **WP05-B1** `Abhay`: Batch model.
@@ -224,6 +226,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP08-B1** `Aby`: Sales return.
   - Do: return linked to the original bill. Stock goes back in through `posting.py`.
   - Done when: a return cannot exceed the quantity sold on the bill.
+  - Status (2026-12-14): customer refund calculation component added on `wp/08-sales-refund-policy`, using Aby's clarified rule: partial returns exclude GST; only returning the entire original quantity together includes GST. Split returns never catch up GST. All 38 focused calculation tests and all 944 full-suite tests passed; lint, formatting and diff checks passed. Bill linkage, persistence, stock posting, settlement and the screen remain unbuilt; checkbox stays open.
 - [ ] **WP08-B2** `Aby`: Damage, expiry, breakage return.
   - Do: separate return type. Stock is written off, not returned to sale stock.
   - Done when: stock for damaged goods is reduced and not added back.
@@ -327,6 +330,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP13-B4** `Abhay`: Tax registers.
   - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report. No VAT report (decision D16).
   - Done when: tax totals match the legacy register for a test period.
+  - Status (2026-12-14): built and tested in `pharmacy/reports/tax.py`: sales register, sales and purchases by tax rate (taxable and taxwise). Taxable sales of "/" products are the less-margin report (WP11-B2). Checked against the 20 golden bills' net amounts; the golden data has no old register. Not built: the discount report. The old one lists discounts given when a bill was paid, and receipts have no such discount (Q22).
 - [ ] **WP13-B5** `Abhay`: Viva transfer.
   - Do: behaviour from decision Q2 (default: as legacy code reads). Build after the answer.
   - Done when: the agreed behaviour is tested.

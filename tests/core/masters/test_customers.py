@@ -104,6 +104,14 @@ def test_duplicate_code_is_rejected_without_extra_activity(
         ("address_line_1", "X" * 51),
         ("drug_licence_1", "X" * 26),
         ("drug_licence_2", "X" * 26),
+        ("place", "X" * 51),
+        ("area", "X" * 51),
+        ("pincode", "X" * 16),
+        ("phone", "X" * 51),
+        ("cst_number", "X" * 26),
+        ("kgst_number", "X" * 26),
+        ("credit_days", 10000),
+        ("salesman_id", 0),
         ("email", "X" * 36),
         ("credit_limit", "-1"),
         ("credit_limit", "10000000000"),
@@ -165,6 +173,8 @@ def test_search_sort_literal_wildcards_and_code_lookup(
         "C1",
     ]
     assert customers.search_customers(migrated_session, "%") == [other]
+    assert customers.search_customers(migrated_session, "c1") == [customer]
+    assert customers.search_customers(migrated_session, "nobody") == []
     assert customers.search_customers(migrated_session, " example ") == [customer]
     assert customers.customer_for_code(migrated_session, " c1 ").id == customer.id
     assert customers.next_customer_code(migrated_session) == "3"

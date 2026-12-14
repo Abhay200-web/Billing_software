@@ -40,6 +40,8 @@ Releases (WP09-B4): `pharmacy/services/receipts/release.py` supplies `overdue_si
 
 Sales reports (WP11-B1): `pharmacy/reports/sales.py` supplies `SalesFilter`, `sales_lines`, `sales_bills`, `total_by`, `add_up` and `add_up_bills`. Build every sales report on these: `sales_lines` for what was sold, `sales_bills` (net amounts) for cash and credit, ledgers, register and customer-wise. A "region" is the bill's route. Cancelled bills are left out; returns are not subtracted until WP08. A bill's discount and rounding are not in line totals. Less-margin sales are `SalesFilter(low_margin=True)`: products with `Product.low_margin` ticked (`ProductDetails.low_margin`).
 
+Tax registers (WP13-B4): `pharmacy/reports/tax.py` supplies `bought_lines`, `gst_percent` and `add_up_tax`; group with `total_by` from `reports/sales.py`. The sales tax register is `sales_bills`. An IGST purchase line's rate is its IGST rate. Other charges and rounding are in no line; returns are not subtracted yet.
+
 Search (WP07-B4): `pharmacy/services/billing/search.py` supplies `search_items`, `item_batches` (with the supplier), `search_bills`, `search_receipts` and `bill_payments`. `dummy_bill` in `billing/bills.py` works out a training bill and saves nothing; anything that prints it must mark it **NOT A BILL** and give it no bill number.
 
 Bill print data (WP07-B5): `pharmacy/services/billing/printing.py` supplies `bill_print_data` and `dummy_print_data`. Every printed bill, copy or screen preview reads from these. The amount in words is added once `rupees_in_words` (WP16-B2) exists. The old bill format screen does nothing, so FR-BIL-19 is not built until it is agreed what it should do.
