@@ -169,6 +169,15 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-14, from Abhay: review of WP06-B3 (purchase returns)
+
+Reviewed `wp/06-purchase-return-entry` at `22d68c4`, merged with `develop` at `14dacf3` on my PC: 948 tests passed, ruff clean, one migration head, and the migration upgrades and downgrades. The B16 rules are followed. Please fix these two on your branch before it is merged:
+
+- [ ] **A return can be dated before the purchase.** The goods were entered on 2026-12-13, yet a return dated 2020-01-01 was saved (financial year 2019). Refuse a `return_date` before the purchase's `entry_date`, in `_prepare` so `preview_return` refuses it too, with a test. A date in 2035 was also accepted; tell me if you think future dates should be refused.
+- [ ] **Add the returns calls to `CLAUDE.md` and `AGENTS.md`** (`services/purchase/returns.py`, `CounterName.PURCHASE_RETURN`, active returns block purchase edit and cancel).
+
+No change needed, just so you know: with a discount of about 99% on a line, returning one unit at a time can get the last unit refused.
+
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
 ### 2026-12-14, from Abhay: WP13-B4 (tax registers)
