@@ -5,7 +5,12 @@ from decimal import ROUND_DOWN, Decimal, localcontext
 import pytest
 
 from pharmacy.common.errors import InvalidInput
-from pharmacy.common.money import percentage, round_rupees, to_rupees
+from pharmacy.common.money import (
+    percentage,
+    round_rupees,
+    round_to_whole_rupee,
+    to_rupees,
+)
 
 
 @pytest.mark.parametrize(
@@ -91,3 +96,22 @@ def test_helpers_do_not_depend_on_or_change_callers_decimal_context():
         assert percentage("1235.14", "2.5") == Decimal("30.88")
         assert context.prec == 4
         assert context.rounding == ROUND_DOWN
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("10.49", "10.00"),
+        ("10.50", "11.00"),
+        ("0.50", "1.00"),
+        ("0.49", "0.00"),
+        (7, "7.00"),
+    ],
+)
+def test_whole_rupee_rounding_sends_50_paise_up(value, expected):
+    assert str(round_to_whole_rupee(value)) == expected
+
+
+def test_whole_rupee_rounding_refuses_a_float():
+    with pytest.raises(InvalidInput):
+        round_to_whole_rupee(10.5)

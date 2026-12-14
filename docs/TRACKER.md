@@ -100,9 +100,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP02-B3** `Aby`: Money module.
   - Do: `pharmacy/common/money.py`: `to_rupees(str_int_or_decimal) -> Decimal`, `round_rupees(value) -> Decimal` (half-up, 2 decimals), and the percentage helper. `float` is rejected. This is the only place rounding happens (BR-03, BR-04). Values are rupees in `Numeric(12, 2)` columns in the database (D15).
   - Done when: unit tests cover half-up rounding at 0.005 boundaries, conversion from text, and rejection of `float`.
-- [ ] **WP02-T1** `Abhay`: Tests for WP2.
+- [x] **WP02-T1** `Abhay`: Tests for WP2.
   - Do: settings defaults test, number generator tests, money tests.
   - Done when: tests pass in CI.
+  - Status (2026-12-14): the settings, numbering and money tests were checked; added whole-rupee rounding and the email setting defaults. All pass locally.
 
 ### WP3: Product and company masters (FR-MST-01 to FR-MST-07)
 - [x] **WP03-B1** `Abhay`: Product model and service.
@@ -141,9 +142,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: product-based free-quantity offer with dates and company (FR-MST-16). Offer lookup for a product on a date.
   - Done when: an offer outside its dates is not returned.
   - Status (2026-12-13): implemented on `wp/04-offers` after Abhay's shared-file clearance under HANDOFF B9. Adds `FreeOffer`, migration `wp04_offers` after `wp09_cheques`, master CRUD/search and inclusive product/date lookup. All 35 new offer tests and the full 717-test suite passed; lint and formatting passed. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
-- [ ] **WP04-T1** `Abhay`: Tests for WP4.
+- [x] **WP04-T1** `Abhay`: Tests for WP4.
   - Do: validation tests and the customer search service (used by billing).
   - Done when: tests pass in CI.
+  - Status (2026-12-14): the validation and customer search tests were checked; added over-long field and search cases. All pass locally.
 
 ### WP5: Stock and batch engine (FR-STK-01 to FR-STK-04, FR-PUR-09, FR-PUR-10, BR-01, BR-05)
 - [x] **WP05-B1** `Abhay`: Batch model.

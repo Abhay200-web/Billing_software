@@ -1,5 +1,7 @@
 """WP04-B2: supplier, salesman, doctor, bank and account masters."""
 
+from dataclasses import replace
+
 import pytest
 
 from pharmacy.common.errors import InvalidInput, NotAllowed
@@ -51,6 +53,26 @@ def test_wrong_supplier_details_are_refused(
     suppliers.create_supplier(migrated_session, user, "1", SupplierDetails("First"))
     with pytest.raises(InvalidInput, match=message):
         suppliers.create_supplier(migrated_session, user, code, SupplierDetails(name))
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["name", "address_line_1", "address_line_2", "address_line_3", "phone"],
+)
+def test_too_long_supplier_details_are_refused(migrated_session, user, field):
+    details = replace(SupplierDetails("Metro"), **{field: "X" * 51})
+
+    with pytest.raises(InvalidInput, match="at most 50"):
+        suppliers.create_supplier(migrated_session, user, "1", details)
+
+    assert suppliers.search_suppliers(migrated_session) == []
+
+
+def test_too_long_salesman_area_is_refused(migrated_session, user):
+    with pytest.raises(InvalidInput, match="at most 50"):
+        parties.create_salesman(migrated_session, user, "1", "Ravi", "X" * 51)
+
+    assert parties.search_salesmen(migrated_session) == []
 
 
 def test_salesman_area_is_saved_and_changed(migrated_session, user):
