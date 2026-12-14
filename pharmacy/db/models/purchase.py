@@ -18,7 +18,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pharmacy.db.base import Base, LocalDateTime, local_now
-from pharmacy.db.models.masters import Company, Product, Supplier
+from pharmacy.db.models.masters import Account, Company, Product, Supplier
 from pharmacy.db.models.stock import Batch
 
 
@@ -222,6 +222,55 @@ class PurchaseReturnLine(Base):
 
     product: Mapped[Product] = relationship()
     batch: Mapped[Batch] = relationship()
+
+
+class SupplierPayment(Base):
+    __tablename__ = "supplier_payments"
+    __table_args__ = (
+        UniqueConstraint("financial_year", "number"),
+        CheckConstraint("amount > 0", name="positive_amount"),
+        CheckConstraint("mode IN ('cash', 'cheque', 'dd')", name="valid_mode"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    financial_year: Mapped[int]
+    number: Mapped[int]
+    payment_date: Mapped[dt.date] = mapped_column(index=True)
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id"), index=True)
+    supplier_name: Mapped[str] = mapped_column(String(50))
+    mode: Mapped[str] = mapped_column(String(10))
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    cheque_number: Mapped[str] = mapped_column(String(20), default="")
+    cheque_date: Mapped[dt.date | None]
+    account_id: Mapped[int | None] = mapped_column(ForeignKey("accounts.id"))
+    bank_name: Mapped[str] = mapped_column(String(50), default="")
+    is_cancelled: Mapped[bool] = mapped_column(default=False, server_default="0")
+    created_at: Mapped[dt.datetime] = mapped_column(LocalDateTime, default=local_now)
+
+    supplier: Mapped[Supplier] = relationship()
+    account: Mapped[Account | None] = relationship()
+    lines: Mapped[list[SupplierPaymentLine]] = relationship(
+        cascade="all, delete-orphan", order_by="SupplierPaymentLine.id"
+    )
+
+
+class SupplierPaymentLine(Base):
+    __tablename__ = "supplier_payment_lines"
+    __table_args__ = (
+        UniqueConstraint("payment_id", "purchase_id"),
+        CheckConstraint("amount > 0", name="positive_amount"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    payment_id: Mapped[int] = mapped_column(
+        ForeignKey("supplier_payments.id", ondelete="CASCADE"), index=True
+    )
+    purchase_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase_headers.id"), index=True
+    )
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+
+    purchase: Mapped[Purchase] = relationship()
 
 
 # Calendar invoice year, not the entry's financial year. Cancelled copies may repeat.
