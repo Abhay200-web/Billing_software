@@ -144,6 +144,86 @@ class PurchaseOrderLine(Base):
     product: Mapped[Product] = relationship()
 
 
+class PurchaseReturn(Base):
+    __tablename__ = "purchase_returns"
+    __table_args__ = (UniqueConstraint("financial_year", "number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    financial_year: Mapped[int]
+    number: Mapped[int]
+    return_date: Mapped[dt.date] = mapped_column(index=True)
+    purchase_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase_headers.id"), index=True
+    )
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id"), index=True)
+    supplier_name: Mapped[str] = mapped_column(String(50))
+    supplier_gstin: Mapped[str] = mapped_column(Text)
+    invoice_number: Mapped[str] = mapped_column(String(15))
+    invoice_date: Mapped[dt.date]
+    tax_mode: Mapped[str] = mapped_column(String(10))
+    is_cancelled: Mapped[bool] = mapped_column(default=False, server_default="0")
+    gross: Mapped[Decimal] = _money()
+    discount: Mapped[Decimal] = _money()
+    taxable: Mapped[Decimal] = _money()
+    cgst: Mapped[Decimal] = _money()
+    sgst: Mapped[Decimal] = _money()
+    igst: Mapped[Decimal] = _money()
+    net: Mapped[Decimal] = _money()
+    created_at: Mapped[dt.datetime] = mapped_column(LocalDateTime, default=local_now)
+
+    lines: Mapped[list[PurchaseReturnLine]] = relationship(
+        cascade="all, delete-orphan", order_by="PurchaseReturnLine.line_no"
+    )
+
+
+class PurchaseReturnLine(Base):
+    __tablename__ = "purchase_return_lines"
+    __table_args__ = (
+        UniqueConstraint("return_id", "line_no"),
+        UniqueConstraint(
+            "return_id", "purchase_line_id", name="uq_purchase_return_lines_source"
+        ),
+        CheckConstraint(
+            "quantity >= 0 AND free_quantity >= 0 AND quantity + free_quantity > 0",
+            name="positive_quantity",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    return_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase_returns.id", ondelete="CASCADE"), index=True
+    )
+    # Cancelled returns survive subsequent replacement of the purchase's lines.
+    purchase_line_id: Mapped[int | None] = mapped_column(
+        ForeignKey("purchase_lines.id", ondelete="SET NULL"), index=True
+    )
+    line_no: Mapped[int]
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("batches.id"), index=True)
+    batch_no: Mapped[str] = mapped_column(String(15))
+    expiry_date: Mapped[dt.date | None]
+    quantity: Mapped[int]
+    free_quantity: Mapped[int]
+    mrp: Mapped[Decimal] = _money()
+    purchase_rate: Mapped[Decimal] = _money()
+    sales_rate: Mapped[Decimal] = _money()
+    ptr: Mapped[Decimal] = _money()
+    tax_code: Mapped[str] = mapped_column(String(5))
+    cgst_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    sgst_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    igst_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    gross: Mapped[Decimal] = _money()
+    discount: Mapped[Decimal] = _money()
+    taxable: Mapped[Decimal] = _money()
+    cgst: Mapped[Decimal] = _money()
+    sgst: Mapped[Decimal] = _money()
+    igst: Mapped[Decimal] = _money()
+    total: Mapped[Decimal] = _money()
+
+    product: Mapped[Product] = relationship()
+    batch: Mapped[Batch] = relationship()
+
+
 # Calendar invoice year, not the entry's financial year. Cancelled copies may repeat.
 Index(
     "uq_purchase_active_supplier_invoice",
