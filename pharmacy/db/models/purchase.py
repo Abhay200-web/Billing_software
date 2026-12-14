@@ -6,6 +6,7 @@ import datetime as dt
 from decimal import Decimal
 
 from sqlalchemy import (
+    CheckConstraint,
     ForeignKey,
     Index,
     Numeric,
@@ -17,7 +18,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pharmacy.db.base import Base, LocalDateTime, local_now
-from pharmacy.db.models.masters import Product, Supplier
+from pharmacy.db.models.masters import Company, Product, Supplier
 from pharmacy.db.models.stock import Batch
 
 
@@ -98,6 +99,49 @@ class PurchaseLine(Base):
 
     product: Mapped[Product] = relationship()
     batch: Mapped[Batch] = relationship()
+
+
+class PurchaseOrder(Base):
+    __tablename__ = "purchase_orders"
+    __table_args__ = (
+        UniqueConstraint("financial_year", "number"),
+        CheckConstraint("status IN ('OPEN', 'CANCELLED')", name="valid_status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    financial_year: Mapped[int]
+    number: Mapped[int]
+    order_date: Mapped[dt.date] = mapped_column(index=True)
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"), index=True)
+    company_name: Mapped[str] = mapped_column(Text)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(10), default="OPEN")
+    created_at: Mapped[dt.datetime] = mapped_column(LocalDateTime, default=local_now)
+
+    company: Mapped[Company] = relationship()
+    lines: Mapped[list[PurchaseOrderLine]] = relationship(
+        cascade="all, delete-orphan", order_by="PurchaseOrderLine.line_no"
+    )
+
+
+class PurchaseOrderLine(Base):
+    __tablename__ = "purchase_order_lines"
+    __table_args__ = (
+        UniqueConstraint("order_id", "line_no"),
+        CheckConstraint("quantity > 0", name="positive_quantity"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase_orders.id", ondelete="CASCADE"), index=True
+    )
+    line_no: Mapped[int]
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    product_name: Mapped[str] = mapped_column(Text)
+    packing: Mapped[str] = mapped_column(Text)
+    quantity: Mapped[int]
+
+    product: Mapped[Product] = relationship()
 
 
 # Calendar invoice year, not the entry's financial year. Cancelled copies may repeat.

@@ -179,6 +179,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B4** `Aby`: Purchase order.
   - Do: order to a company with lines, status, and print data.
   - Done when: an order can be saved, printed, and cancelled.
+  - Status (2026-12-14): implemented on `wp/06-purchase-orders` following HANDOFF B17/B18 and Aby's confirmed chat announcement. Adds company/product order models, migration `wp06_purchase_orders` after `wp06_purchase_changes`, separate yearly numbering, transactional save/cancel with activity logs, search, historical print snapshots and multipage A4 PDF bytes. Orders do not change stock or prices. All 873 full-suite tests passed, including 26 new order/PDF cases and the additional numbering-series case; lint, formatting and diff checks passed. CI, Abhay's review and merge remain pending; checkbox stays open.
 - [ ] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
   - Do: payment entry with cheque details (FR-PUR-06). Supplier debit note with its number from the counter (FR-PUR-07). Supplier outstanding list (FR-PUR-08).
   - Done when: a payment reduces the supplier outstanding amount.
