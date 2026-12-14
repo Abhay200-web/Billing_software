@@ -283,9 +283,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 ## Phase 3: Reports, integrations, PDF, backup, migration (Weeks 6 to 9)
 
 ### WP11: Sales reports (section 3.9, sales list)
-- [ ] **WP11-B1** `Abhay`: Report query layer.
+- [x] **WP11-B1** `Abhay`: Report query layer.
   - Do: `pharmacy/reports/sales.py` takes date range and filters (company, customer, salesman, area) and returns rows. Used by all sales reports.
   - Done when: a filter combination returns the right rows in tests.
+  - Status (2026-12-14): built and tested in `pharmacy/reports/sales.py`. "Area" means the route, as the old "Regionwise" report groups by route (Abhay, 2026-12-14). Sales returns are not subtracted until WP08.
 - [ ] **WP11-B2** `Abhay`: Sales reports.
   - Do: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise, customer-wise, customer-wise summary, customer-wise product-wise, regionwise and salesman-wise, less-margin, notewise sales return, sales return register and ledger.
   - Done when: each report runs for a test period.

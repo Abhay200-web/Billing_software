@@ -170,6 +170,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
 
+### 2026-12-14, from Abhay: WP11-B1 (sales report queries)
+
+- [ ] **No migration.** New `pharmacy/reports/sales.py`; see the note in `AGENTS.md`. "Region" in sales reports means the route.
+- [ ] **WP11-T1 (report tests)** can start on these totals. **WP08:** tell me when sales returns are saved, so the reports subtract them.
+
 ### 2026-12-14, from Abhay: B15, B16 and B18 answered
 
 - [ ] **WP06-B3 and WP06-B4 are unblocked.** Read the answers under B15, B16 and B18 above. You still need to tell me in chat before you edit `alembic/versions/` (AGENTS.md section 3).
