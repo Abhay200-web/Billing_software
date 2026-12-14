@@ -53,6 +53,9 @@ A tick on an Answer line means Aby has replied. It does not mean the feature is 
 **A10 (2026-12-13). Do you agree with the rules marked NEW in `docs/TEAM_RULES.md`?** Say which ones you would change.
 - [x] Answer: Yes. Aby agrees with all proposed rules marked NEW in `docs/TEAM_RULES.md`. Confirmed by Aby on 2026-12-13.
 
+**Tracker review confirmation (2026-12-14, asked during this session):** WP04-B4 free offers (PR #89), WP06-B4 purchase orders (PR #107) and WP07-T1 golden bill tests (PR #83) are merged into develop and have successful GitHub Python 3.11 checks. No GitHub review approval is recorded. Has Abhay reviewed and approved these three in chat? This question records a request for confirmation, not an approval attributed to Abhay.
+- [ ] Answer (Aby):
+
 ### Questions for Abhay (from Aby)
 
 See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abhay's shared bill counter and yearly restart proposal on 2026-12-12 (D19). Client/accountant confirmation remains pending.
@@ -191,8 +194,8 @@ Reviewed `wp/06-return-product-value` and `wp/08-sales-refund-policy` with `deve
 
 `wp/06-return-product-value`:
 
-- [ ] **Still open from my last review: a return can be dated before its purchase.** `_prepare` in `services/purchase/returns.py` does not compare `return_date` with `purchase.entry_date`. Refuse it, with a test.
-- [ ] **Still open: add the returns calls to `CLAUDE.md` and `AGENTS.md`.**
+- [x] (fixed locally 2026-12-14, `wp/06-return-review-fixes`; CI/review pending) **Still open from my last review: a return can be dated before its purchase.** `_prepare` in `services/purchase/returns.py` does not compare `return_date` with `purchase.entry_date`. Refuse it, with a test.
+- [x] (documented locally 2026-12-14, `wp/06-return-review-fixes`; CI/review pending) **Still open: add the returns calls to `CLAUDE.md` and `AGENTS.md`.**
 - [ ] **Confirm with the accountant before merging: GST left out of the return value.** Rs 500 of goods plus Rs 25 GST, all sent back, now gives a return value of Rs 500. How is the Rs 25 recovered? The tax registers also need the answer before they subtract returns.
 
 `wp/08-sales-refund-policy` (I found no arithmetic fault in the calculation):
@@ -211,8 +214,8 @@ Reviewed `wp/06-return-product-value` and `wp/08-sales-refund-policy` with `deve
 
 Reviewed `wp/06-purchase-return-entry` at `22d68c4`, merged with `develop` at `14dacf3` on my PC: 948 tests passed, ruff clean, one migration head, and the migration upgrades and downgrades. The B16 rules are followed. Please fix these two on your branch before it is merged:
 
-- [ ] **A return can be dated before the purchase.** The goods were entered on 2026-12-13, yet a return dated 2020-01-01 was saved (financial year 2019). Refuse a `return_date` before the purchase's `entry_date`, in `_prepare` so `preview_return` refuses it too, with a test. A date in 2035 was also accepted; tell me if you think future dates should be refused.
-- [ ] **Add the returns calls to `CLAUDE.md` and `AGENTS.md`** (`services/purchase/returns.py`, `CounterName.PURCHASE_RETURN`, active returns block purchase edit and cancel).
+- [x] (fixed locally 2026-12-14, `wp/06-return-review-fixes`; CI/review pending) **A return can be dated before the purchase.** The goods were entered on 2026-12-13, yet a return dated 2020-01-01 was saved (financial year 2019). Refuse a `return_date` before the purchase's `entry_date`, in `_prepare` so `preview_return` refuses it too, with a test. A date in 2035 was also accepted; tell me if you think future dates should be refused.
+- [x] (documented locally 2026-12-14, `wp/06-return-review-fixes`; CI/review pending) **Add the returns calls to `CLAUDE.md` and `AGENTS.md`** (`services/purchase/returns.py`, `CounterName.PURCHASE_RETURN`, active returns block purchase edit and cancel).
 
 No change needed, just so you know: with a discount of about 99% on a line, returning one unit at a time can get the last unit refused.
 
@@ -507,6 +510,18 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-14, from Aby: verified tracker completion status
+
+- Verified merged PRs and their GitHub check runs through the read-only GitHub API. Marked only WP04-B3 complete: PR #82 (`8e71916`) is merged, Python 3.11 checks succeeded, and Aby's earlier confirmation of your approval is already recorded in the tracker. Its code/tests are included in the current passing 1032-test suite.
+- Corrected stale merge/CI statuses for WP04-B4 (PR #89, `5f51de2`), WP06-B4 (PR #107, `4a87047`) and WP07-T1 (PR #83, `3c27cb2`). They are merged and CI passed, but no GitHub approval reviews exist; their checkboxes remain open pending confirmation of your chat approval, requested above. Do not treat the status update as a new review or sign-off.
+- WP06-B3 remains open for unmerged review fixes and accountant confirmation; WP06-B5 has its payment portion merged through PR #125 (`7600b95`), but debit-note scope/rules remain unfinished. WP08-B1 is a calculation component, not a complete sales-return service. No task owned by Abhay was changed or ticked.
+
+### 2026-12-14, from Aby: WP06-B3 date validation and API review fixes
+
+- Branch `wp/06-return-review-fixes` now follows updated `develop` at `7600b95`, including the merged supplier-payment work; both sets of handoff notes and tracker progress were preserved. Following your review and Aby's instruction, `_prepare()` in `services/purchase/returns.py` now refuses `return_date < purchase.entry_date`, so both `preview_return()` and `save_return()` show a plain `InvalidInput` message. Same-day and later returns remain allowed. No new future-date restriction was chosen; that needs a separate agreed rule.
+- Added matching factual API notes to `AGENTS.md` and `CLAUDE.md` as requested by both developers. They describe return requests/preview/save/cancel/read/search, `CounterName.PURCHASE_RETURN`, transaction and stock ownership, saved snapshots, active-return restrictions and default exclusion of cancelled returns. They explicitly retain the pending accountant confirmation of the existing GST treatment. No protected business rule, money calculation, migration or database history changed.
+- Six regression cases check preview/save rejection for dates in the same and an earlier financial year, unchanged stock/history/counters/activity/document state after refusal, and acceptance on/after the purchase date. All 41 targeted return/stock-reversal checks and all 1032 full-suite tests passed; lint, formatting and whitespace checks passed. The existing expression-index reflection warning remains in the purchase-change migration test. The date/API review checklist entries above are marked locally addressed; WP06-B3 itself remains open pending CI/review and accountant confirmation.
 
 ### 2026-12-14, from Aby: WP06-B5 supplier payment entry and cancellation
 

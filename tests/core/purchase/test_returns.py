@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import InvalidInput, NotAllowed, NotFound
 from pharmacy.db.models.masters import Product
-from pharmacy.db.models.purchase import PurchaseReturn, PurchaseReturnLine
+from pharmacy.db.models.purchase import Purchase, PurchaseReturn, PurchaseReturnLine
 from pharmacy.db.models.security import ActivityLog, User
 from pharmacy.db.models.settings import Counter
 from pharmacy.db.models.stock import Batch, StockMovement
@@ -45,6 +45,73 @@ def return_request(saved_purchase):
 
 def columns(row):
     return {column.key: getattr(row, column.key) for column in row.__table__.columns}
+
+
+@pytest.mark.parametrize("operation", ["preview", "save"])
+@pytest.mark.parametrize("return_day", [dt.date(2020, 1, 1), dt.date(2026, 12, 12)])
+def test_return_before_purchase_is_refused_without_side_effects(
+    migrated_session,
+    migrated_engine,
+    user,
+    saved_purchase,
+    return_request,
+    operation,
+    return_day,
+):
+    request = replace(return_request, return_date=return_day)
+    with Session(migrated_engine) as reader:
+        batches_before = [
+            columns(batch) for batch in reader.scalars(select(Batch).order_by(Batch.id))
+        ]
+        movements_before = [
+            columns(row)
+            for row in reader.scalars(select(StockMovement).order_by(StockMovement.id))
+        ]
+        logs_before = [
+            columns(row)
+            for row in reader.scalars(select(ActivityLog).order_by(ActivityLog.id))
+        ]
+    with pytest.raises(InvalidInput, match="before the purchase entry date"):
+        if operation == "preview":
+            returns.preview_return(migrated_session, request)
+        else:
+            returns.save_return(migrated_session, user, request)
+    with Session(migrated_engine) as reader:
+        assert reader.scalars(select(PurchaseReturn)).all() == []
+        assert reader.scalars(select(PurchaseReturnLine)).all() == []
+        assert (
+            reader.scalars(
+                select(Counter).where(Counter.name == "purchase_return")
+            ).all()
+            == []
+        )
+        assert [
+            columns(batch) for batch in reader.scalars(select(Batch).order_by(Batch.id))
+        ] == batches_before
+        assert [
+            columns(row)
+            for row in reader.scalars(select(StockMovement).order_by(StockMovement.id))
+        ] == movements_before
+        assert [
+            columns(row)
+            for row in reader.scalars(select(ActivityLog).order_by(ActivityLog.id))
+        ] == logs_before
+        assert not reader.get(Purchase, saved_purchase.id).is_cancelled
+        assert check_stock(reader) == []
+
+
+@pytest.mark.parametrize("days_after_purchase", [0, 1])
+def test_return_on_or_after_purchase_date_is_allowed(
+    migrated_session, user, saved_purchase, return_request, days_after_purchase
+):
+    day = saved_purchase.entry_date + dt.timedelta(days=days_after_purchase)
+    request = replace(return_request, return_date=day)
+    preview = returns.preview_return(migrated_session, request)
+    saved = returns.save_return(migrated_session, user, request)
+    assert saved.return_date == day
+    assert saved.net == preview.net
+    assert saved.lines[0].batch.stock == 5
+    assert check_stock(migrated_session) == []
 
 
 def test_preview_save_cancel_stock_history_and_activity(
