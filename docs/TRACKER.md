@@ -374,9 +374,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP15-B2** `Abhay`: Email.
   - Do: `smtplib` sender with SMTP settings from Settings (FR-INT-02). Used for report and receipt PDFs.
   - Done when: a test email goes through a local test SMTP server.
-- [ ] **WP15-B3** `Abhay`: Excel and CSV exports.
+- [x] **WP15-B3** `Abhay`: Excel and CSV exports.
   - Do: company-wise and area-wise stock and sales uploads (FR-STK-10). Company-wise customer-wise Excel (FR-INT-05), with openpyxl. E-Return file (FR-INT-03) after decision Q3.
   - Done when: files open in Excel with the right columns.
+  - Status (2026-12-14): stock, customer-wise sales and claim files are built in `reports/uploads.py`, as Excel or CSV. E-Return is not built (Q3, deferred). Abhay checked the columns of the sample files in Excel.
 - [ ] **WP15-B4** `Abhay`: Online statement and OrderPro CSV.
   - Do: online statement export (FR-INT-04). OrderPro tab data CSV (FR-INT-06), only if decision Q6 says in scope.
   - Done when: the CSV matches the agreed format.

@@ -169,6 +169,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-14, from Abhay: WP15-B3 (Excel and CSV files)
+
+- [ ] **No migration, no new library.** `pharmacy/reports/export.py` writes any table to `.xlsx` or `.csv`: `write_table(path, Table(headers, rows))`. Use it for your reports and screens too.
+- [ ] `pharmacy/reports/uploads.py`: `stock_register`, `customer_sales`, `company_customer_sales` and `write_uploads`. The screens are yours. The old defaults were: stock from the 1st of the month to today, sales for today.
+- [ ] **WP15-T1** can start on the export formats. E-Return is not built (Q3).
+
 ### 2026-12-14, from Abhay: review of WP06-B3 (purchase returns)
 
 Reviewed `wp/06-purchase-return-entry` at `22d68c4`, merged with `develop` at `14dacf3` on my PC: 948 tests passed, ruff clean, one migration head, and the migration upgrades and downgrades. The B16 rules are followed. Please fix these two on your branch before it is merged:

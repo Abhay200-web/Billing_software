@@ -42,6 +42,8 @@ Sales reports (WP11-B1): `pharmacy/reports/sales.py` supplies `SalesFilter`, `sa
 
 Tax registers (WP13-B4): `pharmacy/reports/tax.py` supplies `bought_lines`, `gst_percent` and `add_up_tax`; group with `total_by` from `reports/sales.py`. The sales tax register is `sales_bills`. An IGST purchase line's rate is its IGST rate. Other charges and rounding are in no line; returns are not subtracted yet.
 
+Excel and CSV (WP15-B3): write every exported table with `write_table(path, Table(headers, rows))` in `pharmacy/reports/export.py`. `pharmacy/reports/uploads.py` supplies `stock_register` (quantities from the stock history), `customer_sales`, `company_customer_sales` (with supplier invoices) and `write_uploads` (to `<export folder>/upload/<FTP folder>`). E-Return is not built (Q3).
+
 Search (WP07-B4): `pharmacy/services/billing/search.py` supplies `search_items`, `item_batches` (with the supplier), `search_bills`, `search_receipts` and `bill_payments`. `dummy_bill` in `billing/bills.py` works out a training bill and saves nothing; anything that prints it must mark it **NOT A BILL** and give it no bill number.
 
 Bill print data (WP07-B5): `pharmacy/services/billing/printing.py` supplies `bill_print_data` and `dummy_print_data`. Every printed bill, copy or screen preview reads from these. The amount in words is added once `rupees_in_words` (WP16-B2) exists. The old bill format screen does nothing, so FR-BIL-19 is not built until it is agreed what it should do.
