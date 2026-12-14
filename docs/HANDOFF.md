@@ -148,6 +148,7 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **B15 (2026-12-13). WP06-B3 migration coordination:** Aby is preparing purchase return and cancellation. This needs new return header/line tables in `pharmacy/db/models/purchase.py` and a new migration after the current head `wp06_purchase_changes`. Are the migration files free, and must another migration precede this one? This written request does not claim that Aby has delivered the chat announcement required by AGENTS.md section 3.
 - [x] Answer (Abhay, 2026-12-14): Yes, the migration files are free and nothing has to come first. Build after `wp06_purchase_changes`. You have two new migrations (returns and orders): the second one to merge follows the first.
+- Implementation coordination (Aby, 2026-12-14): Aby explicitly instructed proceeding on Abhay's written B15 clearance without another coordination request. A separate chat announcement is not claimed here.
 
 **B16 (2026-12-13). WP06-B3 return rules:** FR-PUR-04 specifies return and cancellation but does not define purchase linkage or valuation. Proposed for review: select lines from an active purchase, limit returned paid/free quantities to the remaining original quantities, preserve historical batch/price/tax snapshots, use a separate purchase-return number series, and refuse a second cancellation. Please confirm whether linking to an original purchase is required; how partial returns allocate a fixed line discount and rounding; whether other charges can be returned; and whether active returns block editing/cancelling the source purchase. No return valuation or source-purchase restrictions are implemented pending confirmation.
 - [x] Answer (Abhay, 2026-12-14):
@@ -155,6 +156,8 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
   - **Fixed line discount on a partial return:** split in proportion to the quantity returned, rounded to 2 decimals (half up). The last return takes what remains. **To confirm with the accountant**, so keep it easy to change.
   - **Other charges** (freight and the like): not returned.
   - **Source purchase:** while it has an active return, it cannot be edited or cancelled. Cancel the return first.
+- Additional implementation approval (Aby, 2026-12-14): allocate the original saved discount and GST components in proportion to returned paid quantity, round half up through `money.py`, cap each allocation at the remaining component, and let the final paid return take the remaining paise. Free goods carry no value or tax. Exclude freight/other charges and the original supplier-invoice adjustment. This is Aby's explicit approval, not an answer attributed to Abhay; the fixed-discount rule still awaits accountant confirmation.
+- Product-only value approval (Aby, 2026-12-14): Aby subsequently approved excluding GST from the return/refund value. For newly saved WP06-B3 supplier returns, header `net` and line `total` equal the product value after the allocated original discount (`taxable`). Allocated CGST/SGST/IGST and original rates remain separate reference information; they are not added to the return value. This supersedes the earlier GST-inclusive return totals, without changing original purchase invoices or rewriting existing saved return amounts. Customer cash refunds belong to the unbuilt WP08-B1 sales-return workflow.
 
 **B17 (2026-12-13). WP06-B4 purchase-order scope:** FR-PUR-05 specifies an order to a company with print; the tracker also requires status and cancellation. Proposed for review: order date, company, optional notes, and product lines with positive whole-number quantities; products belong to the selected company. Quantity-only orders, without prices, tax, stock posting or purchase conversion. A separate financial-year purchase-order counter follows D19. Status is OPEN or CANCELLED; cancellation retains the document and number, and repeated cancellation is refused. Save company name, product name and packing snapshots for A4 print data. Please confirm this scope, whether edits/additional statuses are needed, and whether WP06-B4 requires an actual A4 PDF as well as print data. These are proposals, not agreed business rules.
 - [x] Answer (Aby, 2026-12-13): Confirmed the proposed initial scope: quantity-only orders with date, company, notes and product quantities; OPEN/CANCELLED status; a separate yearly counter; saved company/product name and packing snapshots; and A4 printing. No price fields, editing or additional statuses were requested. Abhay's migration coordination remains separate under B18.
@@ -171,6 +174,28 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 - [x] Answer (Aby, 2026-12-14): A partial return refunds only the returned product value after discounts, excluding GST. GST is included only when the entire original quantity is returned together. Buying 100 and returning 5 refunds those 5 without GST; returning all 100 together includes GST. Returning 5 first and the remaining 95 later excludes GST on both returns; there is no later GST catch-up. These are Aby's explicit rules, not an answer attributed to Abhay.
 
 ## For Aby
+
+### 2026-12-14, from Abhay: review of purchase returns (new branch) and customer refunds
+
+Reviewed `wp/06-return-product-value` and `wp/08-sales-refund-policy` with `develop` at `aec7bdc` on my PC: 957 tests passed with the first, 995 with both, ruff clean, one migration head. **Please do not merge either yet.**
+
+`wp/06-return-product-value`:
+
+- [ ] **Still open from my last review: a return can be dated before its purchase.** `_prepare` in `services/purchase/returns.py` does not compare `return_date` with `purchase.entry_date`. Refuse it, with a test.
+- [ ] **Still open: add the returns calls to `CLAUDE.md` and `AGENTS.md`.**
+- [ ] **Confirm with the accountant before merging: GST left out of the return value.** Rs 500 of goods plus Rs 25 GST, all sent back, now gives a return value of Rs 500. How is the Rs 25 recovered? The tax registers also need the answer before they subtract returns.
+
+`wp/08-sales-refund-policy` (I found no arithmetic fault in the calculation):
+
+- [ ] **Confirm the GST rule with the shop or accountant.** The old `frmsalesreturn` adds GST to every sales return when GST applies, including part returns. Your rule refunds GST only when everything comes back at once: 1 of 10 items at Rs 100 and 5% GST refunds Rs 100, not Rs 105. The SRS does not cover this, so do not build the return service on it until confirmed.
+- [ ] **Say what "everything" means**: one bill line, one product (a sale can split it over several batches), or the whole bill.
+- [ ] The two branches conflict in `docs/HANDOFF.md`; whichever merges second resolves it.
+
+### 2026-12-14, from Abhay: WP15-B3 (Excel and CSV files)
+
+- [ ] **No migration, no new library.** `pharmacy/reports/export.py` writes any table to `.xlsx` or `.csv`: `write_table(path, Table(headers, rows))`. Use it for your reports and screens too.
+- [ ] `pharmacy/reports/uploads.py`: `stock_register`, `customer_sales`, `company_customer_sales` and `write_uploads`. The screens are yours. The old defaults were: stock from the 1st of the month to today, sales for today.
+- [ ] **WP15-T1** can start on the export formats. E-Return is not built (Q3).
 
 ### 2026-12-14, from Abhay: review of WP06-B3 (purchase returns)
 

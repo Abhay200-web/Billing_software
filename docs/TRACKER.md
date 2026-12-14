@@ -178,6 +178,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B3** `Aby`: Purchase return and cancel.
   - Do: return to supplier reduces stock. Cancel of the return restores it.
   - Done when: return and its cancel are tested.
+  - Status (2026-12-14): implemented on `wp/06-purchase-return-entry`, updated onto `develop` at `c3e1e1f`, following HANDOFF B15/B16 and Aby's approved saved-component allocation. Adds migration `wp06_purchase_returns` after `wp11_low_margin` (which follows purchase orders), historical return models, preview/save/read/search/cancel, separate yearly numbering, stock posting and activity logging. Active returns block source-purchase edits/cancellation; cancelled return snapshots survive later purchase edits. Freight and the original invoice adjustment are excluded. All 925 full-suite tests passed, including 41 new return/calculation cases and the additional numbering-series case; lint, formatting and diff checks passed. Fixed-discount allocation still awaits accountant confirmation. CI, Abhay's review and merge remain pending; checkbox stays open.
+  - Approved follow-up (2026-12-14): on `wp/06-return-product-value`, newly saved return header/line totals now equal the product value after the original discount, excluding GST. Allocated GST remains separate reference data. Original purchase calculations and historical saved return totals are preserved; no migration or cash-refund service was added. All 951 full-suite tests passed after updating onto `develop` at `3ece851`, including explicit CGST/SGST and IGST product-only value checks; lint, formatting and diff checks passed. Abhay's separate date/API-documentation review items and CI/review/merge remain pending.
 - [ ] **WP06-B4** `Aby`: Purchase order.
   - Do: order to a company with lines, status, and print data.
   - Done when: an order can be saved, printed, and cancelled.
@@ -375,9 +377,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP15-B2** `Abhay`: Email.
   - Do: `smtplib` sender with SMTP settings from Settings (FR-INT-02). Used for report and receipt PDFs.
   - Done when: a test email goes through a local test SMTP server.
-- [ ] **WP15-B3** `Abhay`: Excel and CSV exports.
+- [x] **WP15-B3** `Abhay`: Excel and CSV exports.
   - Do: company-wise and area-wise stock and sales uploads (FR-STK-10). Company-wise customer-wise Excel (FR-INT-05), with openpyxl. E-Return file (FR-INT-03) after decision Q3.
   - Done when: files open in Excel with the right columns.
+  - Status (2026-12-14): stock, customer-wise sales and claim files are built in `reports/uploads.py`, as Excel or CSV. E-Return is not built (Q3, deferred). Abhay checked the columns of the sample files in Excel.
 - [ ] **WP15-B4** `Abhay`: Online statement and OrderPro CSV.
   - Do: online statement export (FR-INT-04). OrderPro tab data CSV (FR-INT-06), only if decision Q6 says in scope.
   - Done when: the CSV matches the agreed format.
