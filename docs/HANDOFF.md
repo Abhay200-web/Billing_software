@@ -146,6 +146,23 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **B14 (2026-12-13). WP06-B2 cancellation migration coordination:** The draft needs a new migration adding `purchase_headers.is_cancelled` as a non-null boolean with a false default for existing purchases. The current base is `wp06_purchase`; no merged migration will be edited. Please confirm whether the migration files are free and whether another migration must precede this one. Aby requests this coordination in the handoff; recording it here does not claim that the chat announcement required by AGENTS.md section 3 has been delivered.
 - [x] Answer (Abhay, 2026-12-13): Yes, go ahead. No open branch of Abhay's has a migration, so the migration files are free and nothing has to come first. Build on `wp06_purchase`.
 
+**B15 (2026-12-13). WP06-B3 migration coordination:** Aby is preparing purchase return and cancellation. This needs new return header/line tables in `pharmacy/db/models/purchase.py` and a new migration after the current head `wp06_purchase_changes`. Are the migration files free, and must another migration precede this one? This written request does not claim that Aby has delivered the chat announcement required by AGENTS.md section 3.
+- [x] Answer (Abhay, 2026-12-14): Yes, the migration files are free and nothing has to come first. Build after `wp06_purchase_changes`. You have two new migrations (returns and orders): the second one to merge follows the first.
+
+**B16 (2026-12-13). WP06-B3 return rules:** FR-PUR-04 specifies return and cancellation but does not define purchase linkage or valuation. Proposed for review: select lines from an active purchase, limit returned paid/free quantities to the remaining original quantities, preserve historical batch/price/tax snapshots, use a separate purchase-return number series, and refuse a second cancellation. Please confirm whether linking to an original purchase is required; how partial returns allocate a fixed line discount and rounding; whether other charges can be returned; and whether active returns block editing/cancelling the source purchase. No return valuation or source-purchase restrictions are implemented pending confirmation.
+- [x] Answer (Abhay, 2026-12-14):
+  - **Linking:** required. A return is made against an active purchase, and cannot be more than the quantity still left on it.
+  - **Fixed line discount on a partial return:** split in proportion to the quantity returned, rounded to 2 decimals (half up). The last return takes what remains. **To confirm with the accountant**, so keep it easy to change.
+  - **Other charges** (freight and the like): not returned.
+  - **Source purchase:** while it has an active return, it cannot be edited or cancelled. Cancel the return first.
+
+**B17 (2026-12-13). WP06-B4 purchase-order scope:** FR-PUR-05 specifies an order to a company with print; the tracker also requires status and cancellation. Proposed for review: order date, company, optional notes, and product lines with positive whole-number quantities; products belong to the selected company. Quantity-only orders, without prices, tax, stock posting or purchase conversion. A separate financial-year purchase-order counter follows D19. Status is OPEN or CANCELLED; cancellation retains the document and number, and repeated cancellation is refused. Save company name, product name and packing snapshots for A4 print data. Please confirm this scope, whether edits/additional statuses are needed, and whether WP06-B4 requires an actual A4 PDF as well as print data. These are proposals, not agreed business rules.
+- [x] Answer (Aby, 2026-12-13): Confirmed the proposed initial scope: quantity-only orders with date, company, notes and product quantities; OPEN/CANCELLED status; a separate yearly counter; saved company/product name and packing snapshots; and A4 printing. No price fields, editing or additional statuses were requested. Abhay's migration coordination remains separate under B18.
+
+**B18 (2026-12-13). WP06-B4 migration coordination:** Purchase orders need new tables in `pharmacy/db/models/purchase.py` and a new migration after the latest merged head (currently `wp06_purchase_changes`). Are migration files free, and must another migration precede this one? Aby must announce migration edits in chat before implementation. B15 concerns purchase returns and does not clear this task.
+- [x] Answer (Abhay, 2026-12-14): Yes, the migration files are free and nothing has to come first. Build after `wp06_purchase_changes`, or after your returns migration if that merges first.
+- Coordination (Aby, 2026-12-14): Aby confirmed in chat that he has told Abhay before starting the WP06-B4 migration edits.
+
 **Aby's WP06-B2 price choices (2026-12-13):** Cancellation restores all four latest prices from the active purchase with the newest entry date, then highest purchase number and last line for that product. If none remains, keep current prices. Editing always applies prices from the edited lines, even if a newer purchase exists. Removing a product from an edited purchase keeps that product's current prices. These are Aby's explicit choices for implementation/review, not answers attributed to Abhay.
 
 ---
@@ -153,6 +170,15 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 ## For Aby
 
 **Before anything else:** read `AGENTS.md` section 1 (the never-do list) and section 5 (how to add a table). Those are rules. The items below are news and to-dos.
+
+### 2026-12-14, from Abhay: WP11-B1 (sales report queries)
+
+- [ ] **No migration.** New `pharmacy/reports/sales.py`; see the note in `AGENTS.md`. "Region" in sales reports means the route.
+- [ ] **WP11-T1 (report tests)** can start on these totals. **WP08:** tell me when sales returns are saved, so the reports subtract them.
+
+### 2026-12-14, from Abhay: B15, B16 and B18 answered
+
+- [ ] **WP06-B3 and WP06-B4 are unblocked.** Read the answers under B15, B16 and B18 above. You still need to tell me in chat before you edit `alembic/versions/` (AGENTS.md section 3).
 
 ### 2026-12-13, from Abhay: WP09-B4 (release list, overdue warning)
 
@@ -423,6 +449,14 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-14, from Aby: WP06-B4 purchase orders
+
+- Branch `wp/06-purchase-orders` starts from updated `develop` at `9e4e2ec`. B17 scope and B18 migration clearance were followed; Aby confirmed the required chat announcement before editing migrations. New autogenerated/reviewed migration `wp06_purchase_orders` follows `wp06_purchase_changes`, adding only `purchase_orders` and `purchase_order_lines`. Generation used a temporary database; no shop data or merged migration was changed. Any later purchase-return migration must follow this one if orders merge first.
+- `pharmacy/services/purchase/orders.py` supplies `OrderItem`, `OrderRequest`, `save_order`, `order_for_id`, `search_orders`, `cancel_order` and `order_print_data`. `save_order`/`cancel_order` commit by themselves using `unit_of_work`; activity entries and separate `CounterName.PURCHASE_ORDER` numbering are atomic with the document. Order numbers restart each financial year and cancelled numbers remain issued. Search supports company, inclusive dates and OPEN/CANCELLED status; without a status filter it includes both.
+- Orders contain positive whole-number quantities for products of one company, optional notes, and saved company name/product name/packing snapshots. Printing never reads current master descriptions. No stock or latest-price updates, prices/taxes, order editing or purchase conversion were added. Repeated cancellation is refused, including from a stale session. Product IDs remain foreign keys, with no copied product codes or line company fields. The technical quantity ceiling is the portable signed 32-bit integer limit.
+- `pharmacy/pdf/purchase_order.py` supplies `build_order_pdf(order_print_data(session, order_id)) -> bytes`: A4 output with wrapped descriptions, repeated table headers, status and page numbers, including clearly marked cancelled copies. It writes no files and opens no printer. The PySide6 screen and Windows print dialog belong to WP06-F1.
+- Reuses the approved master helper `get_or_not_found` from `masters/_common.py`. Tests cover persisted data, no changes to existing purchase stock/prices/history, invalid inputs, independent yearly numbers, save/cancel rollback, stale cancellation, search, historical snapshots after master edits/product transfer, and multipage A4 PDF content. All 873 full-suite tests passed (26 new order/PDF cases plus the additional numbering-series case); `ruff check .`, `ruff format --check .` and `git diff --check` passed. The existing SQLite expression-index reflection warning remains in the purchase-change migration test. CI/review/merge remain pending; WP06-B4 stays unticked.
 
 ### 2026-12-13, from Aby: fixed WP06-B2 multiple migration heads
 

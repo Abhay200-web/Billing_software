@@ -165,20 +165,21 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Status (2026-12-12): complete. Merged into `develop` through PR #62 (merge commit `4cfd159`); Aby confirmed GitHub CI passed and Abhay approved. Includes five historical replays, ten hand-worked FIFO/posting cases and two rollback cases; expected arithmetic is in `docs/STOCK_GOLDEN_CASES.md`. All 587 local tests, lint and formatting passed.
 
 ### WP6: Purchase (FR-PUR-01 to FR-PUR-08, FR-PUR-11)
-- [ ] **WP06-B1** `Aby`: Purchase entry.
+- [x] **WP06-B1** `Aby`: Purchase entry.
   - Do: purchase header and line models. Saving posts stock through `posting.py` (WP05-B3). Migration `wp06_purchase`.
   - Done when: a purchase increases batch stock and product total.
-  - Status (2026-12-13): implemented on `wp/06-purchase-entry` using HANDOFF B12. Includes purchase models, migration `wp06_purchase` after `wp04_offers`, preview/save/read services, exact GST/discount calculations, stock posting, latest prices, snapshots and a separate yearly purchase counter chosen by Aby. All 77 purchase tests and all 799 full-suite tests passed; lint and formatting passed. Tax-exclusive rates and the Rs 1.00 mismatch limit remain provisional as authorized in B12. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
-- [ ] **WP06-B2** `Aby`: Purchase edit and cancel.
+  - Status (2026-12-13): complete. Purchase entry merged through PR #96 (`f7c6341`); follow-up review fixes merged through WP06-B2, PR #104 (`562cfac`). Includes purchase models, migration `wp06_purchase` after `wp04_offers`, preview/save/read services, exact GST/discount calculations, stock posting, latest prices, snapshots and a separate yearly purchase counter chosen by Aby. Reverified locally: all 846 full-suite tests passed; `ruff check .` and `ruff format --check .` passed. Tax-exclusive rates and the Rs 1.00 mismatch limit remain provisional as authorized in HANDOFF B12.
+- [x] **WP06-B2** `Aby`: Purchase edit and cancel.
   - Do: edit at master and item level. Cancel reverses stock.
   - Done when: edit and cancel leave stock equal to the expected value in tests.
-  - Status (2026-12-13): implemented on `wp/06-purchase-changes` after B13/B14 clearance. Adds cancellation migration, transactional edit/cancel, same-financial-year date edits, snapshot-based edit requests and the agreed price handling. Also addresses the WP06-B1 review: duplicate active supplier invoices, free-only prices, confirmed expiry warnings and repeated-line flags. Fixed CI's multiple-head failure by integrating newer `develop` and pointing `wp06_purchase_changes` at `wp09_releases`; one head remains. All 846 tests, lint and formatting pass; CI, Abhay's review and merge remain pending. Checkbox stays open.
+  - Status (2026-12-13): complete. Merged through PR #104 (`562cfac`) from `wp/06-purchase-changes` after B13/B14 clearance. Adds cancellation migration, transactional edit/cancel, same-financial-year date edits, snapshot-based edit requests and the agreed price handling. Also addresses the WP06-B1 review: duplicate active supplier invoices, free-only prices, confirmed expiry warnings and repeated-line flags. Fixed CI's multiple-head failure by integrating newer `develop` and pointing `wp06_purchase_changes` at `wp09_releases`; one head remains. Reverified locally: all 846 full-suite tests passed; `ruff check .` and `ruff format --check .` passed.
 - [ ] **WP06-B3** `Aby`: Purchase return and cancel.
   - Do: return to supplier reduces stock. Cancel of the return restores it.
   - Done when: return and its cancel are tested.
 - [ ] **WP06-B4** `Aby`: Purchase order.
   - Do: order to a company with lines, status, and print data.
   - Done when: an order can be saved, printed, and cancelled.
+  - Status (2026-12-14): implemented on `wp/06-purchase-orders` following HANDOFF B17/B18 and Aby's confirmed chat announcement. Adds company/product order models, migration `wp06_purchase_orders` after `wp06_purchase_changes`, separate yearly numbering, transactional save/cancel with activity logs, search, historical print snapshots and multipage A4 PDF bytes. Orders do not change stock or prices. All 873 full-suite tests passed, including 26 new order/PDF cases and the additional numbering-series case; lint, formatting and diff checks passed. CI, Abhay's review and merge remain pending; checkbox stays open.
 - [ ] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
   - Do: payment entry with cheque details (FR-PUR-06). Supplier debit note with its number from the counter (FR-PUR-07). Supplier outstanding list (FR-PUR-08).
   - Done when: a payment reduces the supplier outstanding amount.
@@ -283,9 +284,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 ## Phase 3: Reports, integrations, PDF, backup, migration (Weeks 6 to 9)
 
 ### WP11: Sales reports (section 3.9, sales list)
-- [ ] **WP11-B1** `Abhay`: Report query layer.
+- [x] **WP11-B1** `Abhay`: Report query layer.
   - Do: `pharmacy/reports/sales.py` takes date range and filters (company, customer, salesman, area) and returns rows. Used by all sales reports.
   - Done when: a filter combination returns the right rows in tests.
+  - Status (2026-12-14): built and tested in `pharmacy/reports/sales.py`. "Area" means the route, as the old "Regionwise" report groups by route (Abhay, 2026-12-14). Sales returns are not subtracted until WP08.
 - [ ] **WP11-B2** `Abhay`: Sales reports.
   - Do: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise, customer-wise, customer-wise summary, customer-wise product-wise, regionwise and salesman-wise, less-margin, notewise sales return, sales return register and ledger.
   - Done when: each report runs for a test period.
