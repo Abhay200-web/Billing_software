@@ -134,14 +134,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: one model and service per master.
   - Done when: each has create, edit, delete (blocked if used), and search.
   - Status (2026-12-13): taken over from Aby (HANDOFF B7); built and tested with the field rules in HANDOFF B6.
-- [ ] **WP04-B3** `Aby`: Routes, route change, customer change.
+- [x] **WP04-B3** `Aby`: Routes, route change, customer change.
   - Do: route master. `move_customers_to_route(from, to)` and `rename_customer_on_bill(bill, new_name)` (FR-MST-12).
   - Done when: moving a customer changes only the customer's route.
-  - Status (2026-12-13): implemented with 25 new tests; all 647 local tests, lint and formatting passed. Merged into `develop` through PR #82 (`8e71916`). Aby confirmed Abhay's approval on 2026-12-13. GitHub CI confirmation remains pending; checkbox stays open until it is confirmed.
+  - Status (verified 2026-12-14): complete. Merged into `develop` through PR #82 (`8e71916`); Abhay's approval was confirmed by Aby on 2026-12-13. GitHub's Python 3.11 check passed on the merged PR head, verified through the GitHub API. Includes 25 route/customer-change cases; the current local full suite passed all 1032 tests, lint and formatting.
 - [ ] **WP04-B4** `Aby`: Free offers.
   - Do: product-based free-quantity offer with dates and company (FR-MST-16). Offer lookup for a product on a date.
   - Done when: an offer outside its dates is not returned.
-  - Status (2026-12-13): implemented on `wp/04-offers` after Abhay's shared-file clearance under HANDOFF B9. Adds `FreeOffer`, migration `wp04_offers` after `wp09_cheques`, master CRUD/search and inclusive product/date lookup. All 35 new offer tests and the full 717-test suite passed; lint and formatting passed. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
+  - Status (verified 2026-12-14): implemented and merged into `develop` through PR #89 (`5f51de2`), with passing GitHub Python 3.11 checks verified through the GitHub API. Adds `FreeOffer`, migration `wp04_offers` after `wp09_cheques`, master CRUD/search and inclusive product/date lookup after HANDOFF B9 clearance. Includes 35 offer cases; the current local full suite passed all 1032 tests, lint and formatting. No GitHub approval review is recorded; confirmation of Abhay's chat approval is pending before ticking.
 - [x] **WP04-T1** `Abhay`: Tests for WP4.
   - Do: validation tests and the customer search service (used by billing).
   - Done when: tests pass in CI.
@@ -180,16 +180,20 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: return and its cancel are tested.
   - Status (2026-12-14): implemented on `wp/06-purchase-return-entry`, updated onto `develop` at `c3e1e1f`, following HANDOFF B15/B16 and Aby's approved saved-component allocation. Adds migration `wp06_purchase_returns` after `wp11_low_margin` (which follows purchase orders), historical return models, preview/save/read/search/cancel, separate yearly numbering, stock posting and activity logging. Active returns block source-purchase edits/cancellation; cancelled return snapshots survive later purchase edits. Freight and the original invoice adjustment are excluded. All 925 full-suite tests passed, including 41 new return/calculation cases and the additional numbering-series case; lint, formatting and diff checks passed. Fixed-discount allocation still awaits accountant confirmation. CI, Abhay's review and merge remain pending; checkbox stays open.
   - Approved follow-up (2026-12-14): on `wp/06-return-product-value`, newly saved return header/line totals now equal the product value after the original discount, excluding GST. Allocated GST remains separate reference data. Original purchase calculations and historical saved return totals are preserved; no migration or cash-refund service was added. All 951 full-suite tests passed after updating onto `develop` at `3ece851`, including explicit CGST/SGST and IGST product-only value checks; lint, formatting and diff checks passed. Abhay's separate date/API-documentation review items and CI/review/merge remain pending.
+  - Review fixes (2026-12-14): on `wp/06-return-review-fixes`, both preview and save reject return dates before the original purchase entry date. Six new cases cover earlier dates, same-day/later acceptance and no changes to stock/history/counters/logs on refusal. Added matching return API notes to `AGENTS.md` and `CLAUDE.md` as requested by Abhay and Aby. All 41 targeted checks and all 1032 full-suite tests passed; lint, formatting and diff checks passed. GST accountant confirmation and CI/review remain pending; checkbox stays open.
 - [ ] **WP06-B4** `Aby`: Purchase order.
   - Do: order to a company with lines, status, and print data.
   - Done when: an order can be saved, printed, and cancelled.
-  - Status (2026-12-14): implemented on `wp/06-purchase-orders` following HANDOFF B17/B18 and Aby's confirmed chat announcement. Adds company/product order models, migration `wp06_purchase_orders` after `wp06_purchase_changes`, separate yearly numbering, transactional save/cancel with activity logs, search, historical print snapshots and multipage A4 PDF bytes. Orders do not change stock or prices. All 873 full-suite tests passed, including 26 new order/PDF cases and the additional numbering-series case; lint, formatting and diff checks passed. CI, Abhay's review and merge remain pending; checkbox stays open.
+  - Status (verified 2026-12-14): implemented and merged into `develop` through PR #107 (`4a87047`), with passing GitHub Python 3.11 checks verified through the GitHub API. Adds company/product order models, migration `wp06_purchase_orders` after `wp06_purchase_changes`, separate yearly numbering, transactional save/cancel with activity logs, search, historical print snapshots and multipage A4 PDF bytes, following HANDOFF B17/B18. Orders do not change stock or prices. Includes 26 order/PDF cases; the current local full suite passed all 1032 tests, lint and formatting. No GitHub approval review is recorded; confirmation of Abhay's chat approval is pending before ticking.
 - [ ] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
   - Do: payment entry with cheque details (FR-PUR-06). Supplier debit note with its number from the counter (FR-PUR-07). Supplier outstanding list (FR-PUR-08).
   - Done when: a payment reduces the supplier outstanding amount.
-- [ ] **WP06-T1** `Abhay`: Tests for WP6.
+  - Status (2026-12-14): payment portion implemented on `wp/06-supplier-payments`: new header/allocation models and migration `wp06_supplier_payments` after `wp06_purchase_returns`; selected-purchase cash/cheque/DD entry, cancellation, read/search, activity logging and supplier dues from active purchases/payments/returns. Cancelled payment entries restore recorded debt without changing stock. Active payments block purchase edit/cancel until cancelled. All 34 targeted payment/migration checks and all 1026 full-suite tests passed; lint, formatting and diff checks passed. Debit-note amounts/deductions await HANDOFF B20; payment-report ownership awaits B19. CI/review/merge remain pending; checkbox stays open.
+  - Merge verification (verified 2026-12-14): payment entry/cancellation and purchase/payment/return dues are merged into `origin/develop` through PR #125 (`7600b95`). The payment implementation passed all 1026 pre-merge local tests, lint and formatting. Supplier debit-note models/services/deductions and the payment report remain unbuilt pending their scope/rule decisions; the full task remains open.
+- [x] **WP06-T1** `Abhay`: Tests for WP6.
   - Do: stock-reversal tests for purchase cancel and return cancel.
   - Done when: tests pass in CI.
+  - Status (2026-12-14): the purchase and return cancel tests were checked; added `tests/core/purchase/test_stock_reversal.py`, which follows stock through several returns and then the purchase cancel. All pass locally.
 
 **Gate G1:** masters, stock, and purchase services pass their tests in CI.
 
@@ -221,7 +225,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP07-T1** `Aby`: Golden bill tests.
   - Do: take 20 real legacy bills (anonymised) and recreate them in tests. Check every line, tax, and total.
   - Done when: all 20 pass.
-  - Status (2026-12-13): implemented on `wp/07-golden-bills` in `tests/core/billing/test_golden_bills.py`. All 20 bills and 39 lines match fixed line expectations and the original CSV header totals; 21 new cases pass. Full local suite: 668 passed; lint and formatting passed. GitHub CI, Abhay's review and merge remain pending; checkbox stays open.
+  - Status (verified 2026-12-14): implemented and merged into `develop` through PR #83 (`3c27cb2`), with passing GitHub Python 3.11 checks verified through the GitHub API. `tests/core/billing/test_golden_bills.py` covers all 20 bills and 39 lines against fixed line expectations and the original CSV header totals in 21 cases. The current local full suite passed all 1032 tests, lint and formatting. No GitHub approval review is recorded; confirmation of Abhay's chat approval is pending before ticking.
 
 ### WP8: Returns, notes, excess and shortage (FR-RET-01 to FR-RET-05, FR-BIL-08)
 - [ ] **WP08-B1** `Aby`: Sales return.

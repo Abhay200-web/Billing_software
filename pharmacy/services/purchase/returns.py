@@ -221,6 +221,8 @@ def _prepare(session: Session, request: ReturnRequest):
         raise NotFound("The original purchase was not found.")
     if purchase.is_cancelled:
         raise NotAllowed("This purchase is cancelled.")
+    if request.return_date < purchase.entry_date:
+        raise InvalidInput("The return date cannot be before the purchase entry date.")
     if not request.items:
         raise InvalidInput("Add at least one purchase item to return.")
     sources = {line.id: line for line in purchase.lines}
