@@ -304,6 +304,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP11-B3** `Abhay`: Report menu pages and extra reports.
   - Do: "More reports" and "Summary reports" pages. Billed items details. Credit-note adjusted bills. Company-wise customer-wise Excel data (for WP15-B3). Build `frmrptpurret` after decision Q14.
   - Done when: each entry in the menu pages has a report.
+  - Status (2026-12-15): built and tested in `reports/wise.py`: billed items, the "More reports" page (`wise_lines`) and the "Summary reports" page (`wise_bills`), with product, division and batch filters added to `SalesFilter`. `frmrptpurret` (Q14) is the billwise sales report from WP11-B2. Not built: credit-note adjusted bills (need credit notes, WP08), so this stays unticked.
 - [ ] **WP11-T1** `Aby`: Report tests.
   - Do: compare report totals with legacy totals for one test period.
   - Done when: totals match or the difference is written up for client sign-off.

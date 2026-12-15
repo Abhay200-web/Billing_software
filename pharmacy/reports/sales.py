@@ -44,6 +44,9 @@ class SalesFilter:
     route_id: int | None = None  # the shop's "region"
     is_cash: bool | None = None
     low_margin: bool = False  # only products ticked "low margin"
+    product_id: int | None = None
+    division_id: int | None = None
+    batch_no: str | None = None  # as written on the bill line
 
 
 @dataclass(frozen=True)
@@ -92,6 +95,13 @@ def sales_lines(session: Session, wanted: SalesFilter) -> list[SalesLine]:
         query = query.where(Product.company_id == wanted.company_id)
     if wanted.low_margin:
         query = query.where(Product.low_margin)
+    for column, value in (
+        (BillLine.product_id, wanted.product_id),
+        (Product.division_id, wanted.division_id),
+        (BillLine.batch_no, wanted.batch_no),
+    ):
+        if value is not None:
+            query = query.where(column == value)
     query = _matching(query.where(Bill.is_cancelled.is_(False)), wanted)
     return [SalesLine(*row) for row in session.execute(query)]
 
@@ -101,7 +111,13 @@ def sales_bills(
 ) -> list[Bill]:
     """The bills that match, in bill order. A company or low-margin products
     cannot be asked for: a bill's total cannot be split by product."""
-    if wanted.company_id is not None or wanted.low_margin:
+    if (
+        wanted.company_id is not None
+        or wanted.low_margin
+        or wanted.product_id is not None
+        or wanted.division_id is not None
+        or wanted.batch_no is not None
+    ):
         raise InvalidInput("This report cannot be limited to a company or product.")
     query = select(Bill).order_by(Bill.bill_date, Bill.financial_year, Bill.number)
     if not include_cancelled:
