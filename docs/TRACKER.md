@@ -270,6 +270,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP09-T1** `Aby`: Tests for WP9.
   - Do: receipt allocation tests and aging tests.
   - Done when: tests pass in CI.
+  - Follow-up (2026-12-15): `wp/09-allocation-aging-tests` adds ten cases for oldest-first allocation (Rs 120 clears an older Rs 100 bill and pays Rs 20 of a newer Rs 50 bill), persisted allocations, cancellation restoring both age groups, partially paid balances at ages 0/35/36/40/60/61/90/91, and balances moving between groups as time passes. Reports and customer ledgers are checked against receipt balances. Existing tests are reused; no application code or shared files changed. CI and Abhay's review remain pending; checkbox stays open.
+  - Validation (2026-12-15): all 40 receipt tests and all 1129 full-suite tests passed; lint, formatting and diff checks passed.
   - Progress (2026-12-15): `wp/09-receipt-payment-tests` adds four end-to-end cases for Aby's Rs 100 bill / Rs 20 paid / Rs 80 due example. Cash, cheque and DD are checked through persisted bill allocations, outstanding/aging, ledger, later full payment and cancellation; overpayment is refused without consuming a receipt number. Existing WP09-B1 service code is reused. Broader WP09-T1 completion, CI and review remain pending.
 
 ### WP10: Claims, orders, acknowledgments, damage (FR-CLM-01, FR-CLM-02, FR-ORD-01, FR-ACK-01, FR-RET-06)
