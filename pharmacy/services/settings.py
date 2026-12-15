@@ -55,6 +55,8 @@ _INT_DEFAULTS = {
     "urgent_expiry_days": 30,
     "drive_backup_retention": 12,
     "smtp_port": 587,
+    # The supplier company whose daily file goes to Viva (WP13-B5). 0: none.
+    "viva_company_id": 0,
 }
 _BOOL_DEFAULTS = {"cess_flag": False}
 _PATH_KEYS = {
@@ -62,6 +64,7 @@ _PATH_KEYS = {
     "backup_folder",
     "export_folder",
     "orderpro_folder",
+    "viva_folder",
     "logo_path",
 }
 
@@ -89,6 +92,7 @@ def _default(session: Session, key: str) -> SettingValue:
             "export_folder": folder / "exports",
             # Point this at the handheld app's Dropbox folder.
             "orderpro_folder": folder / "exports" / "orderpro",
+            "viva_folder": folder / "exports" / "viva",
             "logo_path": None,
         }[key]
     raise InvalidInput(f"Unknown setting: {key}.")
