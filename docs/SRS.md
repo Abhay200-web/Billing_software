@@ -113,7 +113,7 @@ Each requirement has an ID. The prefix is the module. "Legacy" points to the for
 | FR-SET-02 | Document numbers come from counters: one shared bill series for cash and credit, plus separate credit note, debit note, receipt, claim, payment, excess, shortage, supplier debit note and return series (D19). Plain integer numbers start at 1 each financial year and persist across restarts. Numbers never repeat within the same series and financial year; cancelled document numbers remain issued. | AUTOBILLNO, AUTOCRNO, RECPAUTO |
 | FR-SET-03 | Find, Find Next, copy, and paste work in all data-entry screens. | frm_Find, FrmSearchItem |
 | FR-SYS-01 | Compact and repair the database from the menu. (Legacy shows "Feature Not Available"; the new system must do it.) | MDIPharma menu |
-| FR-SYS-02 | "Create tab data" exports pending credit bills (outstanding above Rs 5) and customers to CSV for the OrderPro handheld app. "Remove pending orders" clears them. | Tab Options menu, FrmRemovePendingOrders |
+| FR-SYS-02 | "Create tab data" exports pending credit bills (outstanding above Rs 5), customers and products to CSV for the OrderPro handheld app. "Remove pending orders" clears them. | Tab Options menu, FrmRemovePendingOrders |
 
 ### 3.2 Master data (WP3, WP4)
 
@@ -234,7 +234,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 | FR-ACC-02 | Check account transfer: verify the posted entries. | FrmTransferCheck |
 | FR-ACC-03 | Temporary daybook for a date range. | FrmTmpDaybook |
 | FR-ACC-04 | Bank reconciliation (BRS). Behaviour to confirm from legacy. | FRMBRS |
-| FR-ACC-05 | Viva transfer: resets T1 and T2 counters on a date and reads sales and returns. Purpose is decision Q2. | FrmViva |
+| FR-ACC-05 | Viva transfer: for a date, writes one company's products with pieces bought, pieces sold (less returns) and stock, from the stock history instead of the old T1 and T2 counters. Purpose is decision Q2. | FrmViva |
 | FR-TAX-01 | Sales register (sales tax), taxable purchases, taxwise purchases, taxable sales, less-discount items sales, complete taxable purchase. | frmrptsalesledST, frmrpttaxable, FrmRptTxblePurc |
 | FR-TAX-02 | Not built (D16): VAT 5% and 14% split for old periods. The new system has no old periods. | TAXMASTER (VAT5, VAT14) |
 | FR-TAX-03 | Discount report (discount details). | FrmRptDiscount |
@@ -276,7 +276,7 @@ Receipt reports: see FR-RCP-06. Printed master lists: see the listreports module
 | FR-INT-03 | E-Return: sales extract for a date range to an Excel file (openpyxl). Recipient and format: decision Q3. | FrmEReturn, ESALES.XLS |
 | FR-INT-04 | Online statement export. | MnuOnline_Click, DATAEXPORT.exe |
 | FR-INT-05 | Company-wise customer-wise Excel file. | FRMCOMPANYWISECUSTOMERWISEEXCEL |
-| FR-INT-06 | Tab data CSV exchange with OrderPro (PendingBills.CSV, CustomerDatas.CSV). In scope only if decision Q6 says so. | Tab Options |
+| FR-INT-06 | Tab data CSV exchange with OrderPro (PendingBills.CSV, CustomerDatas.CSV, ProductDatas.CSV). In scope only if decision Q6 says so. | Tab Options |
 | FR-INT-07 | Printers: laser A4 and dot-matrix or small printer modes; tear-off printing. | PRINTLAZERBILL, PRINTERSMALL |
 
 ### 3.12 Backup and restore (WP14) — NEW

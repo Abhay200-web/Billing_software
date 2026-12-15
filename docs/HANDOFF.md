@@ -53,6 +53,9 @@ A tick on an Answer line means Aby has replied. It does not mean the feature is 
 **A10 (2026-12-13). Do you agree with the rules marked NEW in `docs/TEAM_RULES.md`?** Say which ones you would change.
 - [x] Answer: Yes. Aby agrees with all proposed rules marked NEW in `docs/TEAM_RULES.md`. Confirmed by Aby on 2026-12-13.
 
+**Tracker review confirmation (2026-12-14, asked during this session):** WP04-B4 free offers (PR #89), WP06-B4 purchase orders (PR #107) and WP07-T1 golden bill tests (PR #83) are merged into develop and have successful GitHub Python 3.11 checks. No GitHub review approval is recorded. Has Abhay reviewed and approved these three in chat? This question records a request for confirmation, not an approval attributed to Abhay.
+- [ ] Answer (Aby):
+
 ### Questions for Abhay (from Aby)
 
 See the WP02-B2 numbering discussion under **For Abhay** below. Aby accepted Abhay's shared bill counter and yearly restart proposal on 2026-12-12 (D19). Client/accountant confirmation remains pending.
@@ -170,10 +173,50 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ---
 
+**B19 (2026-12-14). WP06-B5 supplier payment report:** This branch supplies the payment save/cancel/read/search services and outstanding balances. The payment-entry report mentioned under WP09-B3 is not implemented. Should Aby build it later under WP12-B3, or should Abhay build it using `search_payments()`?
+- [ ] Answer:
+
+**B20 (2026-12-14). WP06-B5 supplier debit-note amount:** Please confirm whether a supplier debit note's full amount Rs 1,000, discount Rs 100 and final amount Rs 900 should reduce the debt by the Rs 100 discount or by the Rs 900 final amount. The earlier discussion described the discount-only interpretation as proposed. Debit-note models/services/deductions remain unbuilt pending the confirmed rule; the payment work does not decide it.
+- [ ] Answer:
+
 **WP08-B1 customer-refund clarification (2026-12-14):** Should GST be refunded on partial returns or on a full return completed over multiple visits?
 - [x] Answer (Aby, 2026-12-14): A partial return refunds only the returned product value after discounts, excluding GST. GST is included only when the entire original quantity is returned together. Buying 100 and returning 5 refunds those 5 without GST; returning all 100 together includes GST. Returning 5 first and the remaining 95 later excludes GST on both returns; there is no later GST catch-up. These are Aby's explicit rules, not an answer attributed to Abhay.
 
+**WP08-B1 full-return scope (2026-12-14):** Does "everything returned together" mean the whole original bill, one product across batches, or one bill line?
+- [x] Answer (Aby, 2026-12-14): Option 1: the whole original bill. GST is included only when every item from that bill is returned together, with no earlier active returns from the bill. Returning all units of just one product or one batch line is still a partial bill return and excludes GST. This clarifies the grouping for the existing rule; shop/accountant confirmation, bill-discount/rounding allocation and the WP08 migration announcement remain pending. No return-service code is changed by this answer.
+
+**WP08-B1 shop/accountant confirmation (2026-12-14):** Has the shop or accountant confirmed the exact customer-refund rule above, including no GST catch-up across separate returns?
+- [x] Answer (Aby, 2026-12-14): Yes. Aby reports that the shop or accountant confirmed partial returns exclude GST and only a full original-bill return made together includes GST. The worked example was a Rs 1,050 bill (Rs 1,000 product value plus Rs 50 GST): returning 5 of 100 refunds Rs 50; returning all 100 together refunds Rs 1,050; returning 5 and then 95 refunds Rs 1,000 in total without GST catch-up. This resolves the customer-refund confirmation pending above; it does not confirm the separate supplier-return GST rule. Bill-discount/rounding allocation and the WP08 migration announcement still await Aby's answers.
+
+**WP08-B1 bill-discount and rounding allocation (2026-12-14):** May the original bill discount and rounding adjustment be shared proportionally across returns so refunds reflect what the customer paid?
+- [x] Answer (Aby, 2026-12-14): Approved. Calculate refunds from the original saved amounts after discounts, allocate the original bill discount and rounding adjustment proportionally, use half-up rounding through `money.py`, and give the final return any remaining paise. This resolves the allocation question above. The confirmed whole-bill GST eligibility rule still applies. The WP08 migration announcement has not yet been confirmed; no application code or migration has been changed.
+
 ## For Aby
+
+### 2026-12-15, from Abhay: WP13-B5 (Viva file)
+
+- [ ] **Settings screen (WP02-F1):** add `viva_company_id` (a whole number: choose the supplier company from the company list; 0 means none) and the path `viva_folder` (default: `viva` inside the export folder). No migration.
+- [ ] `write_viva_file(session, day)` writes `DDMMYYYY.TXT` for that day and returns the path. Your export screen or menu calls it for "Viva transfer".
+
+### 2026-12-15, from Abhay: WP13-B2 (day book and transfer check)
+
+- [ ] **Settings screen (WP02-F1):** add the text setting `cash_opening_balance` (rupees; cash in hand before the first document in the new program; can be less than zero). No migration.
+- [ ] `daybook(session, day)` and `transfer_check(session, date_from, date_to)` return plain objects; `daybook_table` and `transfer_check_table` give a `Table` for the screen, print and `write_table`.
+
+### 2026-12-15, from Abhay: WP13-B1 (accounts transfer) and a new migration
+
+- [ ] **New migration `wp13_account_transfers`** (after `wp06_supplier_payments`): tables `account_transfers` and `ledger_entries`. If you have a migration on your branch, point it at the newest head after merging.
+- [ ] **Settings screen (WP02-F1):** add the new text settings `ledger_cash`, `ledger_bank`, `ledger_sales`, `ledger_purchase`, `ledger_rounding`, `ledger_supplier_prefix`, `ledger_cgst_paid`, `ledger_sgst_paid`, `ledger_igst_paid`. The last three start empty; the transfer refuses with a plain message until they are set.
+- [ ] `transfer_accounts(session, user, up_to)` posts everything not yet posted up to a date; `write_transfer(session, transfer_id, path)` writes the file. Returns are not posted yet: please say when purchase returns' GST treatment is confirmed.
+
+### 2026-12-15, from Abhay: WP13-B3 (bank reconciliation)
+
+- [ ] `set_cleared_dates(session, user, {receipt_id: date or None})` in `services/receipts/cheques.py`: the bank reconciliation screen's Save calls it once with every changed row. All rows are saved or none. List rows with `cheques(...)`. No migration.
+
+### 2026-12-14, from Abhay: WP15-B4 (OrderPro files)
+
+- [ ] **New setting `orderpro_folder`** (default: `orderpro` inside the export folder). Please add it to your Settings screen (WP02-F1); the shop points it at the app's Dropbox folder.
+- [ ] `pharmacy/reports/orderpro.py`: `write_orderpro_files(session, today)`. Your export screen or menu calls it for "Create tab data". "Remove pending orders" stays in your WP10. No migration.
 
 ### 2026-12-14, from Abhay: WP06-T1 done; return fixes still open
 
@@ -185,8 +228,8 @@ Reviewed `wp/06-return-product-value` and `wp/08-sales-refund-policy` with `deve
 
 `wp/06-return-product-value`:
 
-- [ ] **Still open from my last review: a return can be dated before its purchase.** `_prepare` in `services/purchase/returns.py` does not compare `return_date` with `purchase.entry_date`. Refuse it, with a test.
-- [ ] **Still open: add the returns calls to `CLAUDE.md` and `AGENTS.md`.**
+- [x] (fixed locally 2026-12-14, `wp/06-return-review-fixes`; CI/review pending) **Still open from my last review: a return can be dated before its purchase.** `_prepare` in `services/purchase/returns.py` does not compare `return_date` with `purchase.entry_date`. Refuse it, with a test.
+- [x] (documented locally 2026-12-14, `wp/06-return-review-fixes`; CI/review pending) **Still open: add the returns calls to `CLAUDE.md` and `AGENTS.md`.**
 - [ ] **Confirm with the accountant before merging: GST left out of the return value.** Rs 500 of goods plus Rs 25 GST, all sent back, now gives a return value of Rs 500. How is the Rs 25 recovered? The tax registers also need the answer before they subtract returns.
 
 `wp/08-sales-refund-policy` (I found no arithmetic fault in the calculation):
@@ -205,8 +248,8 @@ Reviewed `wp/06-return-product-value` and `wp/08-sales-refund-policy` with `deve
 
 Reviewed `wp/06-purchase-return-entry` at `22d68c4`, merged with `develop` at `14dacf3` on my PC: 948 tests passed, ruff clean, one migration head, and the migration upgrades and downgrades. The B16 rules are followed. Please fix these two on your branch before it is merged:
 
-- [ ] **A return can be dated before the purchase.** The goods were entered on 2026-12-13, yet a return dated 2020-01-01 was saved (financial year 2019). Refuse a `return_date` before the purchase's `entry_date`, in `_prepare` so `preview_return` refuses it too, with a test. A date in 2035 was also accepted; tell me if you think future dates should be refused.
-- [ ] **Add the returns calls to `CLAUDE.md` and `AGENTS.md`** (`services/purchase/returns.py`, `CounterName.PURCHASE_RETURN`, active returns block purchase edit and cancel).
+- [x] (fixed locally 2026-12-14, `wp/06-return-review-fixes`; CI/review pending) **A return can be dated before the purchase.** The goods were entered on 2026-12-13, yet a return dated 2020-01-01 was saved (financial year 2019). Refuse a `return_date` before the purchase's `entry_date`, in `_prepare` so `preview_return` refuses it too, with a test. A date in 2035 was also accepted; tell me if you think future dates should be refused.
+- [x] (documented locally 2026-12-14, `wp/06-return-review-fixes`; CI/review pending) **Add the returns calls to `CLAUDE.md` and `AGENTS.md`** (`services/purchase/returns.py`, `CounterName.PURCHASE_RETURN`, active returns block purchase edit and cancel).
 
 No change needed, just so you know: with a discount of about 99% on a line, returning one unit at a time can get the last unit refused.
 

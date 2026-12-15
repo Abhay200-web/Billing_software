@@ -10,6 +10,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import InvalidInput
+from pharmacy.common.money import round_rupees
 from pharmacy.db.engine import suggest_data_folder
 from pharmacy.db.models.security import User
 from pharmacy.db.models.settings import Setting
@@ -35,15 +36,37 @@ _TEXT_DEFAULTS = {
     "printer_mode": "A4",
     "smtp_host": "smtp.gmail.com",
     "smtp_user": "",
+    # Ledger codes for the accounts transfer (WP13-B1). The numbers are the ones
+    # the old program used. The tax accounts have no old number: set them.
+    "ledger_cash": "1110001",
+    "ledger_bank": "1111007",
+    "ledger_sales": "1304001",
+    "ledger_purchase": "1302000",
+    "ledger_rounding": "1407001",
+    "ledger_supplier_prefix": "1109",
+    "ledger_cgst_paid": "",
+    "ledger_sgst_paid": "",
+    "ledger_igst_paid": "",
+    # Cash in hand before the first document in this system (WP13-B2 day book).
+    "cash_opening_balance": "0.00",
 }
 _INT_DEFAULTS = {
     "expiry_warning_days": 90,
     "urgent_expiry_days": 30,
     "drive_backup_retention": 12,
     "smtp_port": 587,
+    # The supplier company whose daily file goes to Viva (WP13-B5). 0: none.
+    "viva_company_id": 0,
 }
 _BOOL_DEFAULTS = {"cess_flag": False}
-_PATH_KEYS = {"data_folder", "backup_folder", "export_folder", "logo_path"}
+_PATH_KEYS = {
+    "data_folder",
+    "backup_folder",
+    "export_folder",
+    "orderpro_folder",
+    "viva_folder",
+    "logo_path",
+}
 
 
 def _default(session: Session, key: str) -> SettingValue:
@@ -67,9 +90,24 @@ def _default(session: Session, key: str) -> SettingValue:
             "data_folder": folder,
             "backup_folder": folder / "backups",
             "export_folder": folder / "exports",
+            # Point this at the handheld app's Dropbox folder.
+            "orderpro_folder": folder / "exports" / "orderpro",
+            "viva_folder": folder / "exports" / "viva",
             "logo_path": None,
         }[key]
     raise InvalidInput(f"Unknown setting: {key}.")
+
+
+def _ledger_code(key: str, value: str) -> str:
+    code = value.strip()
+    if len(code) > 12 or not code.isalnum() and code:
+        raise InvalidInput(f"{key} must be letters and digits only, up to 12.")
+    return code
+
+
+def _cash_balance(value: str) -> str:
+    """Rupees as text, to two decimals; it can be less than zero."""
+    return str(round_rupees(value.strip()))
 
 
 def _printer_mode(value: str) -> str:
@@ -82,6 +120,10 @@ def _printer_mode(value: str) -> str:
 def _decode(key: str, value: str) -> SettingValue:
     if key == "printer_mode":
         return _printer_mode(value)
+    if key.startswith("ledger_"):
+        return _ledger_code(key, value)
+    if key == "cash_opening_balance":
+        return _cash_balance(value)
     if key in _TEXT_DEFAULTS:
         return value
     if key in _INT_DEFAULTS:
@@ -150,6 +192,10 @@ def _encode(key: str, value: SettingValue) -> str:
     if key in _TEXT_DEFAULTS and isinstance(value, str):
         if key == "printer_mode":
             return _printer_mode(value)
+        if key.startswith("ledger_"):
+            return _ledger_code(key, value)
+        if key == "cash_opening_balance":
+            return _cash_balance(value)
         return value.strip()
     if key in _INT_DEFAULTS and type(value) is int:
         return str(_decode(key, str(value)))
