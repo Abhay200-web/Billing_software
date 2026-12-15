@@ -193,6 +193,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-15, from Abhay: WP13-B1 (accounts transfer) and a new migration
+
+- [ ] **New migration `wp13_account_transfers`** (after `wp06_supplier_payments`): tables `account_transfers` and `ledger_entries`. If you have a migration on your branch, point it at the newest head after merging.
+- [ ] **Settings screen (WP02-F1):** add the new text settings `ledger_cash`, `ledger_bank`, `ledger_sales`, `ledger_purchase`, `ledger_rounding`, `ledger_supplier_prefix`, `ledger_cgst_paid`, `ledger_sgst_paid`, `ledger_igst_paid`. The last three start empty; the transfer refuses with a plain message until they are set.
+- [ ] `transfer_accounts(session, user, up_to)` posts everything not yet posted up to a date; `write_transfer(session, transfer_id, path)` writes the file. Returns are not posted yet: please say when purchase returns' GST treatment is confirmed.
+
 ### 2026-12-15, from Abhay: WP13-B3 (bank reconciliation)
 
 - [ ] `set_cleared_dates(session, user, {receipt_id: date or None})` in `services/receipts/cheques.py`: the bank reconciliation screen's Save calls it once with every changed row. All rows are saved or none. List rows with `cheques(...)`. No migration.
