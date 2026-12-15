@@ -193,6 +193,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-15, from Abhay: WP07-B5 (amount in words on the bill) and a wording check
+
+- [ ] `BillPrintData.amount_in_words` is `rupees_in_words` of the net amount. Print it as it is: it already ends with "Only".
+- [ ] **Wording check against the old `RUPEES.bas` (I can read it).** (1) The old text always said "Lakhs" and "Crores", even for one. Yours says "Lakh" and "Crore". (2) The old text had a capital "And" before the last two digits: "One Thousand Two Hundred And Fifty Only". Yours leaves it out. (3) The old bill printed the label "Rupees : " separately and the words had no "Rupees" in them. Yours starts with "Rupees", so the bill must not print the label as well. Bills never show paise (the net is rounded to a whole rupee). Please ask the shop (one printed old bill is enough) whether the new wording is fine. If the old one must be copied, change it only in `common/rupees.py`.
+
 ### 2026-12-15, from Abhay: WP11-B3 (More reports, Summary reports, billed items)
 
 - [ ] `pharmacy/reports/wise.py`: `wise_lines` ("More reports"), `wise_bills` ("Summary reports") and `billed_items`. Your WP11-F1 report viewer passes the ticked levels (outermost first) and the filter, and shows or exports the `Table`. `SalesFilter` has new optional `product_id`, `division_id` and `batch_no`. No migration.
