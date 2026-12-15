@@ -43,7 +43,13 @@ _INT_DEFAULTS = {
     "smtp_port": 587,
 }
 _BOOL_DEFAULTS = {"cess_flag": False}
-_PATH_KEYS = {"data_folder", "backup_folder", "export_folder", "logo_path"}
+_PATH_KEYS = {
+    "data_folder",
+    "backup_folder",
+    "export_folder",
+    "orderpro_folder",
+    "logo_path",
+}
 
 
 def _default(session: Session, key: str) -> SettingValue:
@@ -67,6 +73,8 @@ def _default(session: Session, key: str) -> SettingValue:
             "data_folder": folder,
             "backup_folder": folder / "backups",
             "export_folder": folder / "exports",
+            # Point this at the handheld app's Dropbox folder.
+            "orderpro_folder": folder / "exports" / "orderpro",
             "logo_path": None,
         }[key]
     raise InvalidInput(f"Unknown setting: {key}.")
