@@ -233,6 +233,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP08-B1** `Aby`: Sales return.
   - Do: return linked to the original bill. Stock goes back in through `posting.py`.
   - Done when: a return cannot exceed the quantity sold on the bill.
+  - Progress (2026-12-15): `wp/08-sales-returns` adds whole-bill valuation in `services/returns/sales_calculator.py`, with 34 new tests. It applies Aby's clarified taxable-value discount/rounding split, whole-bill-only GST, free-quantity handling, prior-return limits and paise conservation. All 72 return-calculation tests pass. Migration/model-registration announcement is still pending from Aby; persistence, stock posting, the approved bill guard and settlement remain unbuilt. Checkbox stays open.
+  - Validation (2026-12-15): all 1163 full-suite tests passed; lint, formatting and diff checks passed. Shared database edits remain blocked on the chat announcement.
   - Status (2026-12-14): customer refund calculation component added on `wp/08-sales-refund-policy`, using Aby's clarified rule: partial returns exclude GST; only returning the entire original quantity together includes GST. Split returns never catch up GST. All 38 focused calculation tests and all 944 full-suite tests passed; lint, formatting and diff checks passed. Bill linkage, persistence, stock posting, settlement and the screen remain unbuilt; checkbox stays open.
 - [ ] **WP08-B2** `Aby`: Damage, expiry, breakage return.
   - Do: separate return type. Stock is written off, not returned to sale stock.
@@ -270,6 +272,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP09-T1** `Aby`: Tests for WP9.
   - Do: receipt allocation tests and aging tests.
   - Done when: tests pass in CI.
+  - Follow-up (2026-12-15): `wp/09-allocation-aging-tests` adds ten cases for oldest-first allocation (Rs 120 clears an older Rs 100 bill and pays Rs 20 of a newer Rs 50 bill), persisted allocations, cancellation restoring both age groups, partially paid balances at ages 0/35/36/40/60/61/90/91, and balances moving between groups as time passes. Reports and customer ledgers are checked against receipt balances. Existing tests are reused; no application code or shared files changed. CI and Abhay's review remain pending; checkbox stays open.
+  - Validation (2026-12-15): all 40 receipt tests and all 1129 full-suite tests passed; lint, formatting and diff checks passed.
   - Progress (2026-12-15): `wp/09-receipt-payment-tests` adds four end-to-end cases for Aby's Rs 100 bill / Rs 20 paid / Rs 80 due example. Cash, cheque and DD are checked through persisted bill allocations, outstanding/aging, ledger, later full payment and cancellation; overpayment is refused without consuming a receipt number. Existing WP09-B1 service code is reused. Broader WP09-T1 completion, CI and review remain pending.
 
 ### WP10: Claims, orders, acknowledgments, damage (FR-CLM-01, FR-CLM-02, FR-ORD-01, FR-ACK-01, FR-RET-06)

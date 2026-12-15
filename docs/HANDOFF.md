@@ -190,6 +190,7 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **WP08-B1 bill-discount and rounding allocation (2026-12-14):** May the original bill discount and rounding adjustment be shared proportionally across returns so refunds reflect what the customer paid?
 - [x] Answer (Aby, 2026-12-14): Approved. Calculate refunds from the original saved amounts after discounts, allocate the original bill discount and rounding adjustment proportionally, use half-up rounding through `money.py`, and give the final return any remaining paise. This resolves the allocation question above. The confirmed whole-bill GST eligibility rule still applies. The WP08 migration announcement has not yet been confirmed; no application code or migration has been changed.
+- Clarification (Aby, 2026-12-15): approved splitting the bill discount and rounding by each line's original saved product value before GST, with the last paid line receiving any remaining paise. Example: Rs 60 and Rs 40 items share a Rs 10 discount as Rs 6 and Rs 4. Bills whose allocation makes a product value negative show a review message until their rule is agreed. Aby also approved a bill-service guard against editing/cancelling a bill with an active return, and selected return-value recording plus stock restoration only; credit-note settlement and actual cash refunds remain separate work. Aby has not yet announced the sales-return migration/model-registration edits in chat, so those shared files remain untouched.
 
 **B21 (2026-12-15). WP08-B1 sales-return migration coordination — please answer Yes or No:** Aby plans to finish sales returns linked to original bills, with saved return records, stock posting and tests, using the refund rules confirmed above. This needs a new migration in `alembic/versions/` and model registration in `pharmacy/db/models/__init__.py`. Are these shared files free from your work so Aby can begin? If Yes, please also name any migration that must precede this one; if No, please say which work Aby must wait for. This question does not itself confirm shared-file availability or replace Aby's required chat announcement.
 - [ ] Answer (Abhay, date): Yes / No —
@@ -573,6 +574,19 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-15, from Aby: WP08-B1 whole-bill refund calculator
+
+- `services/returns/sales_calculator.py` provides `SoldLine`, `ReturnQuantity`, `ReturnHistory` and `calculate_return`, building on `calculate_refund`. It uses original saved line values supplied by the caller. An entire product or batch line alone does not qualify for GST when other bill lines remain. Every original paid/free quantity must come back together, with no earlier active return, for GST to be included.
+- Implements the discount/rounding clarification recorded above. Free goods carry no refund; paid/free return limits are separate. Earlier active refunds cap remaining product value; the final paid return gets the remainder. Invalid selections/history and unusual negative allocated product values are refused with plain messages.
+- This is calculation only. Aby has not yet made the required chat announcement for migration/model-registration edits, so no model, migration, stock-saving service, bill guard, settlement or screen was changed. New calculator tests and the existing refund tests pass (72 cases); the database/stock part of WP08-B1 remains unbuilt.
+- Validation: all 1163 full-suite tests passed, including 34 new whole-bill valuation cases; ruff lint/format and diff checks passed. The existing expression-index reflection warning remains.
+
+### 2026-12-15, from Aby: WP09-T1 oldest-first allocation and aging tests
+
+- Added ten cases in `tests/core/receipts/test_allocation_aging_flow.py`: a newer Rs 50 bill is saved before an older Rs 100 bill, then Rs 120 pays the older bill in full and leaves Rs 30 on the newer one. Separate-session checks verify persisted allocation, outstanding aging and ledger agreement. Cancelling the receipt restores both balances to their original age groups.
+- Partial-payment/cancellation cases cover 0/35/36/40/60/61/90/91 days; a time progression case checks the same remaining Rs 80 moves between aging groups without changing the amount owed. These complement the earlier four payment-flow cases and your existing receipt/aging tests. No service, model, migration or shared helper was changed. WP09-T1 stays unticked pending CI and your review.
+- Validation: all 40 receipt tests and all 1129 full-suite tests passed; ruff lint/format and diff checks passed. The existing expression-index reflection warning remains.
 
 ### 2026-12-15, from Aby: payment-receipt example verified (WP09-T1)
 
