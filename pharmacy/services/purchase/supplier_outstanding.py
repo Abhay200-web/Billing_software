@@ -1,6 +1,6 @@
 """Supplier dues from active purchases, payments and purchase returns (WP06-B5).
 
-Debit-note deductions will be added when the debit-note amount rule is agreed.
+Active supplier debit notes deduct their allocated discount (HANDOFF B20).
 Read saved document amounts and sum Decimal rupees in Python, not SQL.
 """
 
@@ -16,6 +16,8 @@ from pharmacy.db.models.masters import Supplier
 from pharmacy.db.models.purchase import (
     Purchase,
     PurchaseReturn,
+    SupplierDebitNote,
+    SupplierDebitNoteLine,
     SupplierPayment,
     SupplierPaymentLine,
 )
@@ -33,10 +35,11 @@ class PurchaseDue:
     purchase_total: Decimal
     paid: Decimal
     returned: Decimal
+    debited: Decimal = ZERO
 
     @property
     def due(self) -> Decimal:
-        return self.purchase_total - self.paid - self.returned
+        return self.purchase_total - self.paid - self.returned - self.debited
 
 
 @dataclass(frozen=True)
@@ -79,6 +82,17 @@ def purchase_dues(
         )
     ):
         returned[purchase_id] += amount
+    debited: dict[int, Decimal] = defaultdict(lambda: ZERO)
+    # ASSUMPTION B20: discount only; accountant confirmation pending.
+    for purchase_id, amount in session.execute(
+        select(SupplierDebitNoteLine.purchase_id, SupplierDebitNoteLine.amount)
+        .join(SupplierDebitNote, SupplierDebitNoteLine.note_id == SupplierDebitNote.id)
+        .where(
+            SupplierDebitNote.is_cancelled.is_(False),
+            SupplierDebitNoteLine.purchase_id.in_(ids),
+        )
+    ):
+        debited[purchase_id] += amount
     return [
         PurchaseDue(
             purchase.id,
@@ -89,6 +103,7 @@ def purchase_dues(
             purchase.net,
             paid[purchase.id],
             returned[purchase.id],
+            debited[purchase.id],
         )
         for purchase in purchases
     ]

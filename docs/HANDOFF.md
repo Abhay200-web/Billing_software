@@ -568,6 +568,14 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-15, from Aby: WP06-B5 supplier debit notes
+
+- Implements your B20 answer: a note with full amount Rs 1,000, discount Rs 100 and final amount Rs 900 reduces supplier debt by Rs 100 only. The code marks this `# ASSUMPTION B20`; accountant confirmation is still pending.
+- Aby confirmed in chat today that he told you about the new migration. He also approved allocating the discount to selected purchases, capped at each unpaid balance. This adds `wp06_supplier_debit_notes` after `wp13_account_transfers`; the existing purchase model module registers the new tables without changing `models/__init__.py`.
+- `services/purchase/debit_notes.py` provides `calculate_debit_note`, `DebitNoteRequest`, `DebitNotePart`, `save_debit_note`, `cancel_debit_note`, `debit_note_for_id` and `search_debit_notes`. Saving/cancelling owns its transaction, yearly supplier-debit-note number and activity log. Stock is unchanged. Cancellation retains the document and allocations, and restores dues.
+- `purchase_dues` now includes `debited`; payments use the reduced balance. Active allocated debit notes block purchase edits/cancellation until the notes are cancelled. The service reuses Aby's `_lock_supplier_purchases` from `payments.py` to serialize balance changes. The supplier payment report remains yours under B19; accounts posting of supplier debit notes is separate integration work.
+- Validation: all 1115 full-suite tests passed, including 37 new debit-note cases, concurrent allocation, rollback, cancellation and existing-payment/return deductions. Ruff lint/format and diff checks passed; migration guards confirm one head and schema agreement. CI and your review remain pending; WP06-B5 stays unticked.
+
 ### 2026-12-15, from Aby: WP16-B2 (amount in words) is ready
 
 - [ ] `rupees_in_words(amount: Decimal) -> str` is in `pharmacy/common/rupees.py`. No migration. It rounds to paise and rejects floats, ints and negatives. Example: `Decimal("1250.50")` gives `Rupees One Thousand Two Hundred Fifty and Fifty Paise Only`. The text already ends with "Only", so do not add it again in `bill_print_data`.
