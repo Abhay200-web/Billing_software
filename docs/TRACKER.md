@@ -339,9 +339,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report. No VAT report (decision D16).
   - Done when: tax totals match the legacy register for a test period.
   - Status (2026-12-14): built and tested in `pharmacy/reports/tax.py`: sales register, sales and purchases by tax rate (taxable and taxwise). Taxable sales of "/" products are the less-margin report (WP11-B2). Checked against the 20 golden bills' net amounts; the golden data has no old register. Not built: the discount report. The old one lists discounts given when a bill was paid, and receipts have no such discount (Q22).
-- [ ] **WP13-B5** `Abhay`: Viva transfer.
+- [x] **WP13-B5** `Abhay`: Viva transfer.
   - Do: behaviour from decision Q2 (default: as legacy code reads). Build after the answer.
   - Done when: the agreed behaviour is tested.
+  - Status (2026-12-15): done and tested, as the old program reads (Q2). Writes the daily file for one company: pieces bought, pieces sold and stock at the end of the day, from the stock history (no `T1`/`T2` counters). The company (`viva_company_id`, old code 047) and folder (`viva_folder`) are now settings. Sales returns are subtracted once WP08 exists. The old batch file copy is not built: the file is written straight into the folder.
 - [ ] **WP13-T1** `Aby`: Ledger and tax tests.
   - Do: debits equal credits test. Tax register test against legacy numbers.
   - Done when: tests pass in CI.

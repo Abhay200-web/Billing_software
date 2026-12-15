@@ -193,6 +193,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-15, from Abhay: WP13-B5 (Viva file)
+
+- [ ] **Settings screen (WP02-F1):** add `viva_company_id` (a whole number: choose the supplier company from the company list; 0 means none) and the path `viva_folder` (default: `viva` inside the export folder). No migration.
+- [ ] `write_viva_file(session, day)` writes `DDMMYYYY.TXT` for that day and returns the path. Your export screen or menu calls it for "Viva transfer".
+
 ### 2026-12-15, from Abhay: WP13-B2 (day book and transfer check)
 
 - [ ] **Settings screen (WP02-F1):** add the text setting `cash_opening_balance` (rupees; cash in hand before the first document in the new program; can be less than zero). No migration.

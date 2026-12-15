@@ -234,7 +234,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 | FR-ACC-02 | Check account transfer: verify the posted entries. | FrmTransferCheck |
 | FR-ACC-03 | Temporary daybook for a date range. | FrmTmpDaybook |
 | FR-ACC-04 | Bank reconciliation (BRS). Behaviour to confirm from legacy. | FRMBRS |
-| FR-ACC-05 | Viva transfer: resets T1 and T2 counters on a date and reads sales and returns. Purpose is decision Q2. | FrmViva |
+| FR-ACC-05 | Viva transfer: for a date, writes one company's products with pieces bought, pieces sold (less returns) and stock, from the stock history instead of the old T1 and T2 counters. Purpose is decision Q2. | FrmViva |
 | FR-TAX-01 | Sales register (sales tax), taxable purchases, taxwise purchases, taxable sales, less-discount items sales, complete taxable purchase. | frmrptsalesledST, frmrpttaxable, FrmRptTxblePurc |
 | FR-TAX-02 | Not built (D16): VAT 5% and 14% split for old periods. The new system has no old periods. | TAXMASTER (VAT5, VAT14) |
 | FR-TAX-03 | Discount report (discount details). | FrmRptDiscount |
