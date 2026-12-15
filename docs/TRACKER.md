@@ -188,6 +188,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
   - Do: payment entry with cheque details (FR-PUR-06). Supplier debit note with its number from the counter (FR-PUR-07). Supplier outstanding list (FR-PUR-08).
   - Done when: a payment reduces the supplier outstanding amount.
+  - Follow-up (2026-12-15): supplier debit-note save/cancel/read/search and yearly numbering implemented on `wp/06-supplier-debit-notes`, with migration `wp06_supplier_debit_notes` after `wp13_account_transfers`. B20 deducts the discount only; accountant confirmation remains pending. Aby approved allocating the discount to selected unpaid purchases and confirmed the migration announcement. Notes update the shared supplier dues, prevent over-allocation and block source-purchase edits/cancellation while active. The payment report belongs to Abhay (B19). CI and review remain pending; checkbox stays open.
+  - Validation (2026-12-15): all 1115 tests passed, including 37 new debit-note cases; lint, formatting and diff checks passed. Migration guards pass (one head, schema matches models, upgrade/downgrade).
   - Status (2026-12-14): payment portion implemented on `wp/06-supplier-payments`: new header/allocation models and migration `wp06_supplier_payments` after `wp06_purchase_returns`; selected-purchase cash/cheque/DD entry, cancellation, read/search, activity logging and supplier dues from active purchases/payments/returns. Cancelled payment entries restore recorded debt without changing stock. Active payments block purchase edit/cancel until cancelled. All 34 targeted payment/migration checks and all 1026 full-suite tests passed; lint, formatting and diff checks passed. Debit-note amounts/deductions await HANDOFF B20; payment-report ownership awaits B19. CI/review/merge remain pending; checkbox stays open.
   - Merge verification (verified 2026-12-14): payment entry/cancellation and purchase/payment/return dues are merged into `origin/develop` through PR #125 (`7600b95`). The payment implementation passed all 1026 pre-merge local tests, lint and formatting. Supplier debit-note models/services/deductions and the payment report remain unbuilt pending their scope/rule decisions; the full task remains open.
 - [x] **WP06-T1** `Abhay`: Tests for WP6.
@@ -221,7 +223,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP07-B5** `Abhay`: Print data for bills.
   - Do: build the data for the GST invoice, simple bill, and copies (FR-BIL-17). Amount in words uses `rupees_in_words` from WP16-B2 (agree the function signature with Aby first). Bill format settings (FR-BIL-19).
   - Done when: print data for one bill has all the fields of the legacy printout.
-  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Waiting: amount in words (WP16-B2) and bill format settings (FR-BIL-19; the old screen does nothing, to be agreed). Credit and debit note lines come with WP08.
+  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Amount in words added 2026-12-15 (`amount_in_words`, from `rupees_in_words`). Waiting: bill format settings (FR-BIL-19; the old screen does nothing, to be agreed). Credit and debit note lines come with WP08.
 - [ ] **WP07-T1** `Aby`: Golden bill tests.
   - Do: take 20 real legacy bills (anonymised) and recreate them in tests. Check every line, tax, and total.
   - Done when: all 20 pass.
@@ -268,6 +270,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP09-T1** `Aby`: Tests for WP9.
   - Do: receipt allocation tests and aging tests.
   - Done when: tests pass in CI.
+  - Progress (2026-12-15): `wp/09-receipt-payment-tests` adds four end-to-end cases for Aby's Rs 100 bill / Rs 20 paid / Rs 80 due example. Cash, cheque and DD are checked through persisted bill allocations, outstanding/aging, ledger, later full payment and cancellation; overpayment is refused without consuming a receipt number. Existing WP09-B1 service code is reused. Broader WP09-T1 completion, CI and review remain pending.
 
 ### WP10: Claims, orders, acknowledgments, damage (FR-CLM-01, FR-CLM-02, FR-ORD-01, FR-ACK-01, FR-RET-06)
 - [ ] **WP10-B1** `Aby`: Expiry claims.

@@ -2,6 +2,7 @@
 
 from sqlalchemy import func, select
 
+from pharmacy.common.rupees import rupees_in_words
 from pharmacy.db.models.billing import Bill
 from pharmacy.services import settings
 from pharmacy.services.billing.bills import (
@@ -79,6 +80,12 @@ def test_a_saved_bill_has_every_field(
         == data.net
         == bill.net
     )
+    # The words are of the whole-rupee net amount and already end with "Only".
+    assert data.amount_in_words == rupees_in_words(bill.net)
+    assert (
+        data.amount_in_words.endswith("Only")
+        and "Only Only" not in data.amount_in_words
+    )
 
 
 def test_later_bills_of_the_day_and_cancelled_bills(
@@ -102,4 +109,5 @@ def test_a_dummy_bill_is_marked_and_has_no_number(migrated_session, product, add
 
     assert data.not_a_bill and data.number is None
     assert data.net == bill.net and data.lines[0].quantity == 2
+    assert data.amount_in_words == rupees_in_words(bill.net)
     assert migrated_session.scalar(select(func.count()).select_from(Bill)) == 0

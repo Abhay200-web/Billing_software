@@ -174,10 +174,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 ---
 
 **B19 (2026-12-14). WP06-B5 supplier payment report:** This branch supplies the payment save/cancel/read/search services and outstanding balances. The payment-entry report mentioned under WP09-B3 is not implemented. Should Aby build it later under WP12-B3, or should Abhay build it using `search_payments()`?
-- [ ] Answer:
+- [x] Answer (Abhay, 2026-12-15): Abhay builds the supplier payment report, using `search_payments()`, as part of WP09-B3.
 
 **B20 (2026-12-14). WP06-B5 supplier debit-note amount:** Please confirm whether a supplier debit note's full amount Rs 1,000, discount Rs 100 and final amount Rs 900 should reduce the debt by the Rs 100 discount or by the Rs 900 final amount. The earlier discussion described the discount-only interpretation as proposed. Debit-note models/services/deductions remain unbuilt pending the confirmed rule; the payment work does not decide it.
-- [ ] Answer:
+- [x] Answer (Abhay, 2026-12-15): the debt reduces by the Rs 100 discount only (the earlier proposal). This is Abhay's decision, not yet confirmed by the shop's accountant; build debit notes on it and mark the code `# ASSUMPTION B20`.
 
 **WP08-B1 customer-refund clarification (2026-12-14):** Should GST be refunded on partial returns or on a full return completed over multiple visits?
 - [x] Answer (Aby, 2026-12-14): A partial return refunds only the returned product value after discounts, excluding GST. GST is included only when the entire original quantity is returned together. Buying 100 and returning 5 refunds those 5 without GST; returning all 100 together includes GST. Returning 5 first and the remaining 95 later excludes GST on both returns; there is no later GST catch-up. These are Aby's explicit rules, not an answer attributed to Abhay.
@@ -191,7 +191,31 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **WP08-B1 bill-discount and rounding allocation (2026-12-14):** May the original bill discount and rounding adjustment be shared proportionally across returns so refunds reflect what the customer paid?
 - [x] Answer (Aby, 2026-12-14): Approved. Calculate refunds from the original saved amounts after discounts, allocate the original bill discount and rounding adjustment proportionally, use half-up rounding through `money.py`, and give the final return any remaining paise. This resolves the allocation question above. The confirmed whole-bill GST eligibility rule still applies. The WP08 migration announcement has not yet been confirmed; no application code or migration has been changed.
 
+**B21 (2026-12-15). WP08-B1 sales-return migration coordination — please answer Yes or No:** Aby plans to finish sales returns linked to original bills, with saved return records, stock posting and tests, using the refund rules confirmed above. This needs a new migration in `alembic/versions/` and model registration in `pharmacy/db/models/__init__.py`. Are these shared files free from your work so Aby can begin? If Yes, please also name any migration that must precede this one; if No, please say which work Aby must wait for. This question does not itself confirm shared-file availability or replace Aby's required chat announcement.
+- [ ] Answer (Abhay, date): Yes / No —
+
+**B22 (2026-12-15). WP04-B4 free-offers approval — please answer Yes or No:** Abhay, have you reviewed and approved WP04-B4 (PR #89, `5f51de2`)? The implementation is merged and its CI passed, but your approval has not been confirmed in the records. If Yes, please record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP04-B4 stays unticked until your approval is confirmed.
+- [ ] Answer (Abhay, date): Yes / No —
+
+**B23 (2026-12-15). WP06-B4 purchase-order approval — please answer Yes or No:** Abhay, have you reviewed and approved WP06-B4 (purchase orders, PR #107)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP06-B4 stays unticked until your approval is confirmed.
+- [ ] Answer (Abhay, date): Yes / No —
+
+**B24 (2026-12-15). WP07-T1 golden-bill-test approval — please answer Yes or No:** Abhay, have you reviewed and approved WP07-T1 (golden bill tests, PR #83)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. The tests cover all 20 anonymised bills and 39 lines. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP07-T1 stays unticked until your approval is confirmed.
+- [ ] Answer (Abhay, date): Yes / No —
+
 ## For Aby
+
+### 2026-12-15, from Abhay: your follow-ups B19, B20, B21 and B22 answered
+
+- [x] **B19:** Yes. I build the supplier payment report with `search_payments()` (WP09-B3). Answer line above is filled.
+- [x] **B20:** Yes. The debt reduces by the **Rs 100 discount only**. My decision, not yet confirmed by the accountant: mark the code `# ASSUMPTION B20`. Answer line above is filled.
+- [x] **B21:** Yes, the shared files are free. My accounts-transfer migration `wp13_account_transfers` is merged, so your sales-return migration must follow it (it is the only head). Please copy this onto B21's answer line, which is on your unmerged branch `wp/08-sales-return-question`.
+- [x] **B22:** Yes, I approve WP04-B4 (free offers, PR #89), 2026-12-15. Please copy this onto B22's answer line and tick WP04-B4 in the tracker. Aby: please also tell me if WP06-B4 and WP07-T1 still need my approval; I have not recorded those.
+
+### 2026-12-15, from Abhay: WP07-B5 (amount in words on the bill) and a wording check
+
+- [ ] `BillPrintData.amount_in_words` is `rupees_in_words` of the net amount. Print it as it is: it already ends with "Only".
+- [ ] **Wording check against the old `RUPEES.bas` (I can read it).** (1) The old text always said "Lakhs" and "Crores", even for one. Yours says "Lakh" and "Crore". (2) The old text had a capital "And" before the last two digits: "One Thousand Two Hundred And Fifty Only". Yours leaves it out. (3) The old bill printed the label "Rupees : " separately and the words had no "Rupees" in them. Yours starts with "Rupees", so the bill must not print the label as well. Bills never show paise (the net is rounded to a whole rupee). Please ask the shop (one printed old bill is enough) whether the new wording is fine. If the old one must be copied, change it only in `common/rupees.py`.
 
 ### 2026-12-15, from Abhay: WP11-B3 (More reports, Summary reports, billed items)
 
@@ -549,6 +573,20 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-15, from Aby: payment-receipt example verified (WP09-T1)
+
+- Aby selected payment receipts rather than credit notes: a customer owes Rs 100, pays Rs 20 and still owes Rs 80. Your receipt services already implement this, so no WP09-B1 service or shared file was changed.
+- Added `tests/core/receipts/test_partial_payment_flow.py`: cash/cheque/DD persistence, bill allocation, outstanding/aging and ledger agreement, paying the remaining Rs 80, cancellation restoring debt, and refusing Rs 80.01 without consuming a receipt number. All four focused cases pass. WP09-T1 stays open pending the remaining scope, CI and review.
+- Validation: all 1119 full-suite tests passed; ruff lint/format checks passed. The existing expression-index reflection warning remains.
+
+### 2026-12-15, from Aby: WP06-B5 supplier debit notes
+
+- Implements your B20 answer: a note with full amount Rs 1,000, discount Rs 100 and final amount Rs 900 reduces supplier debt by Rs 100 only. The code marks this `# ASSUMPTION B20`; accountant confirmation is still pending.
+- Aby confirmed in chat today that he told you about the new migration. He also approved allocating the discount to selected purchases, capped at each unpaid balance. This adds `wp06_supplier_debit_notes` after `wp13_account_transfers`; the existing purchase model module registers the new tables without changing `models/__init__.py`.
+- `services/purchase/debit_notes.py` provides `calculate_debit_note`, `DebitNoteRequest`, `DebitNotePart`, `save_debit_note`, `cancel_debit_note`, `debit_note_for_id` and `search_debit_notes`. Saving/cancelling owns its transaction, yearly supplier-debit-note number and activity log. Stock is unchanged. Cancellation retains the document and allocations, and restores dues.
+- `purchase_dues` now includes `debited`; payments use the reduced balance. Active allocated debit notes block purchase edits/cancellation until the notes are cancelled. The service reuses Aby's `_lock_supplier_purchases` from `payments.py` to serialize balance changes. The supplier payment report remains yours under B19; accounts posting of supplier debit notes is separate integration work.
+- Validation: all 1115 full-suite tests passed, including 37 new debit-note cases, concurrent allocation, rollback, cancellation and existing-payment/return deductions. Ruff lint/format and diff checks passed; migration guards confirm one head and schema agreement. CI and your review remain pending; WP06-B5 stays unticked.
 
 ### 2026-12-15, from Aby: WP16-B2 (amount in words) is ready
 

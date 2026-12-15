@@ -7,7 +7,8 @@ the GST invoice, the simple bill and their copies all use them.
 Amounts and names kept on the bill are read from it. The product's name, packing
 and MFR, and the customer's place and drug licences, are read as they are today.
 
-Not here yet: the amount in words (WP16-B2) and credit and debit notes (WP08).
+The amount in words is `rupees_in_words` of the net amount (WP16-B2). Its text ends with
+"Only". Not here yet: credit and debit notes (WP08).
 """
 
 from dataclasses import dataclass
@@ -18,6 +19,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from pharmacy.common.rupees import rupees_in_words
 from pharmacy.db.models.billing import Bill, BillLine
 from pharmacy.db.models.masters import Customer, Product, Salesman
 from pharmacy.services import settings
@@ -107,6 +109,7 @@ class BillPrintData:
     cash_discount: Decimal  # taken off the whole bill
     rounding: Decimal  # can be less than 0
     net: Decimal
+    amount_in_words: str  # of the net amount; already ends with "Only"
 
 
 def bill_print_data(session: Session, bill_id: int) -> BillPrintData:
@@ -150,6 +153,7 @@ def _print_data(session: Session, bill: Bill, *, not_a_bill: bool) -> BillPrintD
         cash_discount=bill.bill_discount,
         rounding=bill.rounding,
         net=bill.net,
+        amount_in_words=rupees_in_words(bill.net),
     )
 
 
