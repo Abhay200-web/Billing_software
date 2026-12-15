@@ -197,6 +197,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **B22 (2026-12-15). WP04-B4 free-offers approval — please answer Yes or No:** Abhay, have you reviewed and approved WP04-B4 (PR #89, `5f51de2`)? The implementation is merged and its CI passed, but your approval has not been confirmed in the records. If Yes, please record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP04-B4 stays unticked until your approval is confirmed.
 - [ ] Answer (Abhay, date): Yes / No —
 
+**B23 (2026-12-15). WP06-B4 purchase-order approval — please answer Yes or No:** Abhay, have you reviewed and approved WP06-B4 (purchase orders, PR #107)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP06-B4 stays unticked until your approval is confirmed.
+- [ ] Answer (Abhay, date): Yes / No —
+
+**B24 (2026-12-15). WP07-T1 golden-bill-test approval — please answer Yes or No:** Abhay, have you reviewed and approved WP07-T1 (golden bill tests, PR #83)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. The tests cover all 20 anonymised bills and 39 lines. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP07-T1 stays unticked until your approval is confirmed.
+- [ ] Answer (Abhay, date): Yes / No —
+
 ## For Aby
 
 ### 2026-12-15, from Abhay: your follow-ups B19, B20, B21 and B22 answered
