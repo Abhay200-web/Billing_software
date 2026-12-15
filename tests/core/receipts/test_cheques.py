@@ -1,11 +1,15 @@
-"""WP09-B2: cheque cleared date and the cheques still waiting."""
+"""WP09-B2, WP13-B3: cheque cleared date and the cheques still waiting."""
 
 import datetime as dt
 
 import pytest
 
 from pharmacy.common.errors import NotAllowed
-from pharmacy.services.receipts.cheques import cheques, set_cleared_date
+from pharmacy.services.receipts.cheques import (
+    cheques,
+    set_cleared_date,
+    set_cleared_dates,
+)
 from pharmacy.services.receipts.receipts import ReceiptMode, cancel_receipt
 from tests.core.billing.conftest import TODAY
 
@@ -69,3 +73,41 @@ def test_cash_and_cancelled_receipts_cannot_be_cleared(
     for receipt in (cash, cancelled):
         with pytest.raises(NotAllowed):
             set_cleared_date(migrated_session, user, receipt.id, TODAY)
+
+
+def test_bank_reconciliation_saves_all_rows_together(
+    migrated_session, user, cheque, logged
+):
+    first = cheque(cheque_date=TODAY - DAY)
+    second = cheque(mode=ReceiptMode.DD)
+    third = cheque()
+    set_cleared_date(migrated_session, user, third.id, TODAY)  # earlier mistake
+
+    saved = set_cleared_dates(
+        migrated_session,
+        user,
+        {first.id: TODAY, second.id: TODAY + DAY, third.id: None},
+    )
+
+    migrated_session.rollback()
+    assert [receipt.id for receipt in saved] == [first.id, second.id, third.id]
+    assert waiting(migrated_session) == [third.id]
+    assert waiting(migrated_session, include_cleared=True) == [
+        first.id,
+        second.id,
+        third.id,
+    ]
+    assert (first.cleared_date, second.cleared_date) == (TODAY, TODAY + DAY)
+    assert [row[2] for row in logged()].count("Cheque cleared date") == 4
+
+
+def test_one_refused_row_saves_nothing(migrated_session, user, cheque, receive):
+    good = cheque()
+    cash = receive("50.00")
+
+    with pytest.raises(NotAllowed):
+        set_cleared_dates(migrated_session, user, {good.id: TODAY, cash.id: TODAY})
+
+    migrated_session.rollback()
+    assert waiting(migrated_session) == [good.id]
+    assert good.cleared_date is None

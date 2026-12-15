@@ -43,24 +43,46 @@ def cheques(
     return list(session.scalars(query))
 
 
+def _apply_cleared_date(
+    session: Session, user: User, receipt_id: int, cleared_date: dt.date | None
+) -> Receipt:
+    """Change one receipt's cleared date. Call it inside a unit of work."""
+    receipt = locked_receipt(session, receipt_id)
+    if receipt.is_cancelled:
+        raise NotAllowed("This receipt is cancelled.")
+    if receipt.mode == ReceiptMode.CASH.value:
+        raise NotAllowed("A cash receipt has no cheque to clear.")
+    receipt.cleared_date = cleared_date
+    cleared = f"cleared {cleared_date}" if cleared_date else "not cleared"
+    activity.log(
+        session,
+        user,
+        SCREEN_RECEIPTS,
+        "Cheque cleared date",
+        f"receipt {receipt.number} ({receipt.mode}), {receipt.customer.name}, "
+        f"Rs {receipt.amount}, {cleared}",
+    )
+    return receipt
+
+
 def set_cleared_date(
     session: Session, user: User, receipt_id: int, cleared_date: dt.date | None
 ) -> Receipt:
     """Note the day the bank paid. None undoes a wrong entry."""
     with unit_of_work(session):
-        receipt = locked_receipt(session, receipt_id)
-        if receipt.is_cancelled:
-            raise NotAllowed("This receipt is cancelled.")
-        if receipt.mode == ReceiptMode.CASH.value:
-            raise NotAllowed("A cash receipt has no cheque to clear.")
-        receipt.cleared_date = cleared_date
-        cleared = f"cleared {cleared_date}" if cleared_date else "not cleared"
-        activity.log(
-            session,
-            user,
-            SCREEN_RECEIPTS,
-            "Cheque cleared date",
-            f"receipt {receipt.number} ({receipt.mode}), {receipt.customer.name}, "
-            f"Rs {receipt.amount}, {cleared}",
-        )
-    return receipt
+        return _apply_cleared_date(session, user, receipt_id, cleared_date)
+
+
+def set_cleared_dates(
+    session: Session, user: User, changes: dict[int, dt.date | None]
+) -> list[Receipt]:
+    """Save every changed row of the bank reconciliation screen at once.
+
+    `changes` maps a receipt id to its new cleared date (None undoes it). If any
+    row is refused, none is saved.
+    """
+    with unit_of_work(session):
+        return [
+            _apply_cleared_date(session, user, receipt_id, cleared_date)
+            for receipt_id, cleared_date in changes.items()
+        ]

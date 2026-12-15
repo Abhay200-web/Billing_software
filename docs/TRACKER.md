@@ -329,9 +329,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP13-B2** `Abhay`: Daybook and transfer check.
   - Do: temporary daybook for a date range (FR-ACC-03). Check transfer details (FR-ACC-02).
   - Done when: daybook totals match the ledger entries.
-- [ ] **WP13-B3** `Abhay`: Bank reconciliation (BRS).
+- [x] **WP13-B3** `Abhay`: Bank reconciliation (BRS).
   - Do: behaviour from the legacy `FRMBRS` form. Read the legacy code before building.
   - Done when: the agreed behaviour is tested.
+  - Status (2026-12-15): done. The cheque list and cleared date came from WP09-B2; this adds `set_cleared_dates` (all changed rows saved together or none) with tests. Left for WP13-B1: hiding cheques already sent to the accounts package, and the receipt's bank account (the old screen showed only receipts with one).
 - [ ] **WP13-B4** `Abhay`: Tax registers.
   - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report. No VAT report (decision D16).
   - Done when: tax totals match the legacy register for a test period.

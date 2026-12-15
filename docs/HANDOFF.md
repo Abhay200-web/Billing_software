@@ -193,6 +193,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-15, from Abhay: WP13-B3 (bank reconciliation)
+
+- [ ] `set_cleared_dates(session, user, {receipt_id: date or None})` in `services/receipts/cheques.py`: the bank reconciliation screen's Save calls it once with every changed row. All rows are saved or none. List rows with `cheques(...)`. No migration.
+
 ### 2026-12-14, from Abhay: WP15-B4 (OrderPro files)
 
 - [ ] **New setting `orderpro_folder`** (default: `orderpro` inside the export folder). Please add it to your Settings screen (WP02-F1); the shop points it at the app's Dropbox folder.

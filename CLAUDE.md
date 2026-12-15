@@ -32,7 +32,7 @@ WP04-B2: `suppliers.py` (`SupplierDetails`, create/update/delete/search, `suppli
 
 Receipts (WP09-B1): `pharmacy/services/receipts/receipts.py` supplies `save_receipt`, `cancel_receipt`, `unpaid_bills` and `amount_owed`. A receipt pays the oldest bills first and is never more than the amount owed; a cheque or DD counts as paid when entered; bank charges are only noted. Read what a customer owes from here. Leave cancelled receipts out of every total.
 
-Cheques (WP09-B2): `pharmacy/services/receipts/cheques.py` supplies `cheques` (waiting cheques and DDs by cheque date; `include_cleared` shows all) and `set_cleared_date` (`None` undoes it). Use these for the bank reconciliation screen too. `mode_totals` in `receipts.py` gives the money received by cash, cheque and DD for a date range.
+Cheques (WP09-B2): `pharmacy/services/receipts/cheques.py` supplies `cheques` (waiting cheques and DDs by cheque date; `include_cleared` shows all) and `set_cleared_date` (`None` undoes it). Use these for the bank reconciliation screen too (WP13-B3): `set_cleared_dates(session, user, {receipt_id: date or None})` saves every changed row at once, or none. `mode_totals` in `receipts.py` gives the money received by cash, cheque and DD for a date range.
 
 Money owed (WP09-B3): `pharmacy/services/receipts/outstanding.py` supplies `outstanding` (per customer, split by bill age: up to 35, 36-60, 61-90, over 90 days), `customer_ledger` and `receipt_register`. Use these for screens and reports. Credit and debit notes and opening balances are not in them yet; whoever builds those adds them here.
 
