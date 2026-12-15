@@ -193,6 +193,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-15, from Abhay: WP13-B2 (day book and transfer check)
+
+- [ ] **Settings screen (WP02-F1):** add the text setting `cash_opening_balance` (rupees; cash in hand before the first document in the new program; can be less than zero). No migration.
+- [ ] `daybook(session, day)` and `transfer_check(session, date_from, date_to)` return plain objects; `daybook_table` and `transfer_check_table` give a `Table` for the screen, print and `write_table`.
+
 ### 2026-12-15, from Abhay: WP13-B1 (accounts transfer) and a new migration
 
 - [ ] **New migration `wp13_account_transfers`** (after `wp06_supplier_payments`): tables `account_transfers` and `ledger_entries`. If you have a migration on your branch, point it at the newest head after merging.

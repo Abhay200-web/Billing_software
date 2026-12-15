@@ -327,9 +327,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: post the period's sales, purchases, receipts, and returns as ledger entries. Account mapping from the accounts table. Export format from decision Q17 (default CSV).
   - Done when: total debits equal total credits for a test period.
   - Status (2026-12-15): done and tested (debits equal credits). Posts credit bills, a cash total for each day, receipts and purchases once each, using the `ledger_*` settings; CSV file as decision Q17. Left out: returns (waiting for the accountant's supplier-return GST answer and WP08), and the old customer-code rewriting (`banucode`). The CGST/SGST/IGST paid ledger codes have no old number: the shop sets them in Settings.
-- [ ] **WP13-B2** `Abhay`: Daybook and transfer check.
+- [x] **WP13-B2** `Abhay`: Daybook and transfer check.
   - Do: temporary daybook for a date range (FR-ACC-03). Check transfer details (FR-ACC-02).
   - Done when: daybook totals match the ledger entries.
+  - Status (2026-12-15): done and tested. `transfer_check` compares each day's cash and credit bills with the posted entries and marks differences; `daybook` is one day's cash book. The opening cash comes from the new `cash_opening_balance` setting plus earlier days (assumption, to confirm with the shop). The new program has no cash-purchase flag, so cash paid to suppliers is the expense side. The old acknowledgment collections are not built yet.
 - [x] **WP13-B3** `Abhay`: Bank reconciliation (BRS).
   - Do: behaviour from the legacy `FRMBRS` form. Read the legacy code before building.
   - Done when: the agreed behaviour is tested.

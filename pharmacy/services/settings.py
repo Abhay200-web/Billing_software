@@ -10,6 +10,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import InvalidInput
+from pharmacy.common.money import round_rupees
 from pharmacy.db.engine import suggest_data_folder
 from pharmacy.db.models.security import User
 from pharmacy.db.models.settings import Setting
@@ -46,6 +47,8 @@ _TEXT_DEFAULTS = {
     "ledger_cgst_paid": "",
     "ledger_sgst_paid": "",
     "ledger_igst_paid": "",
+    # Cash in hand before the first document in this system (WP13-B2 day book).
+    "cash_opening_balance": "0.00",
 }
 _INT_DEFAULTS = {
     "expiry_warning_days": 90,
@@ -98,6 +101,11 @@ def _ledger_code(key: str, value: str) -> str:
     return code
 
 
+def _cash_balance(value: str) -> str:
+    """Rupees as text, to two decimals; it can be less than zero."""
+    return str(round_rupees(value.strip()))
+
+
 def _printer_mode(value: str) -> str:
     mode = value.strip().upper()
     if mode != "A4":
@@ -110,6 +118,8 @@ def _decode(key: str, value: str) -> SettingValue:
         return _printer_mode(value)
     if key.startswith("ledger_"):
         return _ledger_code(key, value)
+    if key == "cash_opening_balance":
+        return _cash_balance(value)
     if key in _TEXT_DEFAULTS:
         return value
     if key in _INT_DEFAULTS:
@@ -180,6 +190,8 @@ def _encode(key: str, value: SettingValue) -> str:
             return _printer_mode(value)
         if key.startswith("ledger_"):
             return _ledger_code(key, value)
+        if key == "cash_opening_balance":
+            return _cash_balance(value)
         return value.strip()
     if key in _INT_DEFAULTS and type(value) is int:
         return str(_decode(key, str(value)))
