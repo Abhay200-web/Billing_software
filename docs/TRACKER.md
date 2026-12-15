@@ -402,9 +402,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP16-B1** `Aby`: Receipt PDF generator.
   - Do: `pharmacy/pdf/receipt.py` with ReportLab: `build_receipt_pdf(receipt_id) -> bytes`. Contents as in FR-PDF-02. The same function is used for printing (FR-PDF-04).
   - Done when: the PDF for one receipt shows every field in FR-PDF-02.
-- [ ] **WP16-B2** `Aby`: Amount in words.
+- [x] **WP16-B2** `Aby`: Amount in words.
   - Do: port `RUPEES.bas` to `pharmacy/common/rupees.py`: `rupees_in_words(amount: Decimal) -> str` (amount in rupees, D15), Indian numbering (lakh, crore), paise part included. At least 10 golden tests (0, 1, 100, 1,000, 1,00,000, 1,00,00,000, paise cases).
   - Done when: all golden cases pass.
+  - Status (2026-12-15): `rupees_in_words` built in `pharmacy/common/rupees.py` with 23 tests (zero, units, hundreds, thousand, lakh, crore, paise, rounding, rejected input). Output is e.g. `Rupees One Thousand Two Hundred Fifty and Fifty Paise Only`. The wording is an assumption: the legacy `RUPEES.bas` was not on this PC to compare. Review pending.
 - [ ] **WP16-T1** `Abhay`: PDF tests.
   - Do: read the text back from the PDF (pypdf) and check totals match the database. Visual check by both devs against the legacy receipt copy.
   - Done when: totals match and the client approves the layout.
