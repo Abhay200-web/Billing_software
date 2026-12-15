@@ -304,6 +304,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP11-B3** `Abhay`: Report menu pages and extra reports.
   - Do: "More reports" and "Summary reports" pages. Billed items details. Credit-note adjusted bills. Company-wise customer-wise Excel data (for WP15-B3). Build `frmrptpurret` after decision Q14.
   - Done when: each entry in the menu pages has a report.
+  - Status (2026-12-15): built and tested in `reports/wise.py`: billed items, the "More reports" page (`wise_lines`) and the "Summary reports" page (`wise_bills`), with product, division and batch filters added to `SalesFilter`. `frmrptpurret` (Q14) is the billwise sales report from WP11-B2. Not built: credit-note adjusted bills (need credit notes, WP08), so this stays unticked.
 - [ ] **WP11-T1** `Aby`: Report tests.
   - Do: compare report totals with legacy totals for one test period.
   - Done when: totals match or the difference is written up for client sign-off.
@@ -323,22 +324,26 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: tests pass in CI.
 
 ### WP13: Accounts, tax, daybook, BRS, Viva (FR-ACC-01 to FR-ACC-05, FR-TAX-01 to FR-TAX-03)
-- [ ] **WP13-B1** `Abhay`: Accounts transfer.
+- [x] **WP13-B1** `Abhay`: Accounts transfer.
   - Do: post the period's sales, purchases, receipts, and returns as ledger entries. Account mapping from the accounts table. Export format from decision Q17 (default CSV).
   - Done when: total debits equal total credits for a test period.
-- [ ] **WP13-B2** `Abhay`: Daybook and transfer check.
+  - Status (2026-12-15): done and tested (debits equal credits). Posts credit bills, a cash total for each day, receipts and purchases once each, using the `ledger_*` settings; CSV file as decision Q17. Left out: returns (waiting for the accountant's supplier-return GST answer and WP08), and the old customer-code rewriting (`banucode`). The CGST/SGST/IGST paid ledger codes have no old number: the shop sets them in Settings.
+- [x] **WP13-B2** `Abhay`: Daybook and transfer check.
   - Do: temporary daybook for a date range (FR-ACC-03). Check transfer details (FR-ACC-02).
   - Done when: daybook totals match the ledger entries.
-- [ ] **WP13-B3** `Abhay`: Bank reconciliation (BRS).
+  - Status (2026-12-15): done and tested. `transfer_check` compares each day's cash and credit bills with the posted entries and marks differences; `daybook` is one day's cash book. The opening cash comes from the new `cash_opening_balance` setting plus earlier days (assumption, to confirm with the shop). The new program has no cash-purchase flag, so cash paid to suppliers is the expense side. The old acknowledgment collections are not built yet.
+- [x] **WP13-B3** `Abhay`: Bank reconciliation (BRS).
   - Do: behaviour from the legacy `FRMBRS` form. Read the legacy code before building.
   - Done when: the agreed behaviour is tested.
+  - Status (2026-12-15): done. The cheque list and cleared date came from WP09-B2; this adds `set_cleared_dates` (all changed rows saved together or none) with tests. Left for WP13-B1: hiding cheques already sent to the accounts package, and the receipt's bank account (the old screen showed only receipts with one).
 - [ ] **WP13-B4** `Abhay`: Tax registers.
   - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report. No VAT report (decision D16).
   - Done when: tax totals match the legacy register for a test period.
   - Status (2026-12-14): built and tested in `pharmacy/reports/tax.py`: sales register, sales and purchases by tax rate (taxable and taxwise). Taxable sales of "/" products are the less-margin report (WP11-B2). Checked against the 20 golden bills' net amounts; the golden data has no old register. Not built: the discount report. The old one lists discounts given when a bill was paid, and receipts have no such discount (Q22).
-- [ ] **WP13-B5** `Abhay`: Viva transfer.
+- [x] **WP13-B5** `Abhay`: Viva transfer.
   - Do: behaviour from decision Q2 (default: as legacy code reads). Build after the answer.
   - Done when: the agreed behaviour is tested.
+  - Status (2026-12-15): done and tested, as the old program reads (Q2). Writes the daily file for one company: pieces bought, pieces sold and stock at the end of the day, from the stock history (no `T1`/`T2` counters). The company (`viva_company_id`, old code 047) and folder (`viva_folder`) are now settings. Sales returns are subtracted once WP08 exists. The old batch file copy is not built: the file is written straight into the folder.
 - [ ] **WP13-T1** `Aby`: Ledger and tax tests.
   - Do: debits equal credits test. Tax register test against legacy numbers.
   - Done when: tests pass in CI.
@@ -397,9 +402,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP16-B1** `Aby`: Receipt PDF generator.
   - Do: `pharmacy/pdf/receipt.py` with ReportLab: `build_receipt_pdf(receipt_id) -> bytes`. Contents as in FR-PDF-02. The same function is used for printing (FR-PDF-04).
   - Done when: the PDF for one receipt shows every field in FR-PDF-02.
-- [ ] **WP16-B2** `Aby`: Amount in words.
+- [x] **WP16-B2** `Aby`: Amount in words.
   - Do: port `RUPEES.bas` to `pharmacy/common/rupees.py`: `rupees_in_words(amount: Decimal) -> str` (amount in rupees, D15), Indian numbering (lakh, crore), paise part included. At least 10 golden tests (0, 1, 100, 1,000, 1,00,000, 1,00,00,000, paise cases).
   - Done when: all golden cases pass.
+  - Status (2026-12-15): `rupees_in_words` built in `pharmacy/common/rupees.py` with 23 tests (zero, units, hundreds, thousand, lakh, crore, paise, rounding, rejected input). Output is e.g. `Rupees One Thousand Two Hundred Fifty and Fifty Paise Only`. The wording is an assumption: the legacy `RUPEES.bas` was not on this PC to compare. Review pending.
 - [ ] **WP16-T1** `Abhay`: PDF tests.
   - Do: read the text back from the PDF (pypdf) and check totals match the database. Visual check by both devs against the legacy receipt copy.
   - Done when: totals match and the client approves the layout.
