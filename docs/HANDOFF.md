@@ -193,6 +193,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-15, from Abhay: WP11-B3 (More reports, Summary reports, billed items)
+
+- [ ] `pharmacy/reports/wise.py`: `wise_lines` ("More reports"), `wise_bills` ("Summary reports") and `billed_items`. Your WP11-F1 report viewer passes the ticked levels (outermost first) and the filter, and shows or exports the `Table`. `SalesFilter` has new optional `product_id`, `division_id` and `batch_no`. No migration.
+- [ ] Credit-note adjusted bills are not built: they need credit notes (WP08, yours).
+
 ### 2026-12-15, from Abhay: WP13-B5 (Viva file)
 
 - [ ] **Settings screen (WP02-F1):** add `viva_company_id` (a whole number: choose the supplier company from the company list; 0 means none) and the path `viva_folder` (default: `viva` inside the export folder). No migration.
