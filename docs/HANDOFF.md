@@ -574,6 +574,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-15, from Aby: payment-receipt example verified (WP09-T1)
+
+- Aby selected payment receipts rather than credit notes: a customer owes Rs 100, pays Rs 20 and still owes Rs 80. Your receipt services already implement this, so no WP09-B1 service or shared file was changed.
+- Added `tests/core/receipts/test_partial_payment_flow.py`: cash/cheque/DD persistence, bill allocation, outstanding/aging and ledger agreement, paying the remaining Rs 80, cancellation restoring debt, and refusing Rs 80.01 without consuming a receipt number. All four focused cases pass. WP09-T1 stays open pending the remaining scope, CI and review.
+- Validation: all 1119 full-suite tests passed; ruff lint/format checks passed. The existing expression-index reflection warning remains.
+
 ### 2026-12-15, from Aby: WP06-B5 supplier debit notes
 
 - Implements your B20 answer: a note with full amount Rs 1,000, discount Rs 100 and final amount Rs 900 reduces supplier debt by Rs 100 only. The code marks this `# ASSUMPTION B20`; accountant confirmation is still pending.
