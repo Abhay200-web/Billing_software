@@ -191,6 +191,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **WP08-B1 bill-discount and rounding allocation (2026-12-14):** May the original bill discount and rounding adjustment be shared proportionally across returns so refunds reflect what the customer paid?
 - [x] Answer (Aby, 2026-12-14): Approved. Calculate refunds from the original saved amounts after discounts, allocate the original bill discount and rounding adjustment proportionally, use half-up rounding through `money.py`, and give the final return any remaining paise. This resolves the allocation question above. The confirmed whole-bill GST eligibility rule still applies. The WP08 migration announcement has not yet been confirmed; no application code or migration has been changed.
 
+**B21 (2026-12-15). WP08-B1 sales-return migration coordination — please answer Yes or No:** Aby plans to finish sales returns linked to original bills, with saved return records, stock posting and tests, using the refund rules confirmed above. This needs a new migration in `alembic/versions/` and model registration in `pharmacy/db/models/__init__.py`. Are these shared files free from your work so Aby can begin? If Yes, please also name any migration that must precede this one; if No, please say which work Aby must wait for. This question does not itself confirm shared-file availability or replace Aby's required chat announcement.
+- [ ] Answer (Abhay, date): Yes / No —
+
+**B22 (2026-12-15). WP04-B4 free-offers approval — please answer Yes or No:** Abhay, have you reviewed and approved WP04-B4 (PR #89, `5f51de2`)? The implementation is merged and its CI passed, but your approval has not been confirmed in the records. If Yes, please record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP04-B4 stays unticked until your approval is confirmed.
+- [ ] Answer (Abhay, date): Yes / No —
+
 ## For Aby
 
 ### 2026-12-15, from Abhay: your follow-ups B19, B20, B21 and B22 answered
