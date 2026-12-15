@@ -193,6 +193,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-14, from Abhay: WP15-B4 (OrderPro files)
+
+- [ ] **New setting `orderpro_folder`** (default: `orderpro` inside the export folder). Please add it to your Settings screen (WP02-F1); the shop points it at the app's Dropbox folder.
+- [ ] `pharmacy/reports/orderpro.py`: `write_orderpro_files(session, today)`. Your export screen or menu calls it for "Create tab data". "Remove pending orders" stays in your WP10. No migration.
+
 ### 2026-12-14, from Abhay: WP06-T1 done; return fixes still open
 
 - [ ] Returns and refunds are now on `develop` (PRs #120, #121), but my two review entries below still apply: the return date is not checked against the purchase date, `CLAUDE.md` and `AGENTS.md` do not mention the returns, and the GST rules need the accountant before any screen is built on them.

@@ -388,6 +388,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP15-B4** `Abhay`: Online statement and OrderPro CSV.
   - Do: online statement export (FR-INT-04). OrderPro tab data CSV (FR-INT-06), only if decision Q6 says in scope.
   - Done when: the CSV matches the agreed format.
+  - Status (2026-12-14): `PendingBills.CSV`, `CustomerDatas.CSV` and `ProductDatas.CSV` (added by Abhay's decision, as the old menu wrote it) are built and tested (`reports/orderpro.py`), in the old layout. Not built: the online statement (FR-INT-04; its format is in the old `dataexport.exe`, not seen).
 - [ ] **WP15-T1** `Aby`: Integration tests.
   - Do: export format tests with sample files. SMS and email tests with fake adapters.
   - Done when: tests pass in CI.
