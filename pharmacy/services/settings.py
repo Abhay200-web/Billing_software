@@ -35,6 +35,17 @@ _TEXT_DEFAULTS = {
     "printer_mode": "A4",
     "smtp_host": "smtp.gmail.com",
     "smtp_user": "",
+    # Ledger codes for the accounts transfer (WP13-B1). The numbers are the ones
+    # the old program used. The tax accounts have no old number: set them.
+    "ledger_cash": "1110001",
+    "ledger_bank": "1111007",
+    "ledger_sales": "1304001",
+    "ledger_purchase": "1302000",
+    "ledger_rounding": "1407001",
+    "ledger_supplier_prefix": "1109",
+    "ledger_cgst_paid": "",
+    "ledger_sgst_paid": "",
+    "ledger_igst_paid": "",
 }
 _INT_DEFAULTS = {
     "expiry_warning_days": 90,
@@ -80,6 +91,13 @@ def _default(session: Session, key: str) -> SettingValue:
     raise InvalidInput(f"Unknown setting: {key}.")
 
 
+def _ledger_code(key: str, value: str) -> str:
+    code = value.strip()
+    if len(code) > 12 or not code.isalnum() and code:
+        raise InvalidInput(f"{key} must be letters and digits only, up to 12.")
+    return code
+
+
 def _printer_mode(value: str) -> str:
     mode = value.strip().upper()
     if mode != "A4":
@@ -90,6 +108,8 @@ def _printer_mode(value: str) -> str:
 def _decode(key: str, value: str) -> SettingValue:
     if key == "printer_mode":
         return _printer_mode(value)
+    if key.startswith("ledger_"):
+        return _ledger_code(key, value)
     if key in _TEXT_DEFAULTS:
         return value
     if key in _INT_DEFAULTS:
@@ -158,6 +178,8 @@ def _encode(key: str, value: SettingValue) -> str:
     if key in _TEXT_DEFAULTS and isinstance(value, str):
         if key == "printer_mode":
             return _printer_mode(value)
+        if key.startswith("ledger_"):
+            return _ledger_code(key, value)
         return value.strip()
     if key in _INT_DEFAULTS and type(value) is int:
         return str(_decode(key, str(value)))
