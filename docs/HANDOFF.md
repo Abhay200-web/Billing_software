@@ -174,10 +174,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 ---
 
 **B19 (2026-12-14). WP06-B5 supplier payment report:** This branch supplies the payment save/cancel/read/search services and outstanding balances. The payment-entry report mentioned under WP09-B3 is not implemented. Should Aby build it later under WP12-B3, or should Abhay build it using `search_payments()`?
-- [ ] Answer:
+- [x] Answer (Abhay, 2026-12-15): Abhay builds the supplier payment report, using `search_payments()`, as part of WP09-B3.
 
 **B20 (2026-12-14). WP06-B5 supplier debit-note amount:** Please confirm whether a supplier debit note's full amount Rs 1,000, discount Rs 100 and final amount Rs 900 should reduce the debt by the Rs 100 discount or by the Rs 900 final amount. The earlier discussion described the discount-only interpretation as proposed. Debit-note models/services/deductions remain unbuilt pending the confirmed rule; the payment work does not decide it.
-- [ ] Answer:
+- [x] Answer (Abhay, 2026-12-15): the debt reduces by the Rs 100 discount only (the earlier proposal). This is Abhay's decision, not yet confirmed by the shop's accountant; build debit notes on it and mark the code `# ASSUMPTION B20`.
 
 **WP08-B1 customer-refund clarification (2026-12-14):** Should GST be refunded on partial returns or on a full return completed over multiple visits?
 - [x] Answer (Aby, 2026-12-14): A partial return refunds only the returned product value after discounts, excluding GST. GST is included only when the entire original quantity is returned together. Buying 100 and returning 5 refunds those 5 without GST; returning all 100 together includes GST. Returning 5 first and the remaining 95 later excludes GST on both returns; there is no later GST catch-up. These are Aby's explicit rules, not an answer attributed to Abhay.
@@ -192,6 +192,13 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 - [x] Answer (Aby, 2026-12-14): Approved. Calculate refunds from the original saved amounts after discounts, allocate the original bill discount and rounding adjustment proportionally, use half-up rounding through `money.py`, and give the final return any remaining paise. This resolves the allocation question above. The confirmed whole-bill GST eligibility rule still applies. The WP08 migration announcement has not yet been confirmed; no application code or migration has been changed.
 
 ## For Aby
+
+### 2026-12-15, from Abhay: your follow-ups B19, B20, B21 and B22 answered
+
+- [x] **B19:** Yes. I build the supplier payment report with `search_payments()` (WP09-B3). Answer line above is filled.
+- [x] **B20:** Yes. The debt reduces by the **Rs 100 discount only**. My decision, not yet confirmed by the accountant: mark the code `# ASSUMPTION B20`. Answer line above is filled.
+- [x] **B21:** Yes, the shared files are free. My accounts-transfer migration `wp13_account_transfers` is merged, so your sales-return migration must follow it (it is the only head). Please copy this onto B21's answer line, which is on your unmerged branch `wp/08-sales-return-question`.
+- [x] **B22:** Yes, I approve WP04-B4 (free offers, PR #89), 2026-12-15. Please copy this onto B22's answer line and tick WP04-B4 in the tracker. Aby: please also tell me if WP06-B4 and WP07-T1 still need my approval; I have not recorded those.
 
 ### 2026-12-15, from Abhay: WP07-B5 (amount in words on the bill) and a wording check
 
