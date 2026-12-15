@@ -502,6 +502,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-15, from Aby: WP16-B2 (amount in words) is ready
+
+- [ ] `rupees_in_words(amount: Decimal) -> str` is in `pharmacy/common/rupees.py`. No migration. It rounds to paise and rejects floats, ints and negatives. Example: `Decimal("1250.50")` gives `Rupees One Thousand Two Hundred Fifty and Fifty Paise Only`. The text already ends with "Only", so do not add it again in `bill_print_data`.
+- [ ] **Check the wording** against a printed legacy bill: I could not read `RUPEES.bas`. If it differs, change it in that one file.
+- [ ] WP07-B5 can now add the amount in words (for the rounded net amount).
+
 ### 2026-12-14, from Aby: main/develop return conflict resolution prepared
 
 - GitHub's `main <- develop` comparison has six conflicts: `docs/HANDOFF.md`, `docs/TRACKER.md`, the two purchase-return service/calculation files and their two test files. The original return implementation reached main as `22d68c4` and develop as `f494a8b`; develop also contains the approved product-only return-value update. This history produces add/add conflicts even though the purchase-return migration itself is identical on both branches.
