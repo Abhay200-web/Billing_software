@@ -19,6 +19,8 @@ from pharmacy.db.models.purchase import (
     Purchase,
     PurchaseLine,
     PurchaseReturn,
+    SupplierDebitNote,
+    SupplierDebitNoteLine,
     SupplierPayment,
     SupplierPaymentLine,
 )
@@ -347,6 +349,19 @@ def _changeable_purchase(session: Session, purchase_id: int) -> Purchase:
     if active_return is not None:
         raise NotAllowed(
             "Cancel this purchase's active returns before editing or cancelling it."
+        )
+    active_note = session.scalar(
+        select(SupplierDebitNoteLine.id)
+        .join(SupplierDebitNote, SupplierDebitNoteLine.note_id == SupplierDebitNote.id)
+        .where(
+            SupplierDebitNoteLine.purchase_id == purchase_id,
+            SupplierDebitNote.is_cancelled.is_(False),
+        )
+        .limit(1)
+    )
+    if active_note is not None:
+        raise NotAllowed(
+            "Cancel this purchase's active supplier debit notes before editing or cancelling it."
         )
     active_payment = session.scalar(
         select(SupplierPaymentLine.id)

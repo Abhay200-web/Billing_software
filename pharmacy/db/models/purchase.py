@@ -224,6 +224,55 @@ class PurchaseReturnLine(Base):
     batch: Mapped[Batch] = relationship()
 
 
+class SupplierDebitNote(Base):
+    __tablename__ = "supplier_debit_notes"
+    __table_args__ = (
+        UniqueConstraint("financial_year", "number"),
+        CheckConstraint(
+            "full_amount >= 0 AND discount >= 0 AND discount <= full_amount",
+            name="valid_amounts",
+        ),
+        CheckConstraint("final_amount >= 0", name="nonnegative_final_amount"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    financial_year: Mapped[int]
+    number: Mapped[int]
+    note_date: Mapped[dt.date] = mapped_column(index=True)
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id"), index=True)
+    supplier_name: Mapped[str] = mapped_column(String(50))
+    description: Mapped[str] = mapped_column(String(50), default="")
+    full_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    discount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    final_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    is_cancelled: Mapped[bool] = mapped_column(default=False, server_default="0")
+    created_at: Mapped[dt.datetime] = mapped_column(LocalDateTime, default=local_now)
+
+    supplier: Mapped[Supplier] = relationship()
+    lines: Mapped[list[SupplierDebitNoteLine]] = relationship(
+        cascade="all, delete-orphan", order_by="SupplierDebitNoteLine.id"
+    )
+
+
+class SupplierDebitNoteLine(Base):
+    __tablename__ = "supplier_debit_note_lines"
+    __table_args__ = (
+        UniqueConstraint("note_id", "purchase_id"),
+        CheckConstraint("amount > 0", name="positive_amount"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    note_id: Mapped[int] = mapped_column(
+        ForeignKey("supplier_debit_notes.id", ondelete="CASCADE"), index=True
+    )
+    purchase_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase_headers.id"), index=True
+    )
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+
+    purchase: Mapped[Purchase] = relationship()
+
+
 class SupplierPayment(Base):
     __tablename__ = "supplier_payments"
     __table_args__ = (
