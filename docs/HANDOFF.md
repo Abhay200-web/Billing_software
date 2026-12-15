@@ -574,6 +574,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-15, from Aby: WP09-T1 oldest-first allocation and aging tests
+
+- Added ten cases in `tests/core/receipts/test_allocation_aging_flow.py`: a newer Rs 50 bill is saved before an older Rs 100 bill, then Rs 120 pays the older bill in full and leaves Rs 30 on the newer one. Separate-session checks verify persisted allocation, outstanding aging and ledger agreement. Cancelling the receipt restores both balances to their original age groups.
+- Partial-payment/cancellation cases cover 0/35/36/40/60/61/90/91 days; a time progression case checks the same remaining Rs 80 moves between aging groups without changing the amount owed. These complement the earlier four payment-flow cases and your existing receipt/aging tests. No service, model, migration or shared helper was changed. WP09-T1 stays unticked pending CI and your review.
+- Validation: all 40 receipt tests and all 1129 full-suite tests passed; ruff lint/format and diff checks passed. The existing expression-index reflection warning remains.
+
 ### 2026-12-15, from Aby: payment-receipt example verified (WP09-T1)
 
 - Aby selected payment receipts rather than credit notes: a customer owes Rs 100, pays Rs 20 and still owes Rs 80. Your receipt services already implement this, so no WP09-B1 service or shared file was changed.
