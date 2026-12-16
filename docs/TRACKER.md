@@ -288,6 +288,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP10-B2** `Aby`: Expiry return to company and damage entry.
   - Do: expiry return and its cancel (FR-CLM-02). Damage entry (FR-RET-06).
   - Done when: stock is reduced and the cancel restores it.
+  - Coordination (2026-12-16): `wp/10-expiry-return-damage` records HANDOFF B26 at Aby's request for Abhay to answer all open rules. Topics cover claim linkage/adjustment, eligibility/quantities, valuation/GST/discounts, separate number series and stock reasons, cancellation/editing, dates, damage scope/fields, reports/settlement and shared-file availability. Application implementation awaits these answers. The existing merged migration head is `wp10_expiry_claims`; no new migration or stock behaviour has been introduced. Checkbox stays open.
 - [ ] **WP10-B3** `Aby`: Company-wise customer orders.
   - Do: order entry grouped by company, copy, cancel, remove pending orders (FR-ORD-01).
   - Done when: removing pending orders leaves completed orders untouched.
