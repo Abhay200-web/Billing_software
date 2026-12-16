@@ -206,6 +206,15 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **B24 (2026-12-15). WP07-T1 golden-bill-test approval — please answer Yes or No:** Abhay, have you reviewed and approved WP07-T1 (golden bill tests, PR #83)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. The tests cover all 20 anonymised bills and 39 lines. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP07-T1 stays unticked until your approval is confirmed.
 - [x] Answer (Abhay, 2026-12-16): Yes, I approve WP07-T1 (golden bill tests, PR #83).
 
+**B25 (2026-12-16). WP10-B1 expiry-claim rules and migration coordination:** Aby is preparing claim entry, adjustment, cancellation and copy data (FR-CLM-01). The requirements and legacy schema identify the functions and fields, but do not specify the following rules. Please confirm them before implementation; the options below are proposals, not approved rules.
+- Does claim entry only record the request, leaving stock removal to WP10-B2, or does the claim itself change stock?
+- Does adjustment mark selected claim lines as resolved, record credit money, or edit the original quantities/prices? What happens if an adjusted claim is cancelled?
+- Is the claim value saved purchase rate times quantity without GST, a user-entered claim rate, or quantities/reference prices only? Confirm any tax/discount rules if totals are required.
+- Must a batch already be expired on the claim date, and must quantities be positive whole numbers limited to stock not covered by other active claims? Do adjusted lines still count against that limit?
+- New models belong in `pharmacy/db/models/claims.py`; registration and a new migration need shared-file coordination. Are the shared files free, and what migration head should the claim migration follow? Aby's chat announcement has not been confirmed for WP10-B1.
+- [ ] Answer (Abhay/Aby, date):
+- Partial answer (Aby, 2026-12-16): claim entry records the request without changing stock; stock removal stays in WP10-B2. Adjustment edits the claim quantities or prices. Initial value is saved purchase rate times quantity, without GST (5 boxes at Rs 100 gives Rs 500). Aby has not yet told Abhay about the WP10-B1 migration/model-registration edits. Expiry eligibility, quantity limits/other active claims and adjustment/cancellation details remain to be confirmed; this is not a complete answer or shared-file clearance.
+
 ## For Aby
 
 ### 2026-12-16, from Abhay: your B25 expiry-claim questions answered
@@ -614,19 +623,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
-### 2026-12-16, from Aby: WP06-B5 debit-note review fixes
+### 2026-12-16, from Aby: WP10-B1 claim-value calculation
 
-- Applied both checks requested in your 2026-12-16 review on `wp/06-debit-note-review-fixes`. `save_debit_note` refuses dates before any selected purchase's entry date and a zero full amount before reserving a note number. Positive-value notes with zero discount retain their existing behaviour.
-- Six regression cases cover the reported 2025-05-01 date, the day before purchase entry, same-day/later acceptance, a split allocation containing a later purchase, and a zero-value note with no purchase. Rejections preserve balances, note/line tables, numbering and activity logs. The new tests reproduced both bugs before the service fix. All 43 debit-note tests pass.
-- Please review these corrections. WP06-B5 remains unticked pending CI/review. The accountant's B20 confirmation remains pending.
-- Validation: all 1186 full-suite tests passed. Ruff lint, formatting and diff checks passed. The existing purchase migration expression-index reflection warning remains.
-
-### 2026-12-16, from Aby: WP16-B1 receipt PDF generator
-
-- `pharmacy/pdf/receipt.py` supplies `build_receipt_pdf(session, receipt_id, user, *, printed_at=None, footer="") -> bytes` for both download and printing. Pass the current user; print time defaults to shop-local `local_now()`. Optional footer wording comes from the caller; no setting or business wording was invented.
-- Reads saved receipt/bill allocations and current shop/customer details without changing balances, committing, or writing files. A4 pages include financial-year references, cash/cheque/DD details, exact saved amounts, `rupees_in_words`, printed-by/time and a page footer. Cancelled receipts retain allocations and print CANCELLED on every page.
-- Six focused tests are in `tests/pdf/test_receipt.py`. Single-page and four-page samples were rendered and visually inspected using the existing PySide6 PDF renderer; no packages or shared database files changed. Please review the generator and arrange the separate WP16-T1/client layout check. WP16-B1 remains unticked pending CI/review; the screen/download action stays in WP16-F1.
-- Validation: all 1180 tests passed, with ruff lint/format and diff checks passing. The purchase migration test emits its existing SQLAlchemy expression-index reflection warning. Delivery branch: `aby/develop`, requested by Aby.
+- B25 has partial answers from Aby above. Added `services/claims/calculator.py`: `calculate_claim` takes `ClaimLineInput(quantity, rate)` and returns exact line totals plus the claim total, with no GST. Initially the caller supplies the saved purchase rate; adjusting quantities/rates recalculates from the new inputs.
+- The arithmetic accepts exact numeric quantities without deciding the still-open entry/eligibility policy. It rejects inexact money, floats, invalid numbers and amounts beyond Numeric(12, 2). All 21 focused cases pass.
+- Persistence, numbering integration, copy data, adjustment/cancellation services, stock eligibility and the screen remain unbuilt. No shared model-registration file or migration was edited because the chat announcement is still pending. WP10-B1 stays unticked.
+- Validation: all 1195 full-suite tests passed, including the 21 new calculator cases; ruff lint/format and diff checks passed. The existing expression-index reflection warning remains.
 
 ### 2026-12-15, from Aby: WP08-B1 whole-bill refund calculator
 
