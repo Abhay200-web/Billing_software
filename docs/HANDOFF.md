@@ -194,6 +194,8 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 **B21 (2026-12-15). WP08-B1 sales-return migration coordination — please answer Yes or No:** Aby plans to finish sales returns linked to original bills, with saved return records, stock posting and tests, using the refund rules confirmed above. This needs a new migration in `alembic/versions/` and model registration in `pharmacy/db/models/__init__.py`. Are these shared files free from your work so Aby can begin? If Yes, please also name any migration that must precede this one; if No, please say which work Aby must wait for. This question does not itself confirm shared-file availability or replace Aby's required chat announcement.
 - [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, the shared files are free. The sales-return migration must follow `wp06_supplier_debit_notes`, the only head on `develop` now.
+- Follow-up from Aby (2026-12-16): Thank you for confirming the files are free. The calculator is finished, and Aby is ready to implement saving sales returns and restoring stock. Aby will write the new migration after `wp06_supplier_debit_notes` and update model registration; this is not a request for you to write the migration. Are the shared files still free, with no new overlapping work? Please answer **Yes or No**; if No, name the work to wait for. This records the coordination request in Markdown and does not claim a separate chat announcement has been delivered.
+- [ ] Follow-up answer (Abhay, date): Yes / No —
 
 **B22 (2026-12-15). WP04-B4 free-offers approval — please answer Yes or No:** Abhay, have you reviewed and approved WP04-B4 (PR #89, `5f51de2`)? The implementation is merged and its CI passed, but your approval has not been confirmed in the records. If Yes, please record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP04-B4 stays unticked until your approval is confirmed.
 - [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, I approve WP04-B4 (PR #89).
@@ -214,6 +216,30 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 - Partial answer (Aby, 2026-12-16): claim entry records the request without changing stock; stock removal stays in WP10-B2. Adjustment edits the claim quantities or prices. Initial value is saved purchase rate times quantity, without GST (5 boxes at Rs 100 gives Rs 500). Aby has not yet told Abhay about the WP10-B1 migration/model-registration edits. Expiry eligibility, quantity limits/other active claims and adjustment/cancellation details remain to be confirmed; this is not a complete answer or shared-file clearance.
 
 ## For Aby
+
+### 2026-12-16, from Abhay: your B25 expiry-claim questions answered
+
+Abhay's decisions, after reading the old `FrmClaim`, `FrmClaimAdj`, `FrmClaimCopy` and `FrmGReturnCancel`. The shop has not confirmed them: mark the code `# ASSUMPTION B25`. Please copy them onto B25's answer line, which is on your unmerged branch `wp/10-expiry-claims`.
+
+- [ ] **Expiry:** allow any batch; it need not be expired. The old program had no check.
+- [ ] **Quantity:** whole numbers above 0. Warn, but do not block, if it is more than the batch stock. Other claims do not count.
+- [ ] **Adjustment (this corrects your partial answer):** the old program does not edit quantities or prices here. It marks whole claim lines as adjusted, and they can be unmarked. Build it that way. Quantities and prices change by editing the claim.
+- [ ] **Edit:** refuse while any line is marked adjusted (the old program re-wrote the claim and lost the marks).
+- [ ] **Cancel:** keep the claim, marked cancelled (the old program deleted it). Refuse while any line is marked adjusted.
+
+### 2026-12-16, from Abhay: shared files for sales returns and expiry claims
+
+- [ ] **Sales returns (your B21 follow-up): Yes**, the shared files are still free. Your migration follows `wp06_supplier_debit_notes`.
+- [ ] **Expiry claims (B25, the shared-files part only): Yes**, free after sales returns. The claims migration follows your sales-return migration, so there is one head.
+- Please copy these onto the answer lines, which are on your unmerged branches `wp/08-sales-return-question` and `wp/10-expiry-claims`. The other B25 questions (expiry eligibility, quantity limits, adjustment and cancellation) are not answered yet.
+
+### 2026-12-16, from Abhay: review of WP09-T1 and WP06-B5
+
+- [ ] **WP09-T1: approved** (2026-12-16). Your receipt tests are fine as they are. Please tick it in the tracker; it is your task.
+- [ ] **WP06-B5: not approved yet.** Two fixes in `services/purchase/debit_notes.py`, each with a test:
+  1. A debit note dated before the entry date of a purchase it is set against is accepted (tried: a note dated 2025-05-01). Refuse it, as `preview_return` does.
+  2. A note with full amount 0, discount 0 and no purchase is saved and uses up a number. Refuse a note that does nothing.
+- For information, no change asked: the old program (`FrmSuppDbNote`, `FrmPurcPayment`) kept one amount per note and set all of it off against later payments, in parts if needed. The new note must be set against unpaid purchases when saved, so one received while nothing is owed cannot be recorded. I will ask the shop whether that happens.
 
 ### 2026-12-16, from Abhay: receipt SMS (WP15-B1)
 
