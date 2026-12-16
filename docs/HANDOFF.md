@@ -206,6 +206,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-16, from Abhay: receipt SMS (WP15-B1)
+
+- [ ] New setting `sms_receipts` (off by default); show it on the settings screen when you build it. `save_receipt` then queues the text itself, so nothing needs to call it. No migration.
+
 ### 2026-12-16, from Abhay: supplier payment report (B19)
 
 - [ ] `reports/payments.py` supplies `payment_table`. It reads your `search_payments()` and changes none of your files. No migration. When you add the report screens, call it from there.
