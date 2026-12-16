@@ -420,6 +420,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP16-T1** `Abhay`: PDF tests.
   - Do: read the text back from the PDF (pypdf) and check totals match the database. Visual check by both devs against the legacy receipt copy.
   - Done when: totals match and the client approves the layout.
+  - Status (2026-12-16): the total checks are built (`tests/pdf/test_receipt_totals.py`): bill rows, total and words read back from the PDF match the database for part payments, one page and several pages. Still open: the layout check by both developers and the client's approval.
 
 ### WP17: Data migration from legacy (NFR-DAT-04, section 6.3)
 **Dropped (2026-12-12, agreed by Abhay and Aby; SRS Q9).** The shop starts with an empty database, so WP17-B1, WP17-B2, WP17-B3, WP17-T1 and WP17-F1 are not built.

@@ -208,6 +208,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-16, from Abhay: review of the receipt PDF (WP16-B1)
+
+- Every FR-PDF-02 field is there, and the totals match the database (new tests in `tests/pdf/test_receipt_totals.py`). Your generator is unchanged. **WP16-B1: approved** (2026-12-16). Please tick it in the tracker; it is your task.
+- For information: text outside the Latin alphabet (Malayalam, the rupee sign) prints as black boxes; a reprint shows the customer's current name; the old receipt copy also printed the customer's place, which this one does not.
+
 ### 2026-12-16, from Abhay: your B25 expiry-claim questions answered
 
 Abhay's decisions, after reading the old `FrmClaim`, `FrmClaimAdj`, `FrmClaimCopy` and `FrmGReturnCancel`. The shop has not confirmed them: mark the code `# ASSUMPTION B25`. Please copy them onto B25's answer line, which is on your unmerged branch `wp/10-expiry-claims`.
