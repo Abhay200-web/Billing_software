@@ -193,18 +193,23 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 - Clarification (Aby, 2026-12-15): approved splitting the bill discount and rounding by each line's original saved product value before GST, with the last paid line receiving any remaining paise. Example: Rs 60 and Rs 40 items share a Rs 10 discount as Rs 6 and Rs 4. Bills whose allocation makes a product value negative show a review message until their rule is agreed. Aby also approved a bill-service guard against editing/cancelling a bill with an active return, and selected return-value recording plus stock restoration only; credit-note settlement and actual cash refunds remain separate work. Aby has not yet announced the sales-return migration/model-registration edits in chat, so those shared files remain untouched.
 
 **B21 (2026-12-15). WP08-B1 sales-return migration coordination — please answer Yes or No:** Aby plans to finish sales returns linked to original bills, with saved return records, stock posting and tests, using the refund rules confirmed above. This needs a new migration in `alembic/versions/` and model registration in `pharmacy/db/models/__init__.py`. Are these shared files free from your work so Aby can begin? If Yes, please also name any migration that must precede this one; if No, please say which work Aby must wait for. This question does not itself confirm shared-file availability or replace Aby's required chat announcement.
-- [ ] Answer (Abhay, date): Yes / No —
+- [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, the shared files are free. The sales-return migration must follow `wp06_supplier_debit_notes`, the only head on `develop` now.
 
 **B22 (2026-12-15). WP04-B4 free-offers approval — please answer Yes or No:** Abhay, have you reviewed and approved WP04-B4 (PR #89, `5f51de2`)? The implementation is merged and its CI passed, but your approval has not been confirmed in the records. If Yes, please record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP04-B4 stays unticked until your approval is confirmed.
-- [ ] Answer (Abhay, date): Yes / No —
+- [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, I approve WP04-B4 (PR #89).
 
 **B23 (2026-12-15). WP06-B4 purchase-order approval — please answer Yes or No:** Abhay, have you reviewed and approved WP06-B4 (purchase orders, PR #107)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP06-B4 stays unticked until your approval is confirmed.
-- [ ] Answer (Abhay, date): Yes / No —
+- [x] Answer (Abhay, 2026-12-16): Yes, I approve WP06-B4 (purchase orders, PR #107).
 
 **B24 (2026-12-15). WP07-T1 golden-bill-test approval — please answer Yes or No:** Abhay, have you reviewed and approved WP07-T1 (golden bill tests, PR #83)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. The tests cover all 20 anonymised bills and 39 lines. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP07-T1 stays unticked until your approval is confirmed.
-- [ ] Answer (Abhay, date): Yes / No —
+- [x] Answer (Abhay, 2026-12-16): Yes, I approve WP07-T1 (golden bill tests, PR #83).
 
 ## For Aby
+
+### 2026-12-16, from Abhay: B21 to B24 answered
+
+- [ ] WP04-B4, WP06-B4 and WP07-T1 are approved (B22 to B24). Please tick them in the tracker; they are your tasks.
+- [ ] B21: your sales-return migration must follow `wp06_supplier_debit_notes`, not `wp13_account_transfers` as my 2026-12-15 entry said.
 
 ### 2026-12-15, from Abhay: your follow-ups B19, B20, B21 and B22 answered
 
