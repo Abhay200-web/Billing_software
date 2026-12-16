@@ -208,6 +208,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-16, from Abhay: questions for the shop in one list
+
+- [ ] `docs/SHOP_QUESTIONS.md` collects the open shop and accountant questions. Please add any of yours that are missing.
+
 ### 2026-12-16, from Abhay: review of the receipt PDF (WP16-B1)
 
 - Every FR-PDF-02 field is there, and the totals match the database (new tests in `tests/pdf/test_receipt_totals.py`). Your generator is unchanged. **WP16-B1: approved** (2026-12-16). Please tick it in the tracker; it is your task.
