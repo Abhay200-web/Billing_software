@@ -281,6 +281,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP10-B1** `Aby`: Expiry claims.
   - Do: claim entry, adjustment, cancel, copy. Claim numbers from the claim counter (FR-CLM-01).
   - Done when: each claim has a unique number and cancel is tested.
+  - Progress (2026-12-16): `wp/10-expiry-claims` adds the claim-value calculator and 21 tests following Aby's partial B25 answers: saved purchase rate times quantity without GST, recalculated when quantity/rate changes. Claims do not change stock. Expiry/quantity eligibility and adjustment/cancellation details remain open, and the migration/model-registration chat announcement is pending. Save/adjust/cancel/copy services and their models/migration remain unbuilt; checkbox stays open.
+  - Validation (2026-12-16): all 1195 tests passed, plus lint, formatting and diff checks. CI/review remain pending.
 - [ ] **WP10-B2** `Aby`: Expiry return to company and damage entry.
   - Do: expiry return and its cancel (FR-CLM-02). Damage entry (FR-RET-06).
   - Done when: stock is reduced and the cancel restores it.

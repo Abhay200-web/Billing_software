@@ -204,6 +204,15 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **B24 (2026-12-15). WP07-T1 golden-bill-test approval — please answer Yes or No:** Abhay, have you reviewed and approved WP07-T1 (golden bill tests, PR #83)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. The tests cover all 20 anonymised bills and 39 lines. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP07-T1 stays unticked until your approval is confirmed.
 - [x] Answer (Abhay, 2026-12-16): Yes, I approve WP07-T1 (golden bill tests, PR #83).
 
+**B25 (2026-12-16). WP10-B1 expiry-claim rules and migration coordination:** Aby is preparing claim entry, adjustment, cancellation and copy data (FR-CLM-01). The requirements and legacy schema identify the functions and fields, but do not specify the following rules. Please confirm them before implementation; the options below are proposals, not approved rules.
+- Does claim entry only record the request, leaving stock removal to WP10-B2, or does the claim itself change stock?
+- Does adjustment mark selected claim lines as resolved, record credit money, or edit the original quantities/prices? What happens if an adjusted claim is cancelled?
+- Is the claim value saved purchase rate times quantity without GST, a user-entered claim rate, or quantities/reference prices only? Confirm any tax/discount rules if totals are required.
+- Must a batch already be expired on the claim date, and must quantities be positive whole numbers limited to stock not covered by other active claims? Do adjusted lines still count against that limit?
+- New models belong in `pharmacy/db/models/claims.py`; registration and a new migration need shared-file coordination. Are the shared files free, and what migration head should the claim migration follow? Aby's chat announcement has not been confirmed for WP10-B1.
+- [ ] Answer (Abhay/Aby, date):
+- Partial answer (Aby, 2026-12-16): claim entry records the request without changing stock; stock removal stays in WP10-B2. Adjustment edits the claim quantities or prices. Initial value is saved purchase rate times quantity, without GST (5 boxes at Rs 100 gives Rs 500). Aby has not yet told Abhay about the WP10-B1 migration/model-registration edits. Expiry eligibility, quantity limits/other active claims and adjustment/cancellation details remain to be confirmed; this is not a complete answer or shared-file clearance.
+
 ## For Aby
 
 ### 2026-12-16, from Abhay: receipt SMS (WP15-B1)
@@ -587,6 +596,13 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-16, from Aby: WP10-B1 claim-value calculation
+
+- B25 has partial answers from Aby above. Added `services/claims/calculator.py`: `calculate_claim` takes `ClaimLineInput(quantity, rate)` and returns exact line totals plus the claim total, with no GST. Initially the caller supplies the saved purchase rate; adjusting quantities/rates recalculates from the new inputs.
+- The arithmetic accepts exact numeric quantities without deciding the still-open entry/eligibility policy. It rejects inexact money, floats, invalid numbers and amounts beyond Numeric(12, 2). All 21 focused cases pass.
+- Persistence, numbering integration, copy data, adjustment/cancellation services, stock eligibility and the screen remain unbuilt. No shared model-registration file or migration was edited because the chat announcement is still pending. WP10-B1 stays unticked.
+- Validation: all 1195 full-suite tests passed, including the 21 new calculator cases; ruff lint/format and diff checks passed. The existing expression-index reflection warning remains.
 
 ### 2026-12-15, from Aby: WP08-B1 whole-bill refund calculator
 
