@@ -614,6 +614,13 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-16, from Aby: WP06-B5 debit-note review fixes
+
+- Applied both checks requested in your 2026-12-16 review on `wp/06-debit-note-review-fixes`. `save_debit_note` refuses dates before any selected purchase's entry date and a zero full amount before reserving a note number. Positive-value notes with zero discount retain their existing behaviour.
+- Six regression cases cover the reported 2025-05-01 date, the day before purchase entry, same-day/later acceptance, a split allocation containing a later purchase, and a zero-value note with no purchase. Rejections preserve balances, note/line tables, numbering and activity logs. The new tests reproduced both bugs before the service fix. All 43 debit-note tests pass.
+- Please review these corrections. WP06-B5 remains unticked pending CI/review. The accountant's B20 confirmation remains pending.
+- Validation: all 1186 full-suite tests passed. Ruff lint, formatting and diff checks passed. The existing purchase migration expression-index reflection warning remains.
+
 ### 2026-12-16, from Aby: WP16-B1 receipt PDF generator
 
 - `pharmacy/pdf/receipt.py` supplies `build_receipt_pdf(session, receipt_id, user, *, printed_at=None, footer="") -> bytes` for both download and printing. Pass the current user; print time defaults to shop-local `local_now()`. Optional footer wording comes from the caller; no setting or business wording was invented.
