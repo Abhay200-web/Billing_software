@@ -604,6 +604,13 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-16, from Aby: WP16-B1 receipt PDF generator
+
+- `pharmacy/pdf/receipt.py` supplies `build_receipt_pdf(session, receipt_id, user, *, printed_at=None, footer="") -> bytes` for both download and printing. Pass the current user; print time defaults to shop-local `local_now()`. Optional footer wording comes from the caller; no setting or business wording was invented.
+- Reads saved receipt/bill allocations and current shop/customer details without changing balances, committing, or writing files. A4 pages include financial-year references, cash/cheque/DD details, exact saved amounts, `rupees_in_words`, printed-by/time and a page footer. Cancelled receipts retain allocations and print CANCELLED on every page.
+- Six focused tests are in `tests/pdf/test_receipt.py`. Single-page and four-page samples were rendered and visually inspected using the existing PySide6 PDF renderer; no packages or shared database files changed. Please review the generator and arrange the separate WP16-T1/client layout check. WP16-B1 remains unticked pending CI/review; the screen/download action stays in WP16-F1.
+- Validation: all 1180 tests passed, with ruff lint/format and diff checks passing. The purchase migration test emits its existing SQLAlchemy expression-index reflection warning. Delivery branch: `aby/develop`, requested by Aby.
+
 ### 2026-12-15, from Aby: WP08-B1 whole-bill refund calculator
 
 - `services/returns/sales_calculator.py` provides `SoldLine`, `ReturnQuantity`, `ReturnHistory` and `calculate_return`, building on `calculate_refund`. It uses original saved line values supplied by the caller. An entire product or batch line alone does not qualify for GST when other bill lines remain. Every original paid/free quantity must come back together, with no earlier active return, for GST to be included.

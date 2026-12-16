@@ -411,6 +411,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP16-B1** `Aby`: Receipt PDF generator.
   - Do: `pharmacy/pdf/receipt.py` with ReportLab: `build_receipt_pdf(receipt_id) -> bytes`. Contents as in FR-PDF-02. The same function is used for printing (FR-PDF-04).
   - Done when: the PDF for one receipt shows every field in FR-PDF-02.
+  - Progress (2026-12-16): `aby/develop` adds `build_receipt_pdf(session, receipt_id, user, *, printed_at=None, footer="") -> bytes`. A4 output reads saved receipt allocations and shop settings, with cash/cheque/DD details, financial-year references, amount in words, printed-by/time and page footers. Cancelled copies are marked on every page. Six focused tests cover required fields, exact amounts, no database writes, missing receipts and multiple pages. First-draft layout was rendered and inspected; client layout approval, CI and Abhay's review remain pending. The download button stays in WP16-F1.
+  - Validation (2026-12-16): all 1180 tests passed; ruff lint, formatting and diff checks passed. One existing SQLAlchemy expression-index reflection warning remains in the purchase migration test.
 - [x] **WP16-B2** `Aby`: Amount in words.
   - Do: port `RUPEES.bas` to `pharmacy/common/rupees.py`: `rupees_in_words(amount: Decimal) -> str` (amount in rupees, D15), Indian numbering (lakh, crore), paise part included. At least 10 golden tests (0, 1, 100, 1,000, 1,00,000, 1,00,00,000, paise cases).
   - Done when: all golden cases pass.
