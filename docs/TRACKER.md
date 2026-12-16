@@ -264,7 +264,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP09-B3** `Abhay`: Outstanding, aging, customer ledger.
   - Do: outstanding list, aging buckets 35, 60, 90, 90+ (FR-REC-02), customer ledger (FR-REC-03), receipt ledger and payment report.
   - Done when: aging totals equal the outstanding total.
-  - Status (2026-12-13): outstanding, aging, customer ledger and receipt ledger built and tested. Not built: the report of payments to suppliers, which needs WP06-B5. The ledger does not yet have credit and debit notes (WP08) or opening balances.
+  - Status (2026-12-13): outstanding, aging, customer ledger and receipt ledger built and tested. The ledger does not yet have credit and debit notes (WP08) or opening balances.
+  - Status (2026-12-16): the report of payments to suppliers is built and tested in `reports/payments.py`. Still open: credit and debit notes and opening balances in the customer ledger.
 - [x] **WP09-B4** `Abhay`: Release list and credit-limit warning.
   - Do: release list (FR-REC-04). Credit-limit warning at billing (decision Q5; default is warn only).
   - Done when: the default behaviour is tested.
@@ -390,6 +391,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: SMS queue with retry. pyserial adapter for the GSM modem, or an SMS API adapter (choose after decision D9). Receipt SMS (FR-INT-01).
   - Done when: a queued SMS is sent through a fake adapter in tests.
   - Status (2026-12-12): the waiting list and retry are built and tested with a fake sender. Not built: the real adapter (D9, not chosen) and the receipt SMS (needs receipts, WP09-B1).
+  - Status (2026-12-16): the receipt SMS is built and tested: queued by `save_receipt` when the `sms_receipts` setting is on (off by default), removed by `cancel_receipt` if unsent. The wording was agreed by Abhay; the old program's wording is not in its screens. Still open: the real adapter (D9).
 - [x] **WP15-B2** `Abhay`: Email.
   - Do: `smtplib` sender with SMTP settings from Settings (FR-INT-02). Used for report and receipt PDFs.
   - Done when: a test email goes through a local test SMTP server.
@@ -409,6 +411,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP16-B1** `Aby`: Receipt PDF generator.
   - Do: `pharmacy/pdf/receipt.py` with ReportLab: `build_receipt_pdf(receipt_id) -> bytes`. Contents as in FR-PDF-02. The same function is used for printing (FR-PDF-04).
   - Done when: the PDF for one receipt shows every field in FR-PDF-02.
+  - Progress (2026-12-16): `aby/develop` adds `build_receipt_pdf(session, receipt_id, user, *, printed_at=None, footer="") -> bytes`. A4 output reads saved receipt allocations and shop settings, with cash/cheque/DD details, financial-year references, amount in words, printed-by/time and page footers. Cancelled copies are marked on every page. Six focused tests cover required fields, exact amounts, no database writes, missing receipts and multiple pages. First-draft layout was rendered and inspected; client layout approval, CI and Abhay's review remain pending. The download button stays in WP16-F1.
+  - Validation (2026-12-16): all 1180 tests passed; ruff lint, formatting and diff checks passed. One existing SQLAlchemy expression-index reflection warning remains in the purchase migration test.
 - [x] **WP16-B2** `Aby`: Amount in words.
   - Do: port `RUPEES.bas` to `pharmacy/common/rupees.py`: `rupees_in_words(amount: Decimal) -> str` (amount in rupees, D15), Indian numbering (lakh, crore), paise part included. At least 10 golden tests (0, 1, 100, 1,000, 1,00,000, 1,00,00,000, paise cases).
   - Done when: all golden cases pass.

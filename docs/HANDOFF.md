@@ -193,18 +193,57 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 - Clarification (Aby, 2026-12-15): approved splitting the bill discount and rounding by each line's original saved product value before GST, with the last paid line receiving any remaining paise. Example: Rs 60 and Rs 40 items share a Rs 10 discount as Rs 6 and Rs 4. Bills whose allocation makes a product value negative show a review message until their rule is agreed. Aby also approved a bill-service guard against editing/cancelling a bill with an active return, and selected return-value recording plus stock restoration only; credit-note settlement and actual cash refunds remain separate work. Aby has not yet announced the sales-return migration/model-registration edits in chat, so those shared files remain untouched.
 
 **B21 (2026-12-15). WP08-B1 sales-return migration coordination — please answer Yes or No:** Aby plans to finish sales returns linked to original bills, with saved return records, stock posting and tests, using the refund rules confirmed above. This needs a new migration in `alembic/versions/` and model registration in `pharmacy/db/models/__init__.py`. Are these shared files free from your work so Aby can begin? If Yes, please also name any migration that must precede this one; if No, please say which work Aby must wait for. This question does not itself confirm shared-file availability or replace Aby's required chat announcement.
-- [ ] Answer (Abhay, date): Yes / No —
+- [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, the shared files are free. The sales-return migration must follow `wp06_supplier_debit_notes`, the only head on `develop` now.
+- Follow-up from Aby (2026-12-16): Thank you for confirming the files are free. The calculator is finished, and Aby is ready to implement saving sales returns and restoring stock. Aby will write the new migration after `wp06_supplier_debit_notes` and update model registration; this is not a request for you to write the migration. Are the shared files still free, with no new overlapping work? Please answer **Yes or No**; if No, name the work to wait for. This records the coordination request in Markdown and does not claim a separate chat announcement has been delivered.
+- [ ] Follow-up answer (Abhay, date): Yes / No —
 
 **B22 (2026-12-15). WP04-B4 free-offers approval — please answer Yes or No:** Abhay, have you reviewed and approved WP04-B4 (PR #89, `5f51de2`)? The implementation is merged and its CI passed, but your approval has not been confirmed in the records. If Yes, please record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP04-B4 stays unticked until your approval is confirmed.
-- [ ] Answer (Abhay, date): Yes / No —
+- [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, I approve WP04-B4 (PR #89).
 
 **B23 (2026-12-15). WP06-B4 purchase-order approval — please answer Yes or No:** Abhay, have you reviewed and approved WP06-B4 (purchase orders, PR #107)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP06-B4 stays unticked until your approval is confirmed.
-- [ ] Answer (Abhay, date): Yes / No —
+- [x] Answer (Abhay, 2026-12-16): Yes, I approve WP06-B4 (purchase orders, PR #107).
 
 **B24 (2026-12-15). WP07-T1 golden-bill-test approval — please answer Yes or No:** Abhay, have you reviewed and approved WP07-T1 (golden bill tests, PR #83)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. The tests cover all 20 anonymised bills and 39 lines. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP07-T1 stays unticked until your approval is confirmed.
-- [ ] Answer (Abhay, date): Yes / No —
+- [x] Answer (Abhay, 2026-12-16): Yes, I approve WP07-T1 (golden bill tests, PR #83).
 
 ## For Aby
+
+### 2026-12-16, from Abhay: your B25 expiry-claim questions answered
+
+Abhay's decisions, after reading the old `FrmClaim`, `FrmClaimAdj`, `FrmClaimCopy` and `FrmGReturnCancel`. The shop has not confirmed them: mark the code `# ASSUMPTION B25`. Please copy them onto B25's answer line, which is on your unmerged branch `wp/10-expiry-claims`.
+
+- [ ] **Expiry:** allow any batch; it need not be expired. The old program had no check.
+- [ ] **Quantity:** whole numbers above 0. Warn, but do not block, if it is more than the batch stock. Other claims do not count.
+- [ ] **Adjustment (this corrects your partial answer):** the old program does not edit quantities or prices here. It marks whole claim lines as adjusted, and they can be unmarked. Build it that way. Quantities and prices change by editing the claim.
+- [ ] **Edit:** refuse while any line is marked adjusted (the old program re-wrote the claim and lost the marks).
+- [ ] **Cancel:** keep the claim, marked cancelled (the old program deleted it). Refuse while any line is marked adjusted.
+
+### 2026-12-16, from Abhay: shared files for sales returns and expiry claims
+
+- [ ] **Sales returns (your B21 follow-up): Yes**, the shared files are still free. Your migration follows `wp06_supplier_debit_notes`.
+- [ ] **Expiry claims (B25, the shared-files part only): Yes**, free after sales returns. The claims migration follows your sales-return migration, so there is one head.
+- Please copy these onto the answer lines, which are on your unmerged branches `wp/08-sales-return-question` and `wp/10-expiry-claims`. The other B25 questions (expiry eligibility, quantity limits, adjustment and cancellation) are not answered yet.
+
+### 2026-12-16, from Abhay: review of WP09-T1 and WP06-B5
+
+- [ ] **WP09-T1: approved** (2026-12-16). Your receipt tests are fine as they are. Please tick it in the tracker; it is your task.
+- [ ] **WP06-B5: not approved yet.** Two fixes in `services/purchase/debit_notes.py`, each with a test:
+  1. A debit note dated before the entry date of a purchase it is set against is accepted (tried: a note dated 2025-05-01). Refuse it, as `preview_return` does.
+  2. A note with full amount 0, discount 0 and no purchase is saved and uses up a number. Refuse a note that does nothing.
+- For information, no change asked: the old program (`FrmSuppDbNote`, `FrmPurcPayment`) kept one amount per note and set all of it off against later payments, in parts if needed. The new note must be set against unpaid purchases when saved, so one received while nothing is owed cannot be recorded. I will ask the shop whether that happens.
+
+### 2026-12-16, from Abhay: receipt SMS (WP15-B1)
+
+- [ ] New setting `sms_receipts` (off by default); show it on the settings screen when you build it. `save_receipt` then queues the text itself, so nothing needs to call it. No migration.
+
+### 2026-12-16, from Abhay: supplier payment report (B19)
+
+- [ ] `reports/payments.py` supplies `payment_table`. It reads your `search_payments()` and changes none of your files. No migration. When you add the report screens, call it from there.
+
+### 2026-12-16, from Abhay: B21 to B24 answered
+
+- [ ] WP04-B4, WP06-B4 and WP07-T1 are approved (B22 to B24). Please tick them in the tracker; they are your tasks.
+- [ ] B21: your sales-return migration must follow `wp06_supplier_debit_notes`, not `wp13_account_transfers` as my 2026-12-15 entry said.
 
 ### 2026-12-15, from Abhay: your follow-ups B19, B20, B21 and B22 answered
 
@@ -574,6 +613,13 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-16, from Aby: WP16-B1 receipt PDF generator
+
+- `pharmacy/pdf/receipt.py` supplies `build_receipt_pdf(session, receipt_id, user, *, printed_at=None, footer="") -> bytes` for both download and printing. Pass the current user; print time defaults to shop-local `local_now()`. Optional footer wording comes from the caller; no setting or business wording was invented.
+- Reads saved receipt/bill allocations and current shop/customer details without changing balances, committing, or writing files. A4 pages include financial-year references, cash/cheque/DD details, exact saved amounts, `rupees_in_words`, printed-by/time and a page footer. Cancelled receipts retain allocations and print CANCELLED on every page.
+- Six focused tests are in `tests/pdf/test_receipt.py`. Single-page and four-page samples were rendered and visually inspected using the existing PySide6 PDF renderer; no packages or shared database files changed. Please review the generator and arrange the separate WP16-T1/client layout check. WP16-B1 remains unticked pending CI/review; the screen/download action stays in WP16-F1.
+- Validation: all 1180 tests passed, with ruff lint/format and diff checks passing. The purchase migration test emits its existing SQLAlchemy expression-index reflection warning. Delivery branch: `aby/develop`, requested by Aby.
 
 ### 2026-12-15, from Aby: WP08-B1 whole-bill refund calculator
 

@@ -37,9 +37,37 @@ def queue_sms(session: Session, user: User, phone: str, text: str) -> SmsMessage
     if not text:
         raise InvalidInput("Enter the message.")
     with unit_of_work(session):
-        message = SmsMessage(phone=number, text=text)
-        session.add(message)
-        activity.log(session, user, SCREEN_SMS, "Queue SMS", number)
+        message = _add(session, user, number, text)
+    return message
+
+
+def add_message_if_mobile(session: Session, user: User, phone: str, text: str) -> None:
+    """Queue a document's message inside the document's own unit of work.
+
+    A missing or unusable number queues nothing: it must not stop the document.
+    """
+    try:
+        number = _mobile_number(phone)
+    except InvalidInput:
+        return
+    _add(session, user, number, text)
+
+
+def drop_waiting(session: Session, user: User, text_start: str) -> None:
+    """Inside a unit of work, remove unsent messages that start with this."""
+    query = select(SmsMessage).where(
+        SmsMessage.status == WAITING,
+        SmsMessage.text.startswith(text_start, autoescape=True),
+    )
+    for message in session.scalars(query):
+        session.delete(message)
+        activity.log(session, user, SCREEN_SMS, "Remove SMS", message.phone)
+
+
+def _add(session: Session, user: User, number: str, text: str) -> SmsMessage:
+    message = SmsMessage(phone=number, text=text)
+    session.add(message)
+    activity.log(session, user, SCREEN_SMS, "Queue SMS", number)
     return message
 
 
