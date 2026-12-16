@@ -195,7 +195,7 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **B21 (2026-12-15). WP08-B1 sales-return migration coordination — please answer Yes or No:** Aby plans to finish sales returns linked to original bills, with saved return records, stock posting and tests, using the refund rules confirmed above. This needs a new migration in `alembic/versions/` and model registration in `pharmacy/db/models/__init__.py`. Are these shared files free from your work so Aby can begin? If Yes, please also name any migration that must precede this one; if No, please say which work Aby must wait for. This question does not itself confirm shared-file availability or replace Aby's required chat announcement.
 - [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, the shared files are free. The sales-return migration must follow `wp06_supplier_debit_notes`, the only head on `develop` now.
 - Follow-up from Aby (2026-12-16): Thank you for confirming the files are free. The calculator is finished, and Aby is ready to implement saving sales returns and restoring stock. Aby will write the new migration after `wp06_supplier_debit_notes` and update model registration; this is not a request for you to write the migration. Are the shared files still free, with no new overlapping work? Please answer **Yes or No**; if No, name the work to wait for. This records the coordination request in Markdown and does not claim a separate chat announcement has been delivered.
-- [ ] Follow-up answer (Abhay, date): Yes / No —
+- [x] Follow-up answer (Abhay, 2026-12-16, copied from his dated For Aby entry): Yes, the shared files are still free. The sales-return migration follows `wp06_supplier_debit_notes`.
 
 **B22 (2026-12-15). WP04-B4 free-offers approval — please answer Yes or No:** Abhay, have you reviewed and approved WP04-B4 (PR #89, `5f51de2`)? The implementation is merged and its CI passed, but your approval has not been confirmed in the records. If Yes, please record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP04-B4 stays unticked until your approval is confirmed.
 - [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, I approve WP04-B4 (PR #89).
@@ -618,6 +618,15 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-16, from Aby: WP08-B1 saved sales returns
+
+- `wp/08-sales-return-entry` adds `SalesReturn`/`SalesReturnLine` in `db/models/sales.py`, model registration and migration `wp08_sales_returns` after `wp06_supplier_debit_notes`. Your B21 follow-up clearance is recorded on its answer line. Aby confirmed in chat that he informed you before the shared-file edits. Expiry claims must build their migration after `wp08_sales_returns` once this branch is merged.
+- `services/returns/sales_returns.py` supplies `ReturnRequest(bill_id, return_date, items)` with calculator `ReturnQuantity` items, plus `preview_return`, `save_return`, `cancel_return`, `return_for_id` and `search_returns`. Saving/cancelling owns its unit of work, stock posting and activity log. `CounterName.RETURN` numbers restart by financial year and cancelled numbers stay issued. A bill-row lock serializes remaining-quantity checks, cancellation and bill edit/cancel. Billing refuses edits/cancellation while an active return exists.
+- Saved header `product_value`, `cgst`, `sgst`, `net` and `full_bill` follow the confirmed whole-bill GST policy. Lines preserve original bill batch/expiry/MRP/rate/HSN/tax-rate snapshots, with `product_id` and `batch_id` foreign keys. Cancelled history survives bill-line replacement through a nullable source-line link, as for purchase returns. Read saved amounts when printing/reporting. Products follow transfers through `product_id`. Default search excludes cancelled returns.
+- Returns are now available for your WP11 sales reports, tax registers, Viva and accounts integration. Use active `SalesReturn` rows and their saved lines, with financial-year references. Receipt balances are unchanged by this work. Credit-note settlement, cash refunds and the UI retain their agreed separate scope.
+- There are 32 integration cases in `tests/core/returns/test_sales_returns.py`, including concurrent over-return prevention, stale cancellation, multi-batch cancellation rollback, historical snapshots and partially paid credit bills. CI and your review remain pending, so WP08-B1 stays unticked.
+- Validation: all 1212 full-suite tests passed, including 207 focused return/billing/migration checks. Ruff lint, formatting and diff checks passed. The migration guards confirm one head, matching models and upgrade/downgrade. The existing purchase migration expression-index reflection warning remains.
 
 ### 2026-12-16, from Aby: WP16-B1 receipt PDF generator
 
