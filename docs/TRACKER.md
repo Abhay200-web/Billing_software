@@ -283,6 +283,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP10-B1** `Aby`: Expiry claims.
   - Do: claim entry, adjustment, cancel, copy. Claim numbers from the claim counter (FR-CLM-01).
   - Done when: each claim has a unique number and cancel is tested.
+  - Implementation (2026-12-16): `wp/10-expiry-claim-entry` adds models/registration, migration `wp10_expiry_claims` after `wp08_sales_returns`, and preview/save/edit/mark-unmark/cancel/search/copy APIs. Reuses the existing calculator and implements Abhay's B25 answers with assumption comments. Claims record value at saved purchase rate without GST, issue separate yearly numbers, preserve stock, warn above stock without blocking and ignore other claims. Adjusted lines block edit/cancel until unmarked. All writes and activity logs are atomic; cancelled records/numbers and historical batch/price snapshots are retained. The sales-return dependency is merged through PR #162. All 65 focused claim/migration checks pass, including 21 calculator and 39 workflow cases. CI, Abhay's review and shop confirmation remain pending, so the checkbox stays open.
+  - Validation (2026-12-16): all 1275 full-suite tests passed. Ruff lint, formatting and diff checks passed. Migration guards confirm one head, matching models and upgrade/downgrade. The existing purchase migration expression-index reflection warning remains.
 - [ ] **WP10-B2** `Aby`: Expiry return to company and damage entry.
   - Do: expiry return and its cancel (FR-CLM-02). Damage entry (FR-RET-06).
   - Done when: stock is reduced and the cancel restores it.

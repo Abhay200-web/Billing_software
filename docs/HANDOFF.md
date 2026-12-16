@@ -206,6 +206,11 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **B24 (2026-12-15). WP07-T1 golden-bill-test approval — please answer Yes or No:** Abhay, have you reviewed and approved WP07-T1 (golden bill tests, PR #83)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. The tests cover all 20 anonymised bills and 39 lines. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP07-T1 stays unticked until your approval is confirmed.
 - [x] Answer (Abhay, 2026-12-16): Yes, I approve WP07-T1 (golden bill tests, PR #83).
 
+**B25 (2026-12-16). WP10-B1 expiry-claim rules and migration coordination:** Aby requested the stock effect, valuation, expiry eligibility, quantity limits, adjustment behaviour and shared-file order before implementing claim entry, editing, adjustment, cancellation and copy data (FR-CLM-01).
+- Earlier partial answer (Aby, 2026-12-16, recorded on `wp/10-expiry-claims`): claim entry records the request without changing stock; stock removal stays in WP10-B2. Initial value is the saved purchase rate times quantity without GST. The earlier proposal to adjust quantities/prices through adjustment is superseded by Abhay's answer below.
+- [x] Answer (Abhay, 2026-12-16, copied from his dated For Aby entries): allow any batch, whether expired or not. Quantities are positive whole numbers. Warn above batch stock without blocking, and ignore other claims. Adjustment marks or unmarks whole lines. Editing changes quantities/prices and is refused while any line is adjusted. Cancellation retains a marked-cancelled claim and is refused while any line is adjusted. Shared files are free after sales returns, and the claims migration follows the sales-return migration. These are Abhay's decisions, pending shop confirmation, so use `# ASSUMPTION B25`.
+- Implementation coordination (Aby, 2026-12-16): after asking to check Abhay's written answer, Aby explicitly authorized proceeding with the code if it was answered. Implementation proceeds on the recorded B25 clearance under that instruction. A separate chat announcement is not claimed by this record.
+
 ## For Aby
 
 ### 2026-12-16, from Abhay: questions for the shop in one list
@@ -622,6 +627,15 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-16, from Aby: WP10-B1 expiry claims
+
+- `wp/10-expiry-claim-entry` builds on the completed sales-return work and latest fetched `develop`. It adds `ExpiryClaim`/`ExpiryClaimLine` in `db/models/claims.py`, registration and migration `wp10_expiry_claims` after `wp08_sales_returns`. The sales-return dependency is merged into `develop` through PR #162. Your B25 answer is copied into Questions and answers above, with the stock/value choices attributed to Aby and your corrected adjustment rules attributed to you.
+- `services/claims/claims.py` supplies `ClaimRequest`/`ClaimItem`, `preview_claim`, `save_claim`, `request_for_claim`, `preview_edit`, `edit_claim`, `set_adjusted`, `cancel_claim`, `claim_for_id`, `search_claims` and `claim_print_data`. Preview returns amounts plus stock warnings. Callers show the warnings and may proceed with save. New lines start at the saved batch purchase rate without GST. Editing supports quantity/rate changes while preserving original batch/expiry/MRP snapshots for lines reconstructed by `request_for_claim`.
+- B25 is marked as an assumption in code. Any batch is eligible. Quantities must be positive whole numbers. Stock warnings compare the selected quantities per batch with current stock and ignore other claims. Claim operations preserve stock. `set_adjusted` changes only whole-line flags, atomically. Adjusted lines block edit/cancel until unmarked. Cancellation retains the record and issued number. `CounterName.CLAIM` numbers restart by financial year. Every write uses the shared unit of work and activity log.
+- Editing retains claim date, company and issued number while changing its lines. `claim_print_data` reads saved batch/price/name/packing snapshots and current product codes, so old claims follow product transfers. Header/line tables retain company/product/batch foreign keys, and lines store neither product code nor company. The copy includes cancellation and adjustment flags.
+- The existing calculator and its 21 tests from `wp/10-expiry-claims` are reused. There are 39 workflow cases covering quantities, warnings, stock preservation, adjustment, editing, cancellation, historical snapshots, product transfers, stale sessions, concurrent numbers and rollback. All 65 focused claim/migration checks pass. CI, your review and shop confirmation remain pending. WP10-B1 stays unticked.
+- Validation: all 1275 full-suite tests passed, with ruff lint, formatting and diff checks passing. Migration guards confirm one head, matching models and upgrade/downgrade. The existing purchase migration expression-index reflection warning remains.
 
 ### 2026-12-16, from Aby: WP08-B1 saved sales returns
 
