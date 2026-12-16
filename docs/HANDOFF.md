@@ -208,6 +208,16 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-16, from Abhay: your B25 expiry-claim questions answered
+
+Abhay's decisions, after reading the old `FrmClaim`, `FrmClaimAdj`, `FrmClaimCopy` and `FrmGReturnCancel`. The shop has not confirmed them: mark the code `# ASSUMPTION B25`. Please copy them onto B25's answer line, which is on your unmerged branch `wp/10-expiry-claims`.
+
+- [ ] **Expiry:** allow any batch; it need not be expired. The old program had no check.
+- [ ] **Quantity:** whole numbers above 0. Warn, but do not block, if it is more than the batch stock. Other claims do not count.
+- [ ] **Adjustment (this corrects your partial answer):** the old program does not edit quantities or prices here. It marks whole claim lines as adjusted, and they can be unmarked. Build it that way. Quantities and prices change by editing the claim.
+- [ ] **Edit:** refuse while any line is marked adjusted (the old program re-wrote the claim and lost the marks).
+- [ ] **Cancel:** keep the claim, marked cancelled (the old program deleted it). Refuse while any line is marked adjusted.
+
 ### 2026-12-16, from Abhay: shared files for sales returns and expiry claims
 
 - [ ] **Sales returns (your B21 follow-up): Yes**, the shared files are still free. Your migration follows `wp06_supplier_debit_notes`.
