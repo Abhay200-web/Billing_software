@@ -206,6 +206,14 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-16, from Abhay: review of WP09-T1 and WP06-B5
+
+- [ ] **WP09-T1: approved** (2026-12-16). Your receipt tests are fine as they are. Please tick it in the tracker; it is your task.
+- [ ] **WP06-B5: not approved yet.** Two fixes in `services/purchase/debit_notes.py`, each with a test:
+  1. A debit note dated before the entry date of a purchase it is set against is accepted (tried: a note dated 2025-05-01). Refuse it, as `preview_return` does.
+  2. A note with full amount 0, discount 0 and no purchase is saved and uses up a number. Refuse a note that does nothing.
+- For information, no change asked: the old program (`FrmSuppDbNote`, `FrmPurcPayment`) kept one amount per note and set all of it off against later payments, in parts if needed. The new note must be set against unpaid purchases when saved, so one received while nothing is owed cannot be recorded. I will ask the shop whether that happens.
+
 ### 2026-12-16, from Abhay: receipt SMS (WP15-B1)
 
 - [ ] New setting `sms_receipts` (off by default); show it on the settings screen when you build it. `save_receipt` then queues the text itself, so nothing needs to call it. No migration.
