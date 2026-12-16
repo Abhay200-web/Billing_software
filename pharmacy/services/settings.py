@@ -58,7 +58,11 @@ _INT_DEFAULTS = {
     # The supplier company whose daily file goes to Viva (WP13-B5). 0: none.
     "viva_company_id": 0,
 }
-_BOOL_DEFAULTS = {"cess_flag": False}
+_BOOL_DEFAULTS = {
+    "cess_flag": False,
+    # Text the customer when a receipt is saved (FR-INT-01).
+    "sms_receipts": False,
+}
 _PATH_KEYS = {
     "data_folder",
     "backup_folder",

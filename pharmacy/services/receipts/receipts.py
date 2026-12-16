@@ -2,8 +2,11 @@
 
 A receipt pays the customer's unpaid credit bills, oldest first (Q15). It can
 never be more than the customer owes. A cheque or DD counts as paid when it is
-entered. One receipt or cancel is one unit of work: the receipt, the bills and
-the log are saved together, or nothing is.
+entered. One receipt or cancel is one unit of work: the receipt, the bills, the
+log and any SMS are saved together, or nothing is.
+
+With the `sms_receipts` setting on, saving queues a text to the customer's
+phone (FR-INT-01) and cancelling removes it if it has not been sent.
 
 Not built here: opening (old unpaid) bills, a link to the bank list, discount
 at payment (Q22) and credit note adjustment (WP08).
@@ -24,9 +27,11 @@ from pharmacy.db.models.masters import Customer, Salesman
 from pharmacy.db.models.receipts import Receipt, ReceiptBill
 from pharmacy.db.models.security import User
 from pharmacy.db.unit_of_work import unit_of_work
+from pharmacy.services.integrations import sms
 from pharmacy.services.masters._common import clean_text, get_or_not_found
 from pharmacy.services.numbering import CounterName, financial_year, next_number
 from pharmacy.services.security import activity
+from pharmacy.services.settings import get_bool
 
 SCREEN_RECEIPTS = "receipts"
 _ZERO = Decimal("0.00")
@@ -107,9 +112,15 @@ def save_receipt(session: Session, user: User, request: ReceiptRequest) -> Recei
         # Reserving the number first locks the database, so two receipts cannot
         # pay the same money on a bill.
         receipt.number = next_number(session, CounterName.RECEIPT, receipt.receipt_date)
+        owed = amount_owed(session, receipt.customer.id)
         _pay_bills(session, receipt)
         session.add(receipt)
         _log(session, user, "Save receipt", receipt)
+        if get_bool(session, "sms_receipts"):
+            text = (
+                f"{_sms_start(receipt)} Balance Rs {owed - receipt.amount}. Thank you."
+            )
+            sms.add_message_if_mobile(session, user, receipt.customer.phone, text)
     return receipt
 
 
@@ -125,6 +136,7 @@ def cancel_receipt(session: Session, user: User, receipt_id: int) -> Receipt:
             bill.is_settled = bill.amount_received >= bill.net
         receipt.is_cancelled = True
         _log(session, user, "Cancel receipt", receipt)
+        sms.drop_waiting(session, user, _sms_start(receipt))
     return receipt
 
 
@@ -212,6 +224,14 @@ def _pay_bills(session: Session, receipt: Receipt) -> None:
         left -= paid
         if not left:
             break
+
+
+def _sms_start(receipt: Receipt) -> str:
+    """The part of the message that names the receipt."""
+    return (
+        f"Received Rs {receipt.amount}, receipt {receipt.number} "
+        f"dated {receipt.receipt_date:%d-%m-%Y}."
+    )
 
 
 def _log(session: Session, user: User, action: str, receipt: Receipt) -> None:
