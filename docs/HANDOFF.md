@@ -211,6 +211,29 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 - [x] Answer (Abhay, 2026-12-16, copied from his dated For Aby entries): allow any batch, whether expired or not. Quantities are positive whole numbers. Warn above batch stock without blocking, and ignore other claims. Adjustment marks or unmarks whole lines. Editing changes quantities/prices and is refused while any line is adjusted. Cancellation retains a marked-cancelled claim and is refused while any line is adjusted. Shared files are free after sales returns, and the claims migration follows the sales-return migration. These are Abhay's decisions, pending shop confirmation, so use `# ASSUMPTION B25`.
 - Implementation coordination (Aby, 2026-12-16): after asking to check Abhay's written answer, Aby explicitly authorized proceeding with the code if it was answered. Implementation proceeds on the recorded B25 clearance under that instruction. A separate chat announcement is not claimed by this record.
 
+**B26 (2026-12-16). WP10-B2 expiry return to company and damage entry — answers requested from Abhay**
+
+Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR-RET-06. The tracker already requires stock reduction and reversal on expiry-return cancellation. B25 covers claim requests and adjustment flags. Please review `FrmRetToCompany`, `FrmGReturnCancel` and `frmdmgentry` in your read-only legacy source, answer each topic with the date, and identify any answer requiring shop/accountant confirmation. These questions propose no approved defaults.
+
+1. **Links to claims and adjustment flags.** Must every company-return line link to an active claim line, or may the user select a batch directly? If linked, may a claim be returned in parts or through several return documents? Does saving or cancelling a return mark/unmark claim lines as adjusted, and may an already adjusted claim line be returned? While returns exist, must editing/cancelling the source claim be blocked?
+   - [ ] **Answer (Abhay, date)** Pending.
+2. **Batch eligibility and quantities.** Must company-return stock be expired on the document date? Are unexpired, no-expiry and locked batches allowed? Beyond the existing available-stock limit, must quantities be capped by remaining claim quantities or earlier returns? Are paid/free quantities entered separately? For damage entries, are quantities positive whole numbers and may locked batches be written off?
+   - [ ] **Answer (Abhay, date)** Pending.
+3. **Saved prices, values and taxes.** For each document type, which rate is used — the saved claim rate, the original purchase-line rate, the current batch purchase rate, or a user-entered rate? Are GST and discounts included, excluded or saved separately? How are partial-return values and remaining paise allocated? Does a damage entry require a monetary total, or quantities and reference prices only?
+   - [ ] **Answer (Abhay, date)** Pending.
+4. **Number series and stock-history reasons.** Please confirm separate financial-year counter names for company returns and damage entries, following D19. Which stock-history reasons identify each type? `Reason.DAMAGE` already exists, while there is no company-return reason. These documents must remain distinguishable from supplier purchase returns and customer sales returns.
+   - [ ] **Answer (Abhay, date)** Pending.
+5. **Cancellation and editing.** Expiry-return cancellation must restore stock. Are there additional restrictions after a company settles the return or a linked claim is adjusted? Does damage entry support cancellation that restores stock? May either document be edited, or must it be cancelled and re-entered? Please confirm that cancelled records and issued numbers are retained.
+   - [ ] **Answer (Abhay, date)** Pending.
+6. **Dates and source-document changes.** Must a return date be on or after its claim or original purchase date? Are earlier-day entries allowed? If editing is supported, may the date change within the original financial year? Which source documents must be protected against editing or cancellation while an active company return exists?
+   - [ ] **Answer (Abhay, date)** Pending.
+7. **Damage-entry scope and fields.** Please confirm how stock damage entry under WP10-B2 differs from the customer damage/expiry/breakage return under WP08-B2, so the two tasks share the intended stock behaviour. Does damage entry belong to one company? Which fields are required besides date, batch and quantity, such as reason or salesman? Is any customer, bill or supplier link required?
+   - [ ] **Answer (Abhay, date)** Pending.
+8. **Copies, reports and accounting effects.** Which columns and filters must the expiry-return report show, and is copy data needed for both document types? Does a company return change supplier dues, create a credit/debit note, or only record value and stock pending separate settlement work? Please confirm any accounts/tax reporting integration needed in this task.
+   - [ ] **Answer (Abhay, date)** Pending.
+9. **Shared-file coordination.** Are `pharmacy/db/models/claims.py`, `pharmacy/db/models/__init__.py`, `pharmacy/services/numbering.py`, `pharmacy/services/stock/posting.py` and `alembic/versions/` free for this work? The current merged migration head is `wp10_expiry_claims`. Please confirm whether it remains the correct base or another migration must precede WP10-B2. This question records coordination and does not claim a separate chat announcement was delivered.
+   - [ ] **Answer (Abhay, date)** Pending.
+
 ## For Aby
 
 ### 2026-12-16, from Abhay: questions for the shop in one list
@@ -627,6 +650,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-16, from Aby: please answer all WP10-B2 questions in B26
+
+- Aby asks you to answer every B26 topic above, with the date, before company-return and stock-damage persistence is implemented. The questions cover claim linkage/adjustment, eligibility/quantity limits, saved prices/GST/discounts, counters/stock reasons, cancellation/editing, dates, damage scope/fields, reporting/settlement and shared files.
+- The SRS and tracker specify stock removal and expiry-return cancellation but leave these details open. No local legacy form source was found to resolve them. The existing stock posting, claim snapshots, numbering and unit-of-work helpers will be reused once the rules are confirmed. Please identify which answers are provisional and need shop/accountant confirmation.
+- Work is recorded on `wp/10-expiry-return-damage`. WP10-B2 stays unticked. No application model, migration, counter or stock rule has been changed for this task while its business rules are pending.
 
 ### 2026-12-16, from Aby: WP10-B1 expiry claims
 
