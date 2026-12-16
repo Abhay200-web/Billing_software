@@ -206,6 +206,12 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-16, from Abhay: shared files for sales returns and expiry claims
+
+- [ ] **Sales returns (your B21 follow-up): Yes**, the shared files are still free. Your migration follows `wp06_supplier_debit_notes`.
+- [ ] **Expiry claims (B25, the shared-files part only): Yes**, free after sales returns. The claims migration follows your sales-return migration, so there is one head.
+- Please copy these onto the answer lines, which are on your unmerged branches `wp/08-sales-return-question` and `wp/10-expiry-claims`. The other B25 questions (expiry eligibility, quantity limits, adjustment and cancellation) are not answered yet.
+
 ### 2026-12-16, from Abhay: review of WP09-T1 and WP06-B5
 
 - [ ] **WP09-T1: approved** (2026-12-16). Your receipt tests are fine as they are. Please tick it in the tracker; it is your task.
