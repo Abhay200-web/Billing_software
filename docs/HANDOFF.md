@@ -206,6 +206,10 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 
 ## For Aby
 
+### 2026-12-16, from Abhay: supplier payment report (B19)
+
+- [ ] `reports/payments.py` supplies `payment_table`. It reads your `search_payments()` and changes none of your files. No migration. When you add the report screens, call it from there.
+
 ### 2026-12-16, from Abhay: B21 to B24 answered
 
 - [ ] WP04-B4, WP06-B4 and WP07-T1 are approved (B22 to B24). Please tick them in the tracker; they are your tasks.

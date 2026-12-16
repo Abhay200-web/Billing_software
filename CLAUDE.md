@@ -36,6 +36,8 @@ Cheques (WP09-B2): `pharmacy/services/receipts/cheques.py` supplies `cheques` (w
 
 Money owed (WP09-B3): `pharmacy/services/receipts/outstanding.py` supplies `outstanding` (per customer, split by bill age: up to 35, 36-60, 61-90, over 90 days), `customer_ledger` and `receipt_register`. Use these for screens and reports. Credit and debit notes and opening balances are not in them yet; whoever builds those adds them here.
 
+Supplier payment report (WP09-B3): `pharmacy/reports/payments.py` supplies `payment_table(session, date_from, date_to, supplier_id=None)`, a `Table` of the payments by date with the purchases each one paid, a total per supplier and a grand total. Cancelled payments are left out. Supplier debit notes are not payments and are not in it.
+
 Releases (WP09-B4): `pharmacy/services/receipts/release.py` supplies `overdue_since`, `release_customer`, `withdraw_release` (administrator only) and `release_list`. Billing warns, and never blocks, when a customer has a credit bill unpaid for `customers.credit_days` or more (0: no limit). A release skips that warning once. Set `released` only through `release.py`; `CustomerDetails` no longer has it.
 
 Sales reports (WP11-B1): `pharmacy/reports/sales.py` supplies `SalesFilter`, `sales_lines`, `sales_bills`, `total_by`, `add_up` and `add_up_bills`. Build every sales report on these: `sales_lines` for what was sold, `sales_bills` (net amounts) for cash and credit, ledgers, register and customer-wise. A "region" is the bill's route. Cancelled bills are left out; returns are not subtracted until WP08. A bill's discount and rounding are not in line totals. Less-margin sales are `SalesFilter(low_margin=True)`: products with `Product.low_margin` ticked (`ProductDetails.low_margin`).
