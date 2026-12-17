@@ -6,6 +6,7 @@ the log are saved together, or nothing is. Sums come from calculator.py, batches
 allocation.py and stock changes from posting.py.
 
 A bill with money received against it, or a cancelled bill, cannot be changed.
+An active sales return also blocks bill changes until that return is cancelled.
 Not built here: credit and debit notes and bank charges on a bill.
 """
 
@@ -25,6 +26,7 @@ from pharmacy.common.errors import (
 )
 from pharmacy.db.models.billing import Bill, BillEditAudit, BillEditAuditLine, BillLine
 from pharmacy.db.models.masters import Customer, Product, Route, Salesman
+from pharmacy.db.models.sales import SalesReturn
 from pharmacy.db.models.security import User
 from pharmacy.db.models.stock import Batch
 from pharmacy.db.unit_of_work import unit_of_work
@@ -273,6 +275,15 @@ def _changeable(session: Session, bill_id: int) -> Bill:
     session.expire(bill, ["lines"])
     if bill.is_cancelled:
         raise NotAllowed("This bill is cancelled.")
+    if (
+        session.scalar(
+            select(SalesReturn.id)
+            .where(SalesReturn.bill_id == bill.id, SalesReturn.is_cancelled.is_(False))
+            .limit(1)
+        )
+        is not None
+    ):
+        raise NotAllowed("This bill has active sales returns. Cancel them first.")
     # A cash bill is paid as part of the bill itself, so it can still be changed.
     if not bill.is_cash and bill.amount_received > 0:
         raise NotAllowed(

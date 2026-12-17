@@ -1,4 +1,4 @@
-"""WP10-B1 claim valuation: no GST, exact money and adjustment recalculation."""
+"""WP10-B1 claim valuation: no GST, exact money and edit recalculation."""
 
 from decimal import Decimal
 
@@ -16,7 +16,7 @@ def test_five_boxes_at_hundred_rupees_claim_five_hundred_without_gst():
     assert result.total == D("500.00")
 
 
-def test_adjusting_quantity_or_rate_recalculates_without_adding_old_value():
+def test_editing_quantity_or_rate_recalculates_without_adding_old_value():
     original = ClaimLineInput(5, D("100.00"))
     assert calculate_claim([original]).total == D("500.00")
     assert calculate_claim([ClaimLineInput(3, original.rate)]).total == D("300.00")

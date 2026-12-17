@@ -16,10 +16,10 @@ ZERO = Decimal("0.00")
 
 @dataclass(frozen=True)
 class ClaimLineInput:
-    """Use the saved purchase rate initially, or the explicitly adjusted rate.
+    """Use the saved purchase rate initially, or the explicitly edited rate.
 
-    Exact numeric quantities are accepted by this arithmetic layer; the
-    service must enforce the quantity policy once it has been agreed.
+    Exact numeric quantities are accepted by this arithmetic layer. The
+    claim service enforces B25's positive whole-number entry policy.
     """
 
     quantity: int | Decimal

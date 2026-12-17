@@ -195,7 +195,7 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **B21 (2026-12-15). WP08-B1 sales-return migration coordination — please answer Yes or No:** Aby plans to finish sales returns linked to original bills, with saved return records, stock posting and tests, using the refund rules confirmed above. This needs a new migration in `alembic/versions/` and model registration in `pharmacy/db/models/__init__.py`. Are these shared files free from your work so Aby can begin? If Yes, please also name any migration that must precede this one; if No, please say which work Aby must wait for. This question does not itself confirm shared-file availability or replace Aby's required chat announcement.
 - [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, the shared files are free. The sales-return migration must follow `wp06_supplier_debit_notes`, the only head on `develop` now.
 - Follow-up from Aby (2026-12-16): Thank you for confirming the files are free. The calculator is finished, and Aby is ready to implement saving sales returns and restoring stock. Aby will write the new migration after `wp06_supplier_debit_notes` and update model registration; this is not a request for you to write the migration. Are the shared files still free, with no new overlapping work? Please answer **Yes or No**; if No, name the work to wait for. This records the coordination request in Markdown and does not claim a separate chat announcement has been delivered.
-- [ ] Follow-up answer (Abhay, date): Yes / No —
+- [x] Follow-up answer (Abhay, 2026-12-16, copied from his dated For Aby entry): Yes, the shared files are still free. The sales-return migration follows `wp06_supplier_debit_notes`.
 
 **B22 (2026-12-15). WP04-B4 free-offers approval — please answer Yes or No:** Abhay, have you reviewed and approved WP04-B4 (PR #89, `5f51de2`)? The implementation is merged and its CI passed, but your approval has not been confirmed in the records. If Yes, please record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP04-B4 stays unticked until your approval is confirmed.
 - [x] Answer (Abhay, 2026-12-15; written here 2026-12-16): Yes, I approve WP04-B4 (PR #89).
@@ -206,16 +206,53 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 **B24 (2026-12-15). WP07-T1 golden-bill-test approval — please answer Yes or No:** Abhay, have you reviewed and approved WP07-T1 (golden bill tests, PR #83)? It is merged and its GitHub Python 3.11 checks passed, but your approval is still unrecorded. The tests cover all 20 anonymised bills and 39 lines. Please answer **Yes or No**. If Yes, record your approval and its date below. If No, please review it and confirm whether you approve it, or list any changes needed. WP07-T1 stays unticked until your approval is confirmed.
 - [x] Answer (Abhay, 2026-12-16): Yes, I approve WP07-T1 (golden bill tests, PR #83).
 
-**B25 (2026-12-16). WP10-B1 expiry-claim rules and migration coordination:** Aby is preparing claim entry, adjustment, cancellation and copy data (FR-CLM-01). The requirements and legacy schema identify the functions and fields, but do not specify the following rules. Please confirm them before implementation; the options below are proposals, not approved rules.
-- Does claim entry only record the request, leaving stock removal to WP10-B2, or does the claim itself change stock?
-- Does adjustment mark selected claim lines as resolved, record credit money, or edit the original quantities/prices? What happens if an adjusted claim is cancelled?
-- Is the claim value saved purchase rate times quantity without GST, a user-entered claim rate, or quantities/reference prices only? Confirm any tax/discount rules if totals are required.
-- Must a batch already be expired on the claim date, and must quantities be positive whole numbers limited to stock not covered by other active claims? Do adjusted lines still count against that limit?
-- New models belong in `pharmacy/db/models/claims.py`; registration and a new migration need shared-file coordination. Are the shared files free, and what migration head should the claim migration follow? Aby's chat announcement has not been confirmed for WP10-B1.
-- [ ] Answer (Abhay/Aby, date):
-- Partial answer (Aby, 2026-12-16): claim entry records the request without changing stock; stock removal stays in WP10-B2. Adjustment edits the claim quantities or prices. Initial value is saved purchase rate times quantity, without GST (5 boxes at Rs 100 gives Rs 500). Aby has not yet told Abhay about the WP10-B1 migration/model-registration edits. Expiry eligibility, quantity limits/other active claims and adjustment/cancellation details remain to be confirmed; this is not a complete answer or shared-file clearance.
+**B25 (2026-12-16). WP10-B1 expiry-claim rules and migration coordination:** Aby requested the stock effect, valuation, expiry eligibility, quantity limits, adjustment behaviour and shared-file order before implementing claim entry, editing, adjustment, cancellation and copy data (FR-CLM-01).
+- Earlier partial answer (Aby, 2026-12-16, recorded on `wp/10-expiry-claims`): claim entry records the request without changing stock; stock removal stays in WP10-B2. Initial value is the saved purchase rate times quantity without GST. The earlier proposal to adjust quantities/prices through adjustment is superseded by Abhay's answer below.
+- [x] Answer (Abhay, 2026-12-16, copied from his dated For Aby entries): allow any batch, whether expired or not. Quantities are positive whole numbers. Warn above batch stock without blocking, and ignore other claims. Adjustment marks or unmarks whole lines. Editing changes quantities/prices and is refused while any line is adjusted. Cancellation retains a marked-cancelled claim and is refused while any line is adjusted. Shared files are free after sales returns, and the claims migration follows the sales-return migration. These are Abhay's decisions, pending shop confirmation, so use `# ASSUMPTION B25`.
+- Implementation coordination (Aby, 2026-12-16): after asking to check Abhay's written answer, Aby explicitly authorized proceeding with the code if it was answered. Implementation proceeds on the recorded B25 clearance under that instruction. A separate chat announcement is not claimed by this record.
+
+**B26 (2026-12-16). WP10-B2 expiry return to company and damage entry — answers requested from Abhay**
+
+Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR-RET-06. The tracker already requires stock reduction and reversal on expiry-return cancellation. B25 covers claim requests and adjustment flags. Please review `FrmRetToCompany`, `FrmGReturnCancel` and `frmdmgentry` in your read-only legacy source, answer each topic with the date, and identify any answer requiring shop/accountant confirmation. These questions propose no approved defaults.
+
+1. **Links to claims and adjustment flags.** Must every company-return line link to an active claim line, or may the user select a batch directly? If linked, may a claim be returned in parts or through several return documents? Does saving or cancelling a return mark/unmark claim lines as adjusted, and may an already adjusted claim line be returned? While returns exist, must editing/cancelling the source claim be blocked?
+   - [ ] **Answer (Abhay, date)** Pending.
+2. **Batch eligibility and quantities.** Must company-return stock be expired on the document date? Are unexpired, no-expiry and locked batches allowed? Beyond the existing available-stock limit, must quantities be capped by remaining claim quantities or earlier returns? Are paid/free quantities entered separately? For damage entries, are quantities positive whole numbers and may locked batches be written off?
+   - [ ] **Answer (Abhay, date)** Pending.
+3. **Saved prices, values and taxes.** For each document type, which rate is used — the saved claim rate, the original purchase-line rate, the current batch purchase rate, or a user-entered rate? Are GST and discounts included, excluded or saved separately? How are partial-return values and remaining paise allocated? Does a damage entry require a monetary total, or quantities and reference prices only?
+   - [ ] **Answer (Abhay, date)** Pending.
+4. **Number series and stock-history reasons.** Please confirm separate financial-year counter names for company returns and damage entries, following D19. Which stock-history reasons identify each type? `Reason.DAMAGE` already exists, while there is no company-return reason. These documents must remain distinguishable from supplier purchase returns and customer sales returns.
+   - [ ] **Answer (Abhay, date)** Pending.
+5. **Cancellation and editing.** Expiry-return cancellation must restore stock. Are there additional restrictions after a company settles the return or a linked claim is adjusted? Does damage entry support cancellation that restores stock? May either document be edited, or must it be cancelled and re-entered? Please confirm that cancelled records and issued numbers are retained.
+   - [ ] **Answer (Abhay, date)** Pending.
+6. **Dates and source-document changes.** Must a return date be on or after its claim or original purchase date? Are earlier-day entries allowed? If editing is supported, may the date change within the original financial year? Which source documents must be protected against editing or cancellation while an active company return exists?
+   - [ ] **Answer (Abhay, date)** Pending.
+7. **Damage-entry scope and fields.** Please confirm how stock damage entry under WP10-B2 differs from the customer damage/expiry/breakage return under WP08-B2, so the two tasks share the intended stock behaviour. Does damage entry belong to one company? Which fields are required besides date, batch and quantity, such as reason or salesman? Is any customer, bill or supplier link required?
+   - [ ] **Answer (Abhay, date)** Pending.
+8. **Copies, reports and accounting effects.** Which columns and filters must the expiry-return report show, and is copy data needed for both document types? Does a company return change supplier dues, create a credit/debit note, or only record value and stock pending separate settlement work? Please confirm any accounts/tax reporting integration needed in this task.
+   - [ ] **Answer (Abhay, date)** Pending.
+9. **Shared-file coordination.** Are `pharmacy/db/models/claims.py`, `pharmacy/db/models/__init__.py`, `pharmacy/services/numbering.py`, `pharmacy/services/stock/posting.py` and `alembic/versions/` free for this work? The current merged migration head is `wp10_expiry_claims`. Please confirm whether it remains the correct base or another migration must precede WP10-B2. This question records coordination and does not claim a separate chat announcement was delivered.
+   - [ ] **Answer (Abhay, date)** Pending.
 
 ## For Aby
+
+### 2026-12-16, from Abhay: review of WP08-B1 sales returns (PR #162), not approved yet
+
+On `faf8c11`: 1215 tests passed, ruff clean, one head, GitHub check green. The billing guard, limits, stock reversal and money are fine. **Please fix these two before merging:**
+
+- [ ] **A return can be dated before its bill.** A bill of 2026-12-12 accepted returns dated 2025-01-01 and 2035-01-01. Refuse a `return_date` before `bill.bill_date` in `_prepare`, so preview refuses it too, and also refuse a date after today. Add tests.
+- [ ] **Add the sales-return calls to `CLAUDE.md` and `AGENTS.md`** (`services/returns/sales_returns.py`, `CounterName.RETURN`, active returns block bill edit and cancel).
+
+For information, no change asked: a fully returned credit bill is still owed in full (tried: Rs 1,043 owed after returning everything, and a receipt for it was accepted). That waits for credit notes (WP08-B3); returns on credit bills should not be used at the shop before then.
+
+### 2026-12-16, from Abhay: questions for the shop in one list
+
+- [ ] `docs/SHOP_QUESTIONS.md` collects the open shop and accountant questions. Please add any of yours that are missing.
+
+### 2026-12-16, from Abhay: review of the receipt PDF (WP16-B1)
+
+- Every FR-PDF-02 field is there, and the totals match the database (new tests in `tests/pdf/test_receipt_totals.py`). Your generator is unchanged. **WP16-B1: approved** (2026-12-16). Please tick it in the tracker; it is your task.
+- For information: text outside the Latin alphabet (Malayalam, the rupee sign) prints as black boxes; a reprint shows the customer's current name; the old receipt copy also printed the customer's place, which this one does not.
 
 ### 2026-12-16, from Abhay: your B25 expiry-claim questions answered
 
@@ -623,7 +660,31 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
-### 2026-12-16, from Aby: WP10-B1 claim-value calculation
+### 2026-12-16, from Aby: please answer all WP10-B2 questions in B26
+
+- Aby asks you to answer every B26 topic above, with the date, before company-return and stock-damage persistence is implemented. The questions cover claim linkage/adjustment, eligibility/quantity limits, saved prices/GST/discounts, counters/stock reasons, cancellation/editing, dates, damage scope/fields, reporting/settlement and shared files.
+- The SRS and tracker specify stock removal and expiry-return cancellation but leave these details open. No local legacy form source was found to resolve them. The existing stock posting, claim snapshots, numbering and unit-of-work helpers will be reused once the rules are confirmed. Please identify which answers are provisional and need shop/accountant confirmation.
+- Work is recorded on `wp/10-expiry-return-damage`. WP10-B2 stays unticked. No application model, migration, counter or stock rule has been changed for this task while its business rules are pending.
+
+### 2026-12-16, from Aby: WP10-B1 expiry claims
+
+- `wp/10-expiry-claim-entry` builds on the completed sales-return work and latest fetched `develop`. It adds `ExpiryClaim`/`ExpiryClaimLine` in `db/models/claims.py`, registration and migration `wp10_expiry_claims` after `wp08_sales_returns`. The sales-return dependency is merged into `develop` through PR #162. Your B25 answer is copied into Questions and answers above, with the stock/value choices attributed to Aby and your corrected adjustment rules attributed to you.
+- `services/claims/claims.py` supplies `ClaimRequest`/`ClaimItem`, `preview_claim`, `save_claim`, `request_for_claim`, `preview_edit`, `edit_claim`, `set_adjusted`, `cancel_claim`, `claim_for_id`, `search_claims` and `claim_print_data`. Preview returns amounts plus stock warnings. Callers show the warnings and may proceed with save. New lines start at the saved batch purchase rate without GST. Editing supports quantity/rate changes while preserving original batch/expiry/MRP snapshots for lines reconstructed by `request_for_claim`.
+- B25 is marked as an assumption in code. Any batch is eligible. Quantities must be positive whole numbers. Stock warnings compare the selected quantities per batch with current stock and ignore other claims. Claim operations preserve stock. `set_adjusted` changes only whole-line flags, atomically. Adjusted lines block edit/cancel until unmarked. Cancellation retains the record and issued number. `CounterName.CLAIM` numbers restart by financial year. Every write uses the shared unit of work and activity log.
+- Editing retains claim date, company and issued number while changing its lines. `claim_print_data` reads saved batch/price/name/packing snapshots and current product codes, so old claims follow product transfers. Header/line tables retain company/product/batch foreign keys, and lines store neither product code nor company. The copy includes cancellation and adjustment flags.
+- The existing calculator and its 21 tests from `wp/10-expiry-claims` are reused. There are 39 workflow cases covering quantities, warnings, stock preservation, adjustment, editing, cancellation, historical snapshots, product transfers, stale sessions, concurrent numbers and rollback. All 65 focused claim/migration checks pass. CI, your review and shop confirmation remain pending. WP10-B1 stays unticked.
+- Validation: all 1275 full-suite tests passed, with ruff lint, formatting and diff checks passing. Migration guards confirm one head, matching models and upgrade/downgrade. The existing purchase migration expression-index reflection warning remains.
+
+### 2026-12-16, from Aby: WP08-B1 saved sales returns
+
+- `wp/08-sales-return-entry` adds `SalesReturn`/`SalesReturnLine` in `db/models/sales.py`, model registration and migration `wp08_sales_returns` after `wp06_supplier_debit_notes`. Your B21 follow-up clearance is recorded on its answer line. Aby confirmed in chat that he informed you before the shared-file edits. Expiry claims must build their migration after `wp08_sales_returns` once this branch is merged.
+- `services/returns/sales_returns.py` supplies `ReturnRequest(bill_id, return_date, items)` with calculator `ReturnQuantity` items, plus `preview_return`, `save_return`, `cancel_return`, `return_for_id` and `search_returns`. Saving/cancelling owns its unit of work, stock posting and activity log. `CounterName.RETURN` numbers restart by financial year and cancelled numbers stay issued. A bill-row lock serializes remaining-quantity checks, cancellation and bill edit/cancel. Billing refuses edits/cancellation while an active return exists.
+- Saved header `product_value`, `cgst`, `sgst`, `net` and `full_bill` follow the confirmed whole-bill GST policy. Lines preserve original bill batch/expiry/MRP/rate/HSN/tax-rate snapshots, with `product_id` and `batch_id` foreign keys. Cancelled history survives bill-line replacement through a nullable source-line link, as for purchase returns. Read saved amounts when printing/reporting. Products follow transfers through `product_id`. Default search excludes cancelled returns.
+- Returns are now available for your WP11 sales reports, tax registers, Viva and accounts integration. Use active `SalesReturn` rows and their saved lines, with financial-year references. Receipt balances are unchanged by this work. Credit-note settlement, cash refunds and the UI retain their agreed separate scope.
+- There are 32 integration cases in `tests/core/returns/test_sales_returns.py`, including concurrent over-return prevention, stale cancellation, multi-batch cancellation rollback, historical snapshots and partially paid credit bills. CI and your review remain pending, so WP08-B1 stays unticked.
+- Validation: all 1212 full-suite tests passed, including 207 focused return/billing/migration checks. Ruff lint, formatting and diff checks passed. The migration guards confirm one head, matching models and upgrade/downgrade. The existing purchase migration expression-index reflection warning remains.
+
+### 2026-12-16, from Aby: WP16-B1 receipt PDF generator
 
 - B25 has partial answers from Aby above. Added `services/claims/calculator.py`: `calculate_claim` takes `ClaimLineInput(quantity, rate)` and returns exact line totals plus the claim total, with no GST. Initially the caller supplies the saved purchase rate; adjusting quantities/rates recalculates from the new inputs.
 - The arithmetic accepts exact numeric quantities without deciding the still-open entry/eligibility policy. It rejects inexact money, floats, invalid numbers and amounts beyond Numeric(12, 2). All 21 focused cases pass.
