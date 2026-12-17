@@ -236,6 +236,15 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 ## For Aby
 
+### 2026-12-16, from Abhay: review of WP08-B1 sales returns (PR #162), not approved yet
+
+On `faf8c11`: 1215 tests passed, ruff clean, one head, GitHub check green. The billing guard, limits, stock reversal and money are fine. **Please fix these two before merging:**
+
+- [ ] **A return can be dated before its bill.** A bill of 2026-12-12 accepted returns dated 2025-01-01 and 2035-01-01. Refuse a `return_date` before `bill.bill_date` in `_prepare`, so preview refuses it too, and also refuse a date after today. Add tests.
+- [ ] **Add the sales-return calls to `CLAUDE.md` and `AGENTS.md`** (`services/returns/sales_returns.py`, `CounterName.RETURN`, active returns block bill edit and cancel).
+
+For information, no change asked: a fully returned credit bill is still owed in full (tried: Rs 1,043 owed after returning everything, and a receipt for it was accepted). That waits for credit notes (WP08-B3); returns on credit bills should not be used at the shop before then.
+
 ### 2026-12-16, from Abhay: questions for the shop in one list
 
 - [ ] `docs/SHOP_QUESTIONS.md` collects the open shop and accountant questions. Please add any of yours that are missing.
