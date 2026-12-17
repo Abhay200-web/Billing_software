@@ -394,3 +394,73 @@ def test_zero_discount_does_not_reduce_debt(migrated_session, user, note_request
     assert saved.final_amount == D(1000)
     assert saved.lines == []
     assert amount_owed(migrated_session, note_request.supplier_id) == D(233)
+
+
+@pytest.mark.parametrize("note_date", [dt.date(2025, 5, 1), dt.date(2026, 12, 12)])
+def test_note_before_purchase_is_rejected_without_saving_or_issuing_number(
+    migrated_session, user, purchase, note_request, note_date
+):
+    logs = list(migrated_session.scalars(select(ActivityLog)))
+    with pytest.raises(InvalidInput, match="before.*purchase"):
+        debit_notes.save_debit_note(
+            migrated_session, user, replace(note_request, note_date=note_date)
+        )
+    assert amount_owed(migrated_session, purchase.supplier_id) == D(233)
+    assert list(migrated_session.scalars(select(SupplierDebitNote))) == []
+    assert list(migrated_session.scalars(select(SupplierDebitNoteLine))) == []
+    assert (
+        migrated_session.get(Counter, ("supplier_debit_note", note_date.year)) is None
+    )
+    assert list(migrated_session.scalars(select(ActivityLog))) == logs
+
+
+@pytest.mark.parametrize("days_after", [0, 1])
+def test_note_on_or_after_purchase_date_is_accepted(
+    migrated_session, user, purchase, note_request, days_after
+):
+    note_date = purchase.entry_date + dt.timedelta(days=days_after)
+    saved = debit_notes.save_debit_note(
+        migrated_session, user, replace(note_request, note_date=note_date)
+    )
+    assert saved.note_date == note_date
+    assert amount_owed(migrated_session, purchase.supplier_id) == D(133)
+
+
+def test_date_is_checked_against_every_allocated_purchase(
+    migrated_session, user, purchase, purchase_request, note_request
+):
+    later = entry.save_purchase(
+        migrated_session,
+        user,
+        replace(
+            purchase_request,
+            entry_date=DAY + dt.timedelta(days=1),
+            invoice_number="LATER",
+        ),
+    )
+    request = replace(
+        note_request,
+        parts=[DebitNotePart(purchase.id, D(50)), DebitNotePart(later.id, D(50))],
+    )
+    logs = list(migrated_session.scalars(select(ActivityLog)))
+    with pytest.raises(InvalidInput, match="before.*purchase"):
+        debit_notes.save_debit_note(migrated_session, user, request)
+    assert amount_owed(migrated_session, purchase.supplier_id) == D(466)
+    assert list(migrated_session.scalars(select(SupplierDebitNote))) == []
+    assert list(migrated_session.scalars(select(SupplierDebitNoteLine))) == []
+    assert migrated_session.get(Counter, ("supplier_debit_note", 2026)) is None
+    assert list(migrated_session.scalars(select(ActivityLog))) == logs
+
+
+def test_empty_note_is_rejected_without_saving_or_issuing_number(
+    migrated_session, user, supplier
+):
+    request = DebitNoteRequest(DAY, supplier.id, D(0), D(0), [])
+    logs = list(migrated_session.scalars(select(ActivityLog)))
+    with pytest.raises(InvalidInput, match="full amount.*greater than 0"):
+        debit_notes.save_debit_note(migrated_session, user, request)
+    assert amount_owed(migrated_session, supplier.id) == D(0)
+    assert list(migrated_session.scalars(select(SupplierDebitNote))) == []
+    assert list(migrated_session.scalars(select(SupplierDebitNoteLine))) == []
+    assert migrated_session.get(Counter, ("supplier_debit_note", 2026)) is None
+    assert list(migrated_session.scalars(select(ActivityLog))) == logs

@@ -67,6 +67,8 @@ def save_debit_note(
         year = financial_year(request.note_date)
         supplier = _lock_supplier_purchases(session, request.supplier_id)
         amounts = calculate_debit_note(request.full_amount, request.discount)
+        if amounts.full_amount == ZERO:
+            raise InvalidInput("Enter a full amount greater than 0.")
         description = clean_text(request.description, "description", 50)
         dues = {row.purchase_id: row for row in purchase_dues(session, supplier.id)}
         parts, seen = [], set()
@@ -78,6 +80,10 @@ def save_debit_note(
             if due is None:
                 raise InvalidInput(
                     "Choose an active purchase belonging to this supplier."
+                )
+            if request.note_date < due.entry_date:
+                raise InvalidInput(
+                    "The debit note date cannot be before the purchase entry date."
                 )
             allocated = money(part.amount, "allocated discount")
             if allocated <= ZERO:
