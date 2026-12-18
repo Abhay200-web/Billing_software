@@ -218,14 +218,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: before an edit, copy the old rows to `bill_edit_audit` (BR-08). Cancel reverses stock and marks the bill cancelled.
   - Done when: audit rows exist after an edit, and cancel restores stock.
   - Status (2026-12-12): built in `pharmacy/services/billing/bills.py` with tests. Today any saved bill can be cancelled; the old program handled an earlier day's bill differently (client to confirm, see HANDOFF).
-- [ ] **WP07-B4** `Abhay`: Search services.
+- [x] **WP07-B4** `Abhay`: Search services.
   - Do: item search by code or name, and by company, supplier, or salesman. Bill and receipt search. Dummy bill (FR-BIL-16) that does not touch stock.
   - Done when: search returns expected rows in tests.
-  - Status (2026-12-13): item, batch, bill and receipt search and the dummy bill built and tested. Not built: item search by salesman; the old item search has nothing like it, so what it should show is to be agreed.
-- [ ] **WP07-B5** `Abhay`: Print data for bills.
+  - Status (2026-12-13): item, batch, bill and receipt search and the dummy bill built and tested. Item search by salesman is not built, by decision D20 (2026-12-18): in the old program the salesman is chosen on the bill, not used to search items.
+- [x] **WP07-B5** `Abhay`: Print data for bills.
   - Do: build the data for the GST invoice, simple bill, and copies (FR-BIL-17). Amount in words uses `rupees_in_words` from WP16-B2 (agree the function signature with Aby first). Bill format settings (FR-BIL-19).
   - Done when: print data for one bill has all the fields of the legacy printout.
-  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Amount in words added 2026-12-15 (`amount_in_words`, from `rupees_in_words`). Waiting: bill format settings (FR-BIL-19; the old screen does nothing, to be agreed). Credit and debit note lines come with WP08.
+  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Amount in words added 2026-12-15 (`amount_in_words`, from `rupees_in_words`). Bill format settings (FR-BIL-19) are not built, by decision D21 (2026-12-18): bills print on A4 from one fixed layout. Credit and debit note lines come with WP08.
 - [ ] **WP07-T1** `Aby`: Golden bill tests.
   - Do: take 20 real legacy bills (anonymised) and recreate them in tests. Check every line, tax, and total.
   - Done when: all 20 pass.
@@ -314,10 +314,11 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: `pharmacy/reports/sales.py` takes date range and filters (company, customer, salesman, area) and returns rows. Used by all sales reports.
   - Done when: a filter combination returns the right rows in tests.
   - Status (2026-12-14): built and tested in `pharmacy/reports/sales.py`. "Area" means the route, as the old "Regionwise" report groups by route (Abhay, 2026-12-14). Sales returns are not subtracted until WP08.
-- [ ] **WP11-B2** `Abhay`: Sales reports.
+- [x] **WP11-B2** `Abhay`: Sales reports.
   - Do: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise, customer-wise, customer-wise summary, customer-wise product-wise, regionwise and salesman-wise, less-margin, notewise sales return, sales return register and ledger.
   - Done when: each report runs for a test period.
-  - Status (2026-12-14): built and tested: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise and its average, customer-wise, summary and product-wise, region and salesman-wise, and less-margin sales (products ticked "low margin", Abhay, 2026-12-14). Not built: the sales return reports and notewise sales return (need WP08).
+  - Status (2026-12-14): built and tested: billwise, cash and credit, sales register, sales ledger, daily sales ledger, company-wise and its average, customer-wise, summary and product-wise, region and salesman-wise, and less-margin sales (products ticked "low margin", Abhay, 2026-12-14). 
+  - Status (2026-12-18): the sales return reports are built and tested in `reports/sales_returns.py`: notewise sales return, return register and customer ledger, and `net_sales` (bills less returns). Every report in the list is now built.
 - [ ] **WP11-B3** `Abhay`: Report menu pages and extra reports.
   - Do: "More reports" and "Summary reports" pages. Billed items details. Credit-note adjusted bills. Company-wise customer-wise Excel data (for WP15-B3). Build `frmrptpurret` after decision Q14.
   - Done when: each entry in the menu pages has a report.
@@ -353,14 +354,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: behaviour from the legacy `FRMBRS` form. Read the legacy code before building.
   - Done when: the agreed behaviour is tested.
   - Status (2026-12-15): done. The cheque list and cleared date came from WP09-B2; this adds `set_cleared_dates` (all changed rows saved together or none) with tests. Left for WP13-B1: hiding cheques already sent to the accounts package, and the receipt's bank account (the old screen showed only receipts with one).
-- [ ] **WP13-B4** `Abhay`: Tax registers.
+- [x] **WP13-B4** `Abhay`: Tax registers.
   - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report. No VAT report (decision D16).
   - Done when: tax totals match the legacy register for a test period.
-  - Status (2026-12-14): built and tested in `pharmacy/reports/tax.py`: sales register, sales and purchases by tax rate (taxable and taxwise). Taxable sales of "/" products are the less-margin report (WP11-B2). Checked against the 20 golden bills' net amounts; the golden data has no old register. Not built: the discount report. The old one lists discounts given when a bill was paid, and receipts have no such discount (Q22).
+  - Status (2026-12-14): built and tested in `pharmacy/reports/tax.py`: sales register, sales and purchases by tax rate (taxable and taxwise). Taxable sales of "/" products are the less-margin report (WP11-B2). Checked against the 20 golden bills' net amounts; the golden data has no old register. Discount report not built, on purpose (2026-12-18): the old one lists receipts with a payment discount over Rs 10, and the new program gives none (Q22, shop list question 4). If the shop still gives them, add a payment discount to receipts and build the report then.
 - [x] **WP13-B5** `Abhay`: Viva transfer.
   - Do: behaviour from decision Q2 (default: as legacy code reads). Build after the answer.
   - Done when: the agreed behaviour is tested.
-  - Status (2026-12-15): done and tested, as the old program reads (Q2). Writes the daily file for one company: pieces bought, pieces sold and stock at the end of the day, from the stock history (no `T1`/`T2` counters). The company (`viva_company_id`, old code 047) and folder (`viva_folder`) are now settings. Sales returns are subtracted once WP08 exists. The old batch file copy is not built: the file is written straight into the folder.
+  - Status (2026-12-15): done and tested, as the old program reads (Q2). Writes the daily file for one company: pieces bought, pieces sold and stock at the end of the day, from the stock history (no `T1`/`T2` counters). The company (`viva_company_id`, old code 047) and folder (`viva_folder`) are now settings. Sales returns are taken off the pieces sold (tested with a WP08-B1 return, 2026-12-18). The old batch file copy is not built: the file is written straight into the folder.
 - [ ] **WP13-T1** `Aby`: Ledger and tax tests.
   - Do: debits equal credits test. Tax register test against legacy numbers.
   - Done when: tests pass in CI.
@@ -389,16 +390,18 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: a test upload is downloaded, decrypted, and matches the original bytes.
   - Implemented on 2026-12-18 in `wp/14-encrypted-drive-backup`, building on WP14-B5 connection commit `222022c`, merged into `develop` through PR #170 (`b604bf4`). Adds streamed ZIP/AES-256-GCM encryption, PBKDF2-HMAC-SHA256 with fresh salt/nonce, authenticated decryption, resumable uploads with reserved IDs and checksum verification, safe retries, local artifact preservation and sanitized activity/history. Migration `wp14_drive_backups` follows `wp10_expiry_claims`. Retention candidates use Abhay's existing helper. Fake-Drive round-trip tests compare downloaded/decrypted bytes with the original local snapshot. CI, Abhay's review and real-account acceptance with the private OAuth file remain pending.
   - Validated on 2026-12-18 with all 1441 project tests passing, including 66 new encryption/upload cases. Ruff lint, formatting, the single-head migration guard, schema comparison and diff checks passed. The existing purchase-migration expression-index reflection warning remains.
-- [ ] **WP14-B7** `Abhay`: Quarterly reminder and retention.
+- [x] **WP14-B7** `Abhay`: Quarterly reminder and retention.
   - Do: `pharmacy/services/backup/reminder.py` returns "days since last Drive backup" from `backup_log` (FR-BKP-06). Retention deletes the oldest app-created Drive files above the limit (FR-BKP-08). Upload failures produce a plain-language message (FR-BKP-10).
   - Done when: the banner shows after 90 days in a test, and retention keeps exactly 12 files.
-  - Status (2026-12-12): the reminder and retention rules are built and tested. Not built: reading `backup_log`, deleting in Drive (needs WP14-B5 and B6) and the upload failure message (FR-BKP-10).
-- [ ] **WP14-B8** `Abhay`: Drive restore.
+  - Status (2026-12-18): built and tested with the fake Drive. `last_drive_backup` and `drive_reminder` read `backup_log`; `gdrive.delete_old_backups` removes the oldest app-created files above the limit; failure messages are Aby's (WP14-B6). The real-account check waits for the Google sign-in file (D3).
+- [x] **WP14-B8** `Abhay`: Drive restore.
   - Do: list app-created backups from Drive, download the chosen one, ask for the password, decrypt, and restore (FR-BKP-07).
   - Done when: a Drive backup restores into a test database with the same totals.
+  - Status (2026-12-18): built and tested with the fake Drive: `gdrive.list_drive_backups` and `gdrive.restore_from_drive` (download, check, decrypt, then Aby's local restore). The real-account check waits for the Google sign-in file (D3).
 - [ ] **WP14-T1** `Abhay`: Tests for WP14.
   - Do: monthly rollover test, local backup and restore test, crypto round-trip test, reminder and retention tests with a fake Drive client (no real Google calls in CI).
   - Done when: tests pass in CI.
+  - Status (2026-12-18): local backup and restore, crypto round trip, reminder, retention and Drive restore tests exist and pass. Still missing: the monthly rollover test, which waits for Aby's WP14-B2 (unticked).
 
 ### WP15: Integrations (FR-INT-01 to FR-INT-07, FR-STK-10)
 - [ ] **WP15-B1** `Abhay`: SMS.

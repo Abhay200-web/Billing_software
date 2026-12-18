@@ -103,6 +103,7 @@ class FakeDrive:
         self.calls = []
         self.sequence = 0
         self.list_pages = None
+        self.delete_error = None
 
     def files(self):
         return self
@@ -172,5 +173,28 @@ class FakeDrive:
             if kwargs["fileId"] not in self.items:
                 raise http_error(404)
             return deepcopy(self.items[kwargs["fileId"]])
+
+        return FakeRequest(execute)
+
+    def delete(self, **kwargs):
+        self.calls.append(("delete", kwargs))
+
+        def execute():
+            if self.delete_error:
+                raise self.delete_error
+            self.items.pop(kwargs["fileId"], None)
+            self.content.pop(kwargs["fileId"], None)
+
+        return FakeRequest(execute)
+
+    def get_media(self, **kwargs):
+        self.calls.append(("get_media", kwargs))
+
+        def execute():
+            if self.get_error:
+                raise self.get_error
+            if kwargs["fileId"] not in self.content:
+                raise http_error(404)
+            return self.content[kwargs["fileId"]]
 
         return FakeRequest(execute)

@@ -216,25 +216,58 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR-RET-06. The tracker already requires stock reduction and reversal on expiry-return cancellation. B25 covers claim requests and adjustment flags. Please review `FrmRetToCompany`, `FrmGReturnCancel` and `frmdmgentry` in your read-only legacy source, answer each topic with the date, and identify any answer requiring shop/accountant confirmation. These questions propose no approved defaults.
 
 1. **Links to claims and adjustment flags.** Must every company-return line link to an active claim line, or may the user select a batch directly? If linked, may a claim be returned in parts or through several return documents? Does saving or cancelling a return mark/unmark claim lines as adjusted, and may an already adjusted claim line be returned? While returns exist, must editing/cancelling the source claim be blocked?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Optional link. The old screen had none. Allow a link to a claim line, and a claim line may be returned in parts and over several returns. Saving or cancelling a return does NOT mark claim lines adjusted (that stays the manual step in B25). No block on editing a claim for now. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 2. **Batch eligibility and quantities.** Must company-return stock be expired on the document date? Are unexpired, no-expiry and locked batches allowed? Beyond the existing available-stock limit, must quantities be capped by remaining claim quantities or earlier returns? Are paid/free quantities entered separately? For damage entries, are quantities positive whole numbers and may locked batches be written off?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Any batch with stock, expired or not, locked or not. Quantities are whole numbers above 0 and not above the batch stock (refuse, as in the old screen). Paid and free quantities are entered separately. Damage entry: same rules, locked batches allowed. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 3. **Saved prices, values and taxes.** For each document type, which rate is used — the saved claim rate, the original purchase-line rate, the current batch purchase rate, or a user-entered rate? Are GST and discounts included, excluded or saved separately? How are partial-return values and remaining paise allocated? Does a damage entry require a monetary total, or quantities and reference prices only?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Use the batch's saved purchase rate and let the user change it. Save the CGST, SGST and IGST rates on each line and show GST separately; do not add it to the value. The last line takes the remaining paise. Damage entry keeps quantity and rate for reference and has no money total. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 4. **Number series and stock-history reasons.** Please confirm separate financial-year counter names for company returns and damage entries, following D19. Which stock-history reasons identify each type? `Reason.DAMAGE` already exists, while there is no company-return reason. These documents must remain distinguishable from supplier purchase returns and customer sales returns.
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Separate financial-year counters for company returns and damage entries (D19). Add a new stock reason for company returns. Use the existing `Reason.DAMAGE` for damage. Keep both apart from purchase and sales returns.
 5. **Cancellation and editing.** Expiry-return cancellation must restore stock. Are there additional restrictions after a company settles the return or a linked claim is adjusted? Does damage entry support cancellation that restores stock? May either document be edited, or must it be cancelled and re-entered? Please confirm that cancelled records and issued numbers are retained.
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Cancelling restores stock and keeps the record and its number. Editing means cancel and enter again (the old screen deleted and rewrote). Damage entries: the old screen had no cancel; we allow cancel that restores stock, with the same rules. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 6. **Dates and source-document changes.** Must a return date be on or after its claim or original purchase date? Are earlier-day entries allowed? If editing is supported, may the date change within the original financial year? Which source documents must be protected against editing or cancellation while an active company return exists?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Return date on or after the batch's purchase date and not after today, within one financial year. Block editing or cancelling a source claim while an active company return links to it.
 7. **Damage-entry scope and fields.** Please confirm how stock damage entry under WP10-B2 differs from the customer damage/expiry/breakage return under WP08-B2, so the two tasks share the intended stock behaviour. Does damage entry belong to one company? Which fields are required besides date, batch and quantity, such as reason or salesman? Is any customer, bill or supplier link required?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Damage entry is the shop's own stock write-off: date, batch, quantity, rate, with no company, customer, bill or reason in the old screen. Customer returns of damaged goods are WP08-B2 and separate.
 8. **Copies, reports and accounting effects.** Which columns and filters must the expiry-return report show, and is copy data needed for both document types? Does a company return change supplier dues, create a credit/debit note, or only record value and stock pending separate settlement work? Please confirm any accounts/tax reporting integration needed in this task.
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Report by date and company with a reprint copy for both documents. Value and stock only: no change to supplier dues and no debit or credit note (the old return was a supplier debit note; that settlement is separate later work). No accounts or tax reporting in this task. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 9. **Shared-file coordination.** Are `pharmacy/db/models/claims.py`, `pharmacy/db/models/__init__.py`, `pharmacy/services/numbering.py`, `pharmacy/services/stock/posting.py` and `alembic/versions/` free for this work? The current merged migration head is `wp10_expiry_claims`. Please confirm whether it remains the correct base or another migration must precede WP10-B2. This question records coordination and does not claim a separate chat announcement was delivered.
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Yes, all those shared files are free. Base the migration on the current head, `wp14_drive_backups` (check `alembic heads` first).
 
 ## For Aby
+
+### 2026-12-18, from Abhay: review of your claims, backup and debit note code (WP10-B1, WP14-B4 to B6, WP06-B5)
+
+I read these line by line. Nothing is blocking. Small points, none needed before Gate G3 unless you agree:
+
+- [ ] **WP06-B5: approved.** Both fixes are in with tests (a note dated before its purchase, and a zero-amount note). Please tick it in the tracker; it is your task.
+- [ ] **WP10-B1 (claims):** the arithmetic, edit, adjust, cancel and logging are right. One suggestion: refuse a claim date after today, as sales returns and the B26 company return rules do. The same goes for the supplier debit note date. B25 does not ask for it, so it is your call.
+- [ ] **WP14-B4 (local backup):** restore checks, safety copy and the busy-connection refusal are right. Question: `create_local_backup` does not need an administrator, only restore does. I think that suits the one-click backup and the backup at closing. Please confirm that is intended.
+- [ ] **WP14-B6 (encryption):** the format and wrong-password handling are right. Suggest a minimum password length (for example 8 characters) when you build the password dialog. Today any non-blank text is accepted.
+- [ ] **WP14-B5 (Drive connect):** every token refresh (about hourly while backing up) writes a "Refresh Google Drive connection" activity row. Consider logging only connect and disconnect, so the log stays readable.
+- WP14-B4, B5 and B6 and WP10-B1 stay unticked until CI, the live Google check (needs the Desktop OAuth file from me, D3) and your own acceptance. I have no further review comments on them.
+
+### 2026-12-18, from Abhay: Viva takes sales returns off, discount report left out (WP13-B4, B5)
+
+- `viva_lines` already used the stock history, so a WP08-B1 sales return is taken off the pieces sold with no change to your code. A test now shows it.
+- The discount report is not built: the old one listed payment discounts over Rs 10 on receipts, and receipts have none (Q22, shop list question 4). If the shop says they still give them, receipts need a discount field first.
+
+### 2026-12-18, from Abhay: sales return reports are built (WP11-B2)
+
+- `pharmacy/reports/sales_returns.py` reads your saved `SalesReturn` rows: notewise sales return, return register, customer ledger and `net_sales`. Cancelled returns are left out. It needs nothing from you. Credit-note settlement (WP08-B3) is still yours; when it exists, tell me and I'll add credit-note adjusted bills (WP11-B3) and credit and debit notes to the customer ledger (WP09-B3).
+
+### 2026-12-18, from Abhay: WP14-B8 Drive restore is in `gdrive.py`
+
+- `gdrive.list_drive_backups(session, administrator)` gives the app-created backups newest first, for the restore screen (WP14-F2). `gdrive.restore_from_drive(session, administrator, file_id, password)` downloads the chosen file after checking it is a marked, untrashed app backup with the right size and checksum, decrypts it with your `crypto.decrypt_backup`, then calls your `local.restore_local_backup`. It returns your `RestoreResult`, so the screen closes other screens first, shows the safety copy and restarts the app.
+- A wrong password or damaged file is refused before the current database is touched.
+- I added `DriveStorage.download` and `FakeDrive.get_media`, and a 404 message in `_failure_message`. Your tests are unchanged.
+- WP14-T1 is not ticked yet: the monthly rollover test waits for your WP14-B2.
+
+### 2026-12-18, from Abhay: WP14-B7 reminder and retention are in `reminder.py` and `gdrive.py`
+
+- `reminder.drive_reminder(session, today)` gives the 90-day banner text from the last `succeeded` `backup_log` row (None while no reminder is due). Use it for the screen banner (WP14-F2).
+- `gdrive.delete_old_backups(session, administrator, store=None, oauth=None)` deletes the oldest marked app-created Drive files above the `drive_backup_retention` setting and returns how many. It does nothing before the first successful backup. Call it after `backup_to_drive` succeeds. It lists the files again itself, so `retention_candidates` on the upload result is only for display.
+- I added `DriveStorage.delete` and a `delete` method on `FakeDrive` in `tests/backup/fakes.py`. Your B5 and B6 tests are unchanged and pass.
 
 ### 2026-12-16, from Abhay: review of WP08-B1 sales returns (PR #162), not approved yet
 
