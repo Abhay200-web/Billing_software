@@ -373,7 +373,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP14-B2** `Aby`: Monthly rollover.
   - Do: LM2 ← LM1, LM1 ← OPENING, OPENING ← STOCK, LMSALE ← SALES (BR-10). Stamp the close date.
   - Done when: rollover values match a hand-calculated example.
-- [ ] **WP14-B3** `Aby`: Year-end and compact.
+- [x] **WP14-B3** `Aby`: Year-end and compact.
   - Do: financial year April to March (BR-13). Opening stock carries over. Old years readable (decision Q10). Compact and repair the database (FR-SYS-01), using SQLite `VACUUM` and `PRAGMA integrity_check`.
   - Done when: opening stock for the new year equals closing stock of the old year, and the integrity check passes.
 - [ ] **WP14-B4** `Aby`: Local backup and restore.
