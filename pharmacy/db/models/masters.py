@@ -227,6 +227,14 @@ class Product(Base):
     # The total of its batches. Changed only by stock posting (WP05-B3).
     stock: Mapped[int] = mapped_column(default=0, server_default="0")
 
+    # Whole units carried forward by monthly closing (WP14-B2).
+    opening_stock: Mapped[int] = mapped_column(default=0, server_default="0")
+    last_month_opening_stock: Mapped[int] = mapped_column(default=0, server_default="0")
+    two_months_ago_opening_stock: Mapped[int] = mapped_column(
+        default=0, server_default="0"
+    )
+    last_month_sales: Mapped[int] = mapped_column(default=0, server_default="0")
+
     # Latest prices in rupees, set by each purchase (decision D15).
     mrp: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
     purchase_rate: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal(0))
