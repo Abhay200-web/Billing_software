@@ -136,6 +136,8 @@ WP06-B3 purchase-return APIs: `pharmacy/services/purchase/returns.py` supplies `
 
 WP08-B1 sales-return APIs. `pharmacy/services/returns/sales_returns.py` supplies `ReturnRequest`, `preview_return`, `save_return`, `cancel_return`, `return_for_id` and `search_returns`. Request items are `ReturnQuantity` records from `sales_calculator.py`. Preview and save accept an optional keyword-only `today` for a fixed shop date and default to the local system date. Both refuse dates before the original bill date or after today. Saving and cancellation own their unit of work, stock posting and activity log. `CounterName.RETURN` issues numbers by the return date's financial year, and cancelled numbers remain issued. Active returns block bill editing and cancellation. Historical batch, expiry, MRP and rate come from saved return lines. Default search excludes cancelled returns. Credit-note settlement is WP08-B3.
 
+WP14-B4 to B7 backups: `pharmacy/services/backup/` supplies `local.create_local_backup` and `restore_local_backup`, `gdrive.connect_drive`, `drive_client`, `backup_to_drive`, `retry_drive_backup` and `delete_old_backups`, and `crypto.encrypt_backup`/`decrypt_backup`. Run Drive calls on a worker with its own session. After each successful `backup_to_drive`, call `delete_old_backups`: it removes only marked app-created files above the `drive_backup_retention` setting (12), and nothing before a first successful backup. The 90-day banner comes from `reminder.drive_reminder(session, today)`, which reads the last `succeeded` row of `backup_log`. Tests use the fakes in `tests/backup/fakes.py`; never call Google.
+
 ## 5. How to add a table
 
 1. Pull `develop` first, so your migration goes on top of the newest one.

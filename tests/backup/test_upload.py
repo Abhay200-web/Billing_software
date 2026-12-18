@@ -483,3 +483,58 @@ def test_failure_audit_error_keeps_pending_attempt_and_local_files(
     assert saved.status == "pending"
     assert Path(saved.local_path).is_file() and Path(saved.encrypted_path).is_file()
     assert saved.drive_file_id
+
+
+def seed_backups(drive, count):
+    for number in range(1, count + 1):
+        drive.items[f"old-{number}"] = {
+            "id": f"old-{number}",
+            "appProperties": gdrive.BACKUP_PROPERTIES,
+            "mimeType": "application/octet-stream",
+            "createdTime": f"2026-01-{number:02d}T10:00:00Z",
+        }
+    drive.items["unrelated"] = {
+        "id": "unrelated",
+        "mimeType": "application/octet-stream",
+        "createdTime": "2020-01-01T00:00:00Z",
+    }
+
+
+def clean_up(session, user, setup):
+    store, oauth, _ = setup
+    return gdrive.delete_old_backups(session, user, store=store, oauth=oauth)
+
+
+def test_old_backups_are_deleted_down_to_twelve(migrated_session, admin, setup):
+    start(migrated_session, admin, setup)
+    seed_backups(setup[2], 13)
+    assert clean_up(migrated_session, admin, setup) == 2
+    kept = [i for i in setup[2].items if i.startswith(("old-", "backup-"))]
+    assert len(kept) == 12
+    assert "old-1" not in setup[2].items
+    assert "unrelated" in setup[2].items
+    assert clean_up(migrated_session, admin, setup) == 0
+
+
+def test_nothing_is_deleted_before_a_successful_backup(migrated_session, admin, setup):
+    seed_backups(setup[2], 14)
+    assert clean_up(migrated_session, admin, setup) == 0
+    assert not [call for call in setup[2].calls if call[0] == "delete"]
+
+
+def test_delete_failure_is_plain_and_reports_progress(migrated_session, admin, setup):
+    start(migrated_session, admin, setup)
+    seed_backups(setup[2], 14)
+    setup[2].delete_error = http_error(403)
+    with pytest.raises(SendFailed, match="Google refused") as stopped:
+        clean_up(migrated_session, admin, setup)
+    assert "0 old backup(s)" in str(stopped.value)
+    assert "test-token-secret" not in str(stopped.value)
+
+
+def test_only_an_administrator_may_delete(migrated_session, setup):
+    clerk = User(username="sample-clerk", password_hash="test-only")
+    migrated_session.add(clerk)
+    migrated_session.commit()
+    with pytest.raises(NotAllowed):
+        clean_up(migrated_session, clerk, setup)

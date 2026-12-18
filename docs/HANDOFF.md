@@ -236,6 +236,12 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 ## For Aby
 
+### 2026-12-18, from Abhay: WP14-B7 reminder and retention are in `reminder.py` and `gdrive.py`
+
+- `reminder.drive_reminder(session, today)` gives the 90-day banner text from the last `succeeded` `backup_log` row (None while no reminder is due). Use it for the screen banner (WP14-F2).
+- `gdrive.delete_old_backups(session, administrator, store=None, oauth=None)` deletes the oldest marked app-created Drive files above the `drive_backup_retention` setting and returns how many. It does nothing before the first successful backup. Call it after `backup_to_drive` succeeds. It lists the files again itself, so `retention_candidates` on the upload result is only for display.
+- I added `DriveStorage.delete` and a `delete` method on `FakeDrive` in `tests/backup/fakes.py`. Your B5 and B6 tests are unchanged and pass.
+
 ### 2026-12-16, from Abhay: review of WP08-B1 sales returns (PR #162), not approved yet
 
 On `faf8c11`: 1215 tests passed, ruff clean, one head, GitHub check green. The billing guard, limits, stock reversal and money are fine. **Please fix these two before merging:**

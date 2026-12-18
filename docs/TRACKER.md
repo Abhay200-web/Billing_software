@@ -389,10 +389,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: a test upload is downloaded, decrypted, and matches the original bytes.
   - Implemented on 2026-12-18 in `wp/14-encrypted-drive-backup`, building on WP14-B5 connection commit `222022c`, merged into `develop` through PR #170 (`b604bf4`). Adds streamed ZIP/AES-256-GCM encryption, PBKDF2-HMAC-SHA256 with fresh salt/nonce, authenticated decryption, resumable uploads with reserved IDs and checksum verification, safe retries, local artifact preservation and sanitized activity/history. Migration `wp14_drive_backups` follows `wp10_expiry_claims`. Retention candidates use Abhay's existing helper. Fake-Drive round-trip tests compare downloaded/decrypted bytes with the original local snapshot. CI, Abhay's review and real-account acceptance with the private OAuth file remain pending.
   - Validated on 2026-12-18 with all 1441 project tests passing, including 66 new encryption/upload cases. Ruff lint, formatting, the single-head migration guard, schema comparison and diff checks passed. The existing purchase-migration expression-index reflection warning remains.
-- [ ] **WP14-B7** `Abhay`: Quarterly reminder and retention.
+- [x] **WP14-B7** `Abhay`: Quarterly reminder and retention.
   - Do: `pharmacy/services/backup/reminder.py` returns "days since last Drive backup" from `backup_log` (FR-BKP-06). Retention deletes the oldest app-created Drive files above the limit (FR-BKP-08). Upload failures produce a plain-language message (FR-BKP-10).
   - Done when: the banner shows after 90 days in a test, and retention keeps exactly 12 files.
-  - Status (2026-12-12): the reminder and retention rules are built and tested. Not built: reading `backup_log`, deleting in Drive (needs WP14-B5 and B6) and the upload failure message (FR-BKP-10).
+  - Status (2026-12-18): built and tested with the fake Drive. `last_drive_backup` and `drive_reminder` read `backup_log`; `gdrive.delete_old_backups` removes the oldest app-created files above the limit; failure messages are Aby's (WP14-B6). The real-account check waits for the Google sign-in file (D3).
 - [ ] **WP14-B8** `Abhay`: Drive restore.
   - Do: list app-created backups from Drive, download the chosen one, ask for the password, decrypt, and restore (FR-BKP-07).
   - Done when: a Drive backup restores into a test database with the same totals.
