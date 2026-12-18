@@ -354,14 +354,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: behaviour from the legacy `FRMBRS` form. Read the legacy code before building.
   - Done when: the agreed behaviour is tested.
   - Status (2026-12-15): done. The cheque list and cleared date came from WP09-B2; this adds `set_cleared_dates` (all changed rows saved together or none) with tests. Left for WP13-B1: hiding cheques already sent to the accounts package, and the receipt's bank account (the old screen showed only receipts with one).
-- [ ] **WP13-B4** `Abhay`: Tax registers.
+- [x] **WP13-B4** `Abhay`: Tax registers.
   - Do: sales register (sales tax), taxable sales, taxable purchases, taxwise purchases, discount report. No VAT report (decision D16).
   - Done when: tax totals match the legacy register for a test period.
-  - Status (2026-12-14): built and tested in `pharmacy/reports/tax.py`: sales register, sales and purchases by tax rate (taxable and taxwise). Taxable sales of "/" products are the less-margin report (WP11-B2). Checked against the 20 golden bills' net amounts; the golden data has no old register. Not built: the discount report. The old one lists discounts given when a bill was paid, and receipts have no such discount (Q22).
+  - Status (2026-12-14): built and tested in `pharmacy/reports/tax.py`: sales register, sales and purchases by tax rate (taxable and taxwise). Taxable sales of "/" products are the less-margin report (WP11-B2). Checked against the 20 golden bills' net amounts; the golden data has no old register. Discount report not built, on purpose (2026-12-18): the old one lists receipts with a payment discount over Rs 10, and the new program gives none (Q22, shop list question 4). If the shop still gives them, add a payment discount to receipts and build the report then.
 - [x] **WP13-B5** `Abhay`: Viva transfer.
   - Do: behaviour from decision Q2 (default: as legacy code reads). Build after the answer.
   - Done when: the agreed behaviour is tested.
-  - Status (2026-12-15): done and tested, as the old program reads (Q2). Writes the daily file for one company: pieces bought, pieces sold and stock at the end of the day, from the stock history (no `T1`/`T2` counters). The company (`viva_company_id`, old code 047) and folder (`viva_folder`) are now settings. Sales returns are subtracted once WP08 exists. The old batch file copy is not built: the file is written straight into the folder.
+  - Status (2026-12-15): done and tested, as the old program reads (Q2). Writes the daily file for one company: pieces bought, pieces sold and stock at the end of the day, from the stock history (no `T1`/`T2` counters). The company (`viva_company_id`, old code 047) and folder (`viva_folder`) are now settings. Sales returns are taken off the pieces sold (tested with a WP08-B1 return, 2026-12-18). The old batch file copy is not built: the file is written straight into the folder.
 - [ ] **WP13-T1** `Aby`: Ledger and tax tests.
   - Do: debits equal credits test. Tax register test against legacy numbers.
   - Done when: tests pass in CI.

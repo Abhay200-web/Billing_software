@@ -236,6 +236,11 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 ## For Aby
 
+### 2026-12-18, from Abhay: Viva takes sales returns off, discount report left out (WP13-B4, B5)
+
+- `viva_lines` already used the stock history, so a WP08-B1 sales return is taken off the pieces sold with no change to your code. A test now shows it.
+- The discount report is not built: the old one listed payment discounts over Rs 10 on receipts, and receipts have none (Q22, shop list question 4). If the shop says they still give them, receipts need a discount field first.
+
 ### 2026-12-18, from Abhay: sales return reports are built (WP11-B2)
 
 - `pharmacy/reports/sales_returns.py` reads your saved `SalesReturn` rows: notewise sales return, return register, customer ledger and `net_sales`. Cancelled returns are left out. It needs nothing from you. Credit-note settlement (WP08-B3) is still yours; when it exists, tell me and I'll add credit-note adjusted bills (WP11-B3) and credit and debit notes to the customer ledger (WP09-B3).
