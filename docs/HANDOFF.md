@@ -660,6 +660,14 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-18, from Aby: WP14-B5 Google Drive connection backend
+
+- `wp/14-google-drive-connect` adds `pharmacy/services/backup/gdrive.py`. The public calls are `connect_drive(session, user, client_file)`, `drive_client(session, user)`, `disconnect_drive(session, user)` and `is_connected(session, user)`. Every call checks the current administrator flags. Save pending screen changes before calling these services, and call outside a document unit of work. Browser/network calls should run on the backup screen's worker.
+- `connect_drive` accepts the private Google OAuth Desktop app JSON path, opens browser sign-in using PKCE and an ephemeral loopback port, and requests only `drive.file`. The sign-in has a three-minute timeout. The per-Windows-user shop connection is saved under the `Billing Software Google Drive` service and `connection` account in the explicitly selected Windows Credential Manager backend. Credential JSON includes the refresh token and client configuration needed to reconnect after restart.
+- `drive_client` returns the Drive v3 SDK client using saved credentials, refreshing and persisting them when expired. A revoked grant asks for a new connection, while temporary failures preserve the saved connection. `is_connected` checks stored presence without contacting Google. `disconnect_drive` removes the local credential and is safe to repeat. These calls serialize credential changes within the process. Connect, refresh and disconnect write sanitized activity entries, with vault compensation if audit persistence fails.
+- OAuth library logging is suppressed during sign-in and refresh because the SDK can log authorization codes and tokens. SDK/vault failures become plain-language errors. Fifty-one tests use fake Google adapters and a fake credential store, covering restart, scope restrictions, expired/revoked tokens, stale or deleted administrator access, failed sign-in, vault/audit failures, SDK configuration and secret-free logs.
+- Please supply the Desktop OAuth client file privately under D3 so the real-account connect, app-restart reconnect and disconnect acceptance checks can be performed. WP14-B5 stays unchecked until those checks and review are complete. WP14-B6 will use your existing `DriveBackup` retention interface after successful upload.
+
 ### 2026-12-18, from Aby: WP08-B1 date validation and API review fixes
 
 - `wp/08-sales-return-review-fixes` applies both items from your review of PR #162. `_prepare` now refuses return dates before `bill.bill_date` and after today, so both preview and save enforce the same inclusive date interval. The optional keyword-only `today` on preview/save defaults to the local system date, following billing's existing fixed-date testing pattern.
