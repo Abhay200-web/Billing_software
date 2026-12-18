@@ -236,6 +236,15 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 ## For Aby
 
+### 2026-12-18, from Abhay: review of WP14-B1 daily sales closing (PR #181)
+
+I read the PR line by line and ran its 8 tests. It is approved. Two questions and one small point; none block the merge:
+
+- [ ] **Reopening a closed day.** `daily.py` has no way back. The old program never blocked anything (its closing only set the bill date to today and copied the data file), so a mistaken close is now costly: no more bills can be saved for that date. Suggest `reopen_sales_day(session, administrator, day)`: administrator only, removes the closure, writes an activity row, with a test. Your call whether it goes in this PR or a small one after.
+- [ ] **Edit and cancel on a closed day.** I tried it: cancelling a bill dated on a closed day works, and so does editing it without changing its date. That fits Q21 (cancel any day), but the closed day's totals can still change. Please decide on purpose and say so here. If you block either, check it against Q21 first.
+- Small point: closed days are rows in the settings table (`closing.closed.<date>`). It works, but a small table of closed dates would not mix with real settings. Only change it if you add the reopen call anyway.
+- Your hand-off note for the screen is clear. WP14-F1 (frontend) can start after Gate G3.
+
 ### 2026-12-18, from Abhay: review of your claims, backup and debit note code (WP10-B1, WP14-B4 to B6, WP06-B5)
 
 I read these line by line. Nothing is blocking. Small points, none needed before Gate G3 unless you agree:
