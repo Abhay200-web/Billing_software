@@ -32,6 +32,7 @@ from pharmacy.db.models.stock import Batch
 from pharmacy.db.unit_of_work import unit_of_work
 from pharmacy.services import settings
 from pharmacy.services.billing.calculator import LineInput, calculate_bill
+from pharmacy.services.closing.daily import require_open_day
 from pharmacy.services.masters._common import clean_text, get_or_not_found
 from pharmacy.services.masters.taxes import tax_for_code
 from pharmacy.services.numbering import CounterName, financial_year, next_number
@@ -118,6 +119,7 @@ def save_bill(
     ):
         # Reserving the number first also stops two bills reading the same stock.
         number = next_number(session, CounterName.BILL, request.bill_date)
+        require_open_day(session, request.bill_date)
         bill = Bill(number=number, financial_year=financial_year(request.bill_date))
         _fill(session, bill, request, expiry_day, confirmed, _Previous())
         session.add(bill)
@@ -170,6 +172,8 @@ def edit_bill(
         bill = _changeable(session, bill_id)
         if financial_year(request.bill_date) != bill.financial_year:
             raise InvalidInput("The date must stay in the bill's financial year.")
+        if request.bill_date != bill.bill_date:
+            require_open_day(session, request.bill_date)
         _copy_to_audit(session, user, bill)
         previous = _Previous.of(bill)
         _return_stock(session, bill)

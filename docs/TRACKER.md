@@ -367,7 +367,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: tests pass in CI.
 
 ### WP14: Closing and backup (FR-CLS-01 to FR-CLS-03, FR-SYS-01, FR-BKP-01 to FR-BKP-10)
-- [ ] **WP14-B1** `Aby`: Daily sales closing.
+- [x] **WP14-B1** `Aby`: Daily sales closing.
   - Do: show bill date, allow change to system date, close the day's sales, run the local backup (FR-BKP-01).
   - Done when: a closed day rejects new bills dated on that day.
 - [ ] **WP14-B2** `Aby`: Monthly rollover.
