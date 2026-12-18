@@ -36,6 +36,8 @@ _TEXT_DEFAULTS = {
     "printer_mode": "A4",
     "smtp_host": "smtp.gmail.com",
     "smtp_user": "",
+    # The COM port of the SMS modem, for example COM3 (WP15-B1). Empty: none.
+    "sms_port": "",
     # Ledger codes for the accounts transfer (WP13-B1). The numbers are the ones
     # the old program used. The tax accounts have no old number: set them.
     "ledger_cash": "1110001",
@@ -55,6 +57,7 @@ _INT_DEFAULTS = {
     "urgent_expiry_days": 30,
     "drive_backup_retention": 12,
     "smtp_port": 587,
+    "sms_baud": 9600,
     # The supplier company whose daily file goes to Viva (WP13-B5). 0: none.
     "viva_company_id": 0,
 }
@@ -139,6 +142,7 @@ def _decode(key: str, value: str) -> SettingValue:
             number < 0
             or (key == "drive_backup_retention" and number == 0)
             or (key == "smtp_port" and not 1 <= number <= 65535)
+            or (key == "sms_baud" and number == 0)
         ):
             raise InvalidInput(f"{key} is outside its allowed range.")
         return number

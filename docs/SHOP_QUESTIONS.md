@@ -23,9 +23,9 @@ Collected on 2026-12-16. "Now" says what the new software does until we hear oth
 |---|---|---|---|
 | 9 | Is the sample receipt layout acceptable? Do you want the customer's place on it? | First draft | |
 | 10 | Do you type any names or addresses in Malayalam? | Malayalam would print as black boxes on the receipt | |
-| 11 | Do you want text messages? If yes, with a GSM modem (which make and model?) or an online service? (D9) | Messages are off, and none can be sent | |
+| 11 | Do you want text messages? If yes, with a GSM modem (which make and model?) or an online service? (D9) | Messages are off. A modem sender is built but not yet tried on a real modem | |
 | 12 | Is this wording right: "Received Rs 200.00, receipt 1 dated 16-12-2026. Balance Rs 430.00. Thank you." | As shown | |
-| 13 | Do you still use the online statement? If yes, can you give us a sample file? (FR-INT-04) | Not built | |
+| 13 | The old "Online" menu made a file of stock, bills, purchases and returns (`dataexport.txt`) and copied it to the E: drive. Who received it, and do you still send it? If yes, can you give us a sample file? (FR-INT-04) | Not built. The company-wise stock and sales files already exist | |
 
 ### Suppliers and expired goods
 

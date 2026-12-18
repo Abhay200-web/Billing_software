@@ -409,6 +409,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: a queued SMS is sent through a fake adapter in tests.
   - Status (2026-12-12): the waiting list and retry are built and tested with a fake sender. Not built: the real adapter (D9, not chosen) and the receipt SMS (needs receipts, WP09-B1).
   - Status (2026-12-16): the receipt SMS is built and tested: queued by `save_receipt` when the `sms_receipts` setting is on (off by default), removed by `cancel_receipt` if unsent. The wording was agreed by Abhay; the old program's wording is not in its screens. Still open: the real adapter (D9).
+  - Status (2026-12-18): a GSM modem sender is built in `services/integrations/gsm_modem.py` (standard text-mode `AT` commands over a COM port; `sms_port` and `sms_baud` settings) and tested with a fake serial port. Not done: a check with the shop's real modem (D9); left unticked until then.
 - [x] **WP15-B2** `Abhay`: Email.
   - Do: `smtplib` sender with SMTP settings from Settings (FR-INT-02). Used for report and receipt PDFs.
   - Done when: a test email goes through a local test SMTP server.
@@ -419,7 +420,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP15-B4** `Abhay`: Online statement and OrderPro CSV.
   - Do: online statement export (FR-INT-04). OrderPro tab data CSV (FR-INT-06), only if decision Q6 says in scope.
   - Done when: the CSV matches the agreed format.
-  - Status (2026-12-14): `PendingBills.CSV`, `CustomerDatas.CSV` and `ProductDatas.CSV` (added by Abhay's decision, as the old menu wrote it) are built and tested (`reports/orderpro.py`), in the old layout. Not built: the online statement (FR-INT-04; its format is in the old `dataexport.exe`, not seen).
+  - Status (2026-12-14): `PendingBills.CSV`, `CustomerDatas.CSV` and `ProductDatas.CSV` (added by Abhay's decision, as the old menu wrote it) are built and tested (`reports/orderpro.py`), in the old layout. Online statement (FR-INT-04) not built: the old menu ran `dataexport.exe`, which wrote bills, purchases, returns, excess, short, free items and a stock register to `dataexport.txt` and copied it to the E: drive. Its column layout is not readable from the program. Likely covered by the company-wise uploads (WP15-B3); shop question 13 asks who received it and for a sample file. Left unticked until answered.
 - [ ] **WP15-T1** `Aby`: Integration tests.
   - Do: export format tests with sample files. SMS and email tests with fake adapters.
   - Done when: tests pass in CI.
