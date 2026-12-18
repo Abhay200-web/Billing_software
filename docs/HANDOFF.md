@@ -707,6 +707,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-18 — WP14-B3 year-end and compact from Aby
+
+- Aby approved the written Q10 default for this backend. New-year opening stock equals the prior year's closing stock, saved stock history fields carry over, and prior invoices and balances remain readable in the prior-year database.
+- WP14-F1 can call `year_end.close_financial_year(session, administrator, march_31, new_data_folder)` with a new folder under an existing parent. It validates the cut-off and stock history, creates and checks a separate migrated database, and returns its path, the previous database path and 1 April. The existing database stays available. WP14-F1 owns selection of the active year and opening prior files. Prior-year receivables and payables remain in the prior-year file.
+- `compact.compact_database(session, administrator)` checks integrity and references before and after SQLite compaction. It refuses pending changes and reports failed checks. It logs a completed compact in the same database.
+
 ### 2026-12-18 — WP14-B2 monthly rollover from Aby
 
 - Aby confirmed that he notified you before the shared product model and migration edits. Migration `wp14_monthly_rollover` follows `wp14_drive_backups`. It adds four whole-unit counters with zero defaults to existing products.

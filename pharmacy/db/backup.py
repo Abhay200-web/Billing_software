@@ -35,6 +35,22 @@ def file_engine(path: Path) -> Engine:
     return create_db_engine(URL.create("sqlite+pysqlite", database=str(path)))
 
 
+def migration_config(path: Path) -> Config:
+    """Find the bundled migrations and point them at a specific database file."""
+    config = Config()
+    config.set_main_option(
+        "script_location", str(Path(__file__).resolve().parents[2] / "alembic")
+    )
+    config.set_main_option(
+        "sqlalchemy.url",
+        URL.create("sqlite+pysqlite", database=str(path))
+        .render_as_string(hide_password=False)
+        .replace("%", "%%"),
+    )
+    config.attributes["configure_logger"] = False
+    return config
+
+
 def copy_database(source: Engine, destination: Path) -> None:
     """Take a consistent snapshot, including committed data still in the WAL."""
     original = database_path(source)
@@ -66,7 +82,7 @@ def copy_database(source: Engine, destination: Path) -> None:
                 progress=progress,
                 sleep=0.05,
             )
-            _check_integrity(writer.connection.driver_connection)
+            check_integrity(writer.connection.driver_connection)
     finally:
         target.dispose()
 
@@ -85,23 +101,13 @@ def prepare_backup_for_restore(selected: Path, candidate: Path) -> None:
     # New database backups are always made by copy_database's online API.
     with selected.open("rb") as reader, candidate.open("xb") as writer:
         shutil.copyfileobj(reader, writer)
-    config = Config()
-    config.set_main_option(
-        "script_location", str(Path(__file__).resolve().parents[2] / "alembic")
-    )
-    config.set_main_option(
-        "sqlalchemy.url",
-        URL.create("sqlite+pysqlite", database=str(candidate))
-        .render_as_string(hide_password=False)
-        .replace("%", "%%"),
-    )
-    config.attributes["configure_logger"] = False
+    config = migration_config(candidate)
     scripts = ScriptDirectory.from_config(config)
     known = {revision.revision for revision in scripts.walk_revisions()}
     engine = file_engine(candidate)
     try:
         with engine.connect() as connection:
-            _check_integrity(connection.connection.driver_connection)
+            check_integrity(connection.connection.driver_connection)
             heads = MigrationContext.configure(connection).get_current_heads()
             tables = set(inspect(connection).get_table_names())
             if (
@@ -118,7 +124,7 @@ def prepare_backup_for_restore(selected: Path, candidate: Path) -> None:
     engine = file_engine(candidate)
     try:
         with engine.connect() as connection:
-            _check_integrity(connection.connection.driver_connection)
+            check_integrity(connection.connection.driver_connection)
             inspector = inspect(connection)
             tables = set(inspector.get_table_names())
             for table in Base.metadata.sorted_tables:
@@ -130,9 +136,9 @@ def prepare_backup_for_restore(selected: Path, candidate: Path) -> None:
         engine.dispose()
 
 
-def _check_integrity(connection: sqlite3.Connection) -> None:
+def check_integrity(connection: sqlite3.Connection) -> None:
     # Like db/engine.py, SQLite maintenance requires fixed pragmas, with no input.
     if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
-        raise ValueError("The backup's database integrity check failed.")
+        raise ValueError("The database integrity check failed.")
     if connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
-        raise ValueError("The backup contains invalid database references.")
+        raise ValueError("The database contains invalid references.")

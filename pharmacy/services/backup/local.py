@@ -49,7 +49,7 @@ def create_local_backup(session: Session, user: User) -> Path:
     complete = False
     try:
         database_path(engine)
-        _require_clean_session(session)
+        require_clean_session(session)
         folder = _backup_folder(session)
         backup = _snapshot(engine, folder, "backup")
         with unit_of_work(session):
@@ -80,7 +80,7 @@ def restore_local_backup(
     restored = False
     try:
         database = database_path(engine)
-        _require_clean_session(session)
+        require_clean_session(session)
         session.expire_all()
         actor = require_administrator(session, user)
         username = actor.username
@@ -132,7 +132,8 @@ def _backup_folder(session: Session) -> Path:
     return folder.resolve()
 
 
-def _require_clean_session(session: Session) -> None:
+def require_clean_session(session: Session) -> None:
+    """Refuse file maintenance while the caller has pending database writes."""
     if (
         session.new
         or session.dirty
@@ -142,9 +143,7 @@ def _require_clean_session(session: Session) -> None:
             and session.connection().connection.driver_connection.in_transaction
         )
     ):
-        raise NotAllowed(
-            "Finish or cancel the current database changes before backup or restore."
-        )
+        raise NotAllowed("Finish or cancel the current database changes first.")
 
 
 def _snapshot(engine: Engine, folder: Path, prefix: str) -> Path:

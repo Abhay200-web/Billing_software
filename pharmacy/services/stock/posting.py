@@ -33,6 +33,7 @@ class Reason(StrEnum):
     DAMAGE = "Damage"
     VERIFICATION = "Stock verification"
     BATCH_SPLIT = "Batch split"
+    OPENING_STOCK = "Opening stock"
 
 
 @dataclass(frozen=True)
