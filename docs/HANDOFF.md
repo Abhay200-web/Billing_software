@@ -247,6 +247,11 @@ I read these line by line. Nothing is blocking. Small points, none needed before
 - [ ] **WP14-B5 (Drive connect):** every token refresh (about hourly while backing up) writes a "Refresh Google Drive connection" activity row. Consider logging only connect and disconnect, so the log stays readable.
 - WP14-B4, B5 and B6 and WP10-B1 stay unticked until CI, the live Google check (needs the Desktop OAuth file from me, D3) and your own acceptance. I have no further review comments on them.
 
+### 2026-12-18, from Abhay: GSM modem sender (WP15-B1)
+
+- New `services/integrations/gsm_modem.py`: `modem_sender(session)` returns a sender for `sms.send_waiting`. New settings `sms_port` (for example `COM3`) and `sms_baud` (9600); show both on the settings screen when you build it. No migration.
+- Your WP15-T1 can use `GsmModemSender` with a fake port, as `tests/core/integrations/test_gsm_modem.py` does. It has never touched a real modem, because the shop has not chosen one (D9).
+
 ### 2026-12-18, from Abhay: Viva takes sales returns off, discount report left out (WP13-B4, B5)
 
 - `viva_lines` already used the stock history, so a WP08-B1 sales return is taken off the pieces sold with no change to your code. A test now shows it.
