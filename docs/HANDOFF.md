@@ -707,6 +707,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-18 — WP14-B2 monthly rollover from Aby
+
+- Aby confirmed that he notified you before the shared product model and migration edits. Migration `wp14_monthly_rollover` follows `wp14_drive_backups`. It adds four whole-unit counters with zero defaults to existing products.
+- WP14-F1 can use `monthly.last_monthly_close_date(session)` and `monthly.close_month(session, user, close_date)`. Closing copies the live product stock to opening stock, shifts both opening stock snapshots, and stores paid units from active bills dated from the start of the month through the closing date. The snapshots, closing date and log entry commit together. A second close for the same or an earlier month is refused.
+- The December example is in `tests/core/billing/test_monthly_rollover.py`: an opening stock of 120, 15 units added and 40 sold leave an opening stock of 95. LM1 becomes 120, LM2 becomes 100, LMSALE becomes 40, and the close date becomes 31 December 2026. This provides the monthly rollover case for WP14-T1.
+
 ### 2026-12-18 — WP14-B1 daily sales closing from Aby
 
 - WP14-F1 can read `daily.current_billing_date(session)`, check `daily.is_day_closed(session, day)`, and call `daily.change_billing_date_to_today(session, user)`. The date defaults to the system date until a date change or closing saves it.

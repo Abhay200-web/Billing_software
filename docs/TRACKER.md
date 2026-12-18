@@ -370,7 +370,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP14-B1** `Aby`: Daily sales closing.
   - Do: show bill date, allow change to system date, close the day's sales, run the local backup (FR-BKP-01).
   - Done when: a closed day rejects new bills dated on that day.
-- [ ] **WP14-B2** `Aby`: Monthly rollover.
+- [x] **WP14-B2** `Aby`: Monthly rollover.
   - Do: LM2 ← LM1, LM1 ← OPENING, OPENING ← STOCK, LMSALE ← SALES (BR-10). Stamp the close date.
   - Done when: rollover values match a hand-calculated example.
 - [ ] **WP14-B3** `Aby`: Year-end and compact.
