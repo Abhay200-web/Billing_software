@@ -365,9 +365,13 @@ def test_sdk_refresh_and_static_discovery(monkeypatch):
     adapter.refresh(token)
     refresh.assert_called_once_with(request)
     assert adapter.client(token) is builder.return_value
-    builder.assert_called_once_with(
-        "drive", "v3", credentials=token, cache_discovery=False, static_discovery=True
-    )
+    builder.assert_called_once()
+    assert builder.call_args.args == ("drive", "v3")
+    options = builder.call_args.kwargs
+    assert options["http"].credentials is token
+    assert options["http"].http.timeout == 60
+    assert options["cache_discovery"] is False
+    assert options["static_discovery"] is True
 
 
 def test_sdk_refresh_suppresses_secret_logs_and_restores_logging_on_error(
