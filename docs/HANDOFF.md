@@ -236,6 +236,10 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 ## For Aby
 
+### 2026-12-18, from Abhay: sales return reports are built (WP11-B2)
+
+- `pharmacy/reports/sales_returns.py` reads your saved `SalesReturn` rows: notewise sales return, return register, customer ledger and `net_sales`. Cancelled returns are left out. It needs nothing from you. Credit-note settlement (WP08-B3) is still yours; when it exists, tell me and I'll add credit-note adjusted bills (WP11-B3) and credit and debit notes to the customer ledger (WP09-B3).
+
 ### 2026-12-18, from Abhay: WP14-B8 Drive restore is in `gdrive.py`
 
 - `gdrive.list_drive_backups(session, administrator)` gives the app-created backups newest first, for the restore screen (WP14-F2). `gdrive.restore_from_drive(session, administrator, file_id, password)` downloads the chosen file after checking it is a marked, untrashed app backup with the right size and checksum, decrypts it with your `crypto.decrypt_backup`, then calls your `local.restore_local_backup`. It returns your `RestoreResult`, so the screen closes other screens first, shows the safety copy and restarts the app.
