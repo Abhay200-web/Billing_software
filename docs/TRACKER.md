@@ -383,6 +383,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP14-B5** `Aby`: Google Drive connect.
   - Do: `pharmacy/services/backup/gdrive.py`. OAuth 2.0 installed-app flow with `google-auth-oauthlib`, scope `drive.file` only (FR-BKP-03, FR-BKP-04). Refresh token stored in Windows Credential Manager via `keyring` (FR-BKP-09). Disconnect removes the token.
   - Done when: a test account connects, reconnects after restart with no new sign-in, and disconnect clears the token.
+  - Status (2026-12-18): backend connection, saved-token reconnection/refresh and disconnect implemented on `wp/14-google-drive-connect`, with administrator checks, Windows vault storage, safe OAuth logging and 51 offline tests. Live account acceptance needs the privately supplied Desktop OAuth client file and a test Google account (D3). Review, CI and the live check remain pending.
 - [ ] **WP14-B6** `Aby`: Encrypted upload.
   - Do: `pharmacy/services/backup/crypto.py`: zip the local backup, encrypt with AES (`cryptography`), key derived from the admin's password with PBKDF2 and a random salt stored in the file header. Upload to the `PharmacyBackups` folder in Drive (FR-BKP-05). Writes `backup_log` and an activity log row.
   - Done when: a test upload is downloaded, decrypted, and matches the original bytes.
