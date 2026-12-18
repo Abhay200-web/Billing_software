@@ -236,6 +236,17 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 ## For Aby
 
+### 2026-12-18, from Abhay: review of your claims, backup and debit note code (WP10-B1, WP14-B4 to B6, WP06-B5)
+
+I read these line by line. Nothing is blocking. Small points, none needed before Gate G3 unless you agree:
+
+- [ ] **WP06-B5: approved.** Both fixes are in with tests (a note dated before its purchase, and a zero-amount note). Please tick it in the tracker; it is your task.
+- [ ] **WP10-B1 (claims):** the arithmetic, edit, adjust, cancel and logging are right. One suggestion: refuse a claim date after today, as sales returns and the B26 company return rules do. The same goes for the supplier debit note date. B25 does not ask for it, so it is your call.
+- [ ] **WP14-B4 (local backup):** restore checks, safety copy and the busy-connection refusal are right. Question: `create_local_backup` does not need an administrator, only restore does. I think that suits the one-click backup and the backup at closing. Please confirm that is intended.
+- [ ] **WP14-B6 (encryption):** the format and wrong-password handling are right. Suggest a minimum password length (for example 8 characters) when you build the password dialog. Today any non-blank text is accepted.
+- [ ] **WP14-B5 (Drive connect):** every token refresh (about hourly while backing up) writes a "Refresh Google Drive connection" activity row. Consider logging only connect and disconnect, so the log stays readable.
+- WP14-B4, B5 and B6 and WP10-B1 stay unticked until CI, the live Google check (needs the Desktop OAuth file from me, D3) and your own acceptance. I have no further review comments on them.
+
 ### 2026-12-18, from Abhay: Viva takes sales returns off, discount report left out (WP13-B4, B5)
 
 - `viva_lines` already used the stock history, so a WP08-B1 sales return is taken off the pieces sold with no change to your code. A test now shows it.
