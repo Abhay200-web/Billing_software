@@ -52,6 +52,7 @@ Collected on 2026-12-16. "Now" says what the new software does until we hear oth
 | 22 | The new software starts empty, and you type in the data. Nothing is copied from the old program. (Q9) | |
 | 23 | Old VAT and CST reports are not needed. (D16) | |
 | 24 | The "Medical Shop Management" screen is not used. (Q12) | |
+| 31 | When expired goods are returned to the company, the stock leaves the shelf at that moment, and is put back if the return is cancelled. The old program did not reduce stock on this screen. (B26) | |
 
 ## For the accountant
 
