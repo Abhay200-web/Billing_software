@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
-from pharmacy.common.errors import NotAllowed, NotFound
+from pharmacy.common.errors import InvalidInput, NotAllowed, NotFound
 from pharmacy.db.models.billing import Bill
 from pharmacy.db.models.sales import SalesReturn, SalesReturnLine
 from pharmacy.db.models.security import User
@@ -36,18 +36,26 @@ class ReturnRequest:
     items: Sequence[ReturnQuantity]
 
 
-def preview_return(session: Session, request: ReturnRequest) -> ReturnAmounts:
+def preview_return(
+    session: Session, request: ReturnRequest, *, today: dt.date | None = None
+) -> ReturnAmounts:
     """Read the original snapshots and remaining quantities without saving."""
-    return _prepare(session, request)[1]
+    return _prepare(session, request, today=today)[1]
 
 
-def save_return(session: Session, user: User, request: ReturnRequest) -> SalesReturn:
+def save_return(
+    session: Session,
+    user: User,
+    request: ReturnRequest,
+    *,
+    today: dt.date | None = None,
+) -> SalesReturn:
     """Commit the numbered return, stock movements and activity log together."""
     with unit_of_work(
         session, on_conflict="The bill changed. Reopen it and retry the sales return."
     ):
         _lock_bill(session, request.bill_id)
-        bill, amounts = _prepare(session, request)
+        bill, amounts = _prepare(session, request, today=today)
         saved = SalesReturn(
             number=next_number(session, CounterName.RETURN, request.return_date),
             financial_year=financial_year(request.return_date),
@@ -189,8 +197,12 @@ def _lock_bill(session: Session, bill_id: int) -> None:
     )
 
 
-def _prepare(session: Session, request: ReturnRequest) -> tuple[Bill, ReturnAmounts]:
+def _prepare(
+    session: Session, request: ReturnRequest, *, today: dt.date | None = None
+) -> tuple[Bill, ReturnAmounts]:
     financial_year(request.return_date)
+    today = dt.date.today() if today is None else today
+    financial_year(today)
     bill = session.scalar(
         select(Bill)
         .where(Bill.id == request.bill_id)
@@ -201,6 +213,10 @@ def _prepare(session: Session, request: ReturnRequest) -> tuple[Bill, ReturnAmou
         raise NotFound("The original bill was not found.")
     if bill.is_cancelled:
         raise NotAllowed("This bill is cancelled.")
+    if request.return_date < bill.bill_date:
+        raise InvalidInput("The return date cannot be before the original bill date.")
+    if request.return_date > today:
+        raise InvalidInput("The return date cannot be after today.")
     earlier = session.scalars(
         select(SalesReturnLine)
         .join(SalesReturn, SalesReturnLine.return_id == SalesReturn.id)

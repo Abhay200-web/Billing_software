@@ -340,7 +340,10 @@ def test_yearly_numbers_and_cancelled_returns_do_not_use_remaining_quantities(
     second = returns.save_return(migrated_session, user, return_request)
     returns.cancel_return(migrated_session, user, second.id)
     third = returns.save_return(
-        migrated_session, user, replace(return_request, return_date=dt.date(2027, 4, 1))
+        migrated_session,
+        user,
+        replace(return_request, return_date=dt.date(2027, 4, 1)),
+        today=dt.date(2027, 4, 1),
     )
     assert (first.number, second.number, third.number, third.financial_year) == (
         1,
@@ -529,3 +532,67 @@ def test_failed_multibatch_cancellation_rolls_back_earlier_stock_movements(
     assert list(migrated_session.scalars(select(StockMovement))) == history
     assert list(migrated_session.scalars(select(ActivityLog))) == logs
     assert check_stock(migrated_session) == []
+
+
+@pytest.mark.parametrize("operation", ["preview", "save"])
+@pytest.mark.parametrize(
+    ("return_date", "message"),
+    [
+        (dt.date(2025, 1, 1), "before the original bill date"),
+        (DAY - dt.timedelta(days=1), "before the original bill date"),
+        (DAY + dt.timedelta(days=3), "after today"),
+        (dt.date(2035, 1, 1), "after today"),
+    ],
+)
+def test_return_date_limits_leave_stock_numbers_documents_and_logs_unchanged(
+    migrated_session, user, sold, return_request, operation, return_date, message
+):
+    bill, batch = sold
+    history = list(migrated_session.scalars(select(StockMovement)))
+    logs = list(migrated_session.scalars(select(ActivityLog)))
+    received = bill.amount_received
+    invalid = replace(return_request, return_date=return_date)
+    today = DAY + dt.timedelta(days=2)
+    with pytest.raises(InvalidInput, match=message):
+        if operation == "preview":
+            returns.preview_return(migrated_session, invalid, today=today)
+        else:
+            returns.save_return(migrated_session, user, invalid, today=today)
+    assert (batch.stock, batch.product.stock) == (10, 10)
+    assert bill.amount_received == received
+    assert list(migrated_session.scalars(select(SalesReturn))) == []
+    assert list(migrated_session.scalars(select(SalesReturnLine))) == []
+    assert list(migrated_session.scalars(select(StockMovement))) == history
+    assert list(migrated_session.scalars(select(ActivityLog))) == logs
+    assert migrated_session.get(Counter, ("return", 2024)) is None
+    assert migrated_session.get(Counter, ("return", 2026)) is None
+    assert migrated_session.get(Counter, ("return", 2034)) is None
+
+
+@pytest.mark.parametrize("days_after_bill", [0, 1, 2])
+def test_return_dates_from_bill_date_through_today_are_accepted(
+    migrated_session, user, return_request, days_after_bill
+):
+    request = replace(
+        return_request, return_date=DAY + dt.timedelta(days=days_after_bill)
+    )
+    today = DAY + dt.timedelta(days=2)
+    preview = returns.preview_return(migrated_session, request, today=today)
+    saved = returns.save_return(migrated_session, user, request, today=today)
+    assert saved.return_date == request.return_date
+    assert saved.net == preview.net == D(200)
+    assert saved.number == 1
+
+
+@pytest.mark.parametrize("operation", ["preview", "save"])
+def test_future_return_is_refused_using_default_system_date(
+    migrated_session, user, return_request, operation
+):
+    request = replace(
+        return_request, return_date=dt.date.today() + dt.timedelta(days=1)
+    )
+    with pytest.raises(InvalidInput, match="after today"):
+        if operation == "preview":
+            returns.preview_return(migrated_session, request)
+        else:
+            returns.save_return(migrated_session, user, request)
