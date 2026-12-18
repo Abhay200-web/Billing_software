@@ -693,6 +693,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-18 — WP14-B1 daily sales closing from Aby
+
+- WP14-F1 can read `daily.current_billing_date(session)`, check `daily.is_day_closed(session, day)`, and call `daily.change_billing_date_to_today(session, user)`. The date defaults to the system date until a date change or closing saves it.
+- Call `daily.close_sales_day(session, user, day)` with the date displayed to the user. It commits the closure and its activity entry before taking the automatic local backup. It returns the backup path. If the backup fails, the date stays closed and the user can retry with the existing local backup action.
+- Saving cash and credit bills or moving an existing bill to a closed date is refused. The closure check runs in the bill transaction, so a refused save leaves the bill counter and stock intact. The automatic backup uses the existing local backup permissions.
+
 ### 2026-12-18 — WP14-B6 encrypted Drive backup from Aby
 
 - Aby confirmed that he informed you before the shared migration/model-registration edits. `wp/14-encrypted-drive-backup` builds on WP14-B5 connection commit `222022c`, now merged into `develop` through PR #170 (`b604bf4`). The B6 branch was updated onto that merged history before its push. Migration `wp14_drive_backups` follows `wp10_expiry_claims`, creates `backup_log` and registers `models/backup.py`.
