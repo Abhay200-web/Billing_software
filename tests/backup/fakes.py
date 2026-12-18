@@ -1,8 +1,12 @@
 """Offline Google/vault substitutes shared by Drive backup tests."""
 
+from copy import deepcopy
 from datetime import UTC, datetime, timedelta
+from hashlib import md5
 
 from google.oauth2.credentials import Credentials
+from googleapiclient.errors import HttpError
+from httplib2 import Response
 
 from pharmacy.services.backup.gdrive import DRIVE_SCOPE
 
@@ -65,3 +69,108 @@ class FakeGoogleOAuth:
 
     def client(self, saved):
         return self.resource
+
+
+class FakeRequest:
+    def __init__(self, action):
+        self.action = action
+
+    def execute(self):
+        return self.action()
+
+    def next_chunk(self, num_retries):
+        assert num_retries == 2
+        return None, self.action()
+
+
+def http_error(status):
+    return HttpError(
+        Response({"status": str(status)}), b'{"error":{"message":"test-token-secret"}}'
+    )
+
+
+class FakeDrive:
+    """In-memory Drive v3 files resource, including uncertain upload outcomes."""
+
+    def __init__(self):
+        self.items = {}
+        self.content = {}
+        self.upload_error = None
+        self.get_error = None
+        self.list_error = None
+        self.lose_upload_response = False
+        self.corrupt_upload = False
+        self.calls = []
+        self.sequence = 0
+        self.list_pages = None
+
+    def files(self):
+        return self
+
+    def generateIds(self, **kwargs):
+        self.calls.append(("generateIds", kwargs))
+        self.sequence += 1
+        return FakeRequest(lambda: {"ids": [f"backup-{self.sequence}"]})
+
+    def list(self, **kwargs):
+        self.calls.append(("list", kwargs))
+
+        def execute():
+            if "folder" in kwargs["q"]:
+                items = [
+                    item
+                    for item in self.items.values()
+                    if item.get("mimeType") == "application/vnd.google-apps.folder"
+                ]
+                return {"files": deepcopy(items)}
+            if self.list_error:
+                raise self.list_error
+            if self.list_pages is not None:
+                index = int(kwargs.get("pageToken") or 0)
+                return deepcopy(self.list_pages[index])
+            return {"files": deepcopy(list(self.items.values()))}
+
+        return FakeRequest(execute)
+
+    def create(self, **kwargs):
+        self.calls.append(("create", kwargs))
+        body = kwargs["body"]
+
+        def execute():
+            if "media_body" not in kwargs:
+                self.items["folder-1"] = {**deepcopy(body), "id": "folder-1"}
+                return {"id": "folder-1"}
+            if self.upload_error:
+                raise self.upload_error
+            file_id = body["id"]
+            if file_id in self.items:
+                raise http_error(409)
+            media = kwargs["media_body"]
+            content = media.getbytes(0, media.size())
+            item = {
+                **deepcopy(body),
+                "id": file_id,
+                "size": str(len(content)),
+                "md5Checksum": md5(content, usedforsecurity=False).hexdigest(),
+                "createdTime": "2026-12-18T10:00:00Z",
+            }
+            if self.corrupt_upload:
+                item["md5Checksum"] = "wrong"
+            self.items[file_id], self.content[file_id] = item, content
+            if self.lose_upload_response:
+                raise OSError("test-token-secret")
+            return deepcopy(item)
+
+        return FakeRequest(execute)
+
+    def get(self, **kwargs):
+        self.calls.append(("get", kwargs))
+
+        def execute():
+            if self.get_error:
+                raise self.get_error
+            if kwargs["fileId"] not in self.items:
+                raise http_error(404)
+            return deepcopy(self.items[kwargs["fileId"]])
+
+        return FakeRequest(execute)
