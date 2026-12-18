@@ -218,14 +218,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: before an edit, copy the old rows to `bill_edit_audit` (BR-08). Cancel reverses stock and marks the bill cancelled.
   - Done when: audit rows exist after an edit, and cancel restores stock.
   - Status (2026-12-12): built in `pharmacy/services/billing/bills.py` with tests. Today any saved bill can be cancelled; the old program handled an earlier day's bill differently (client to confirm, see HANDOFF).
-- [ ] **WP07-B4** `Abhay`: Search services.
+- [x] **WP07-B4** `Abhay`: Search services.
   - Do: item search by code or name, and by company, supplier, or salesman. Bill and receipt search. Dummy bill (FR-BIL-16) that does not touch stock.
   - Done when: search returns expected rows in tests.
-  - Status (2026-12-13): item, batch, bill and receipt search and the dummy bill built and tested. Not built: item search by salesman; the old item search has nothing like it, so what it should show is to be agreed.
-- [ ] **WP07-B5** `Abhay`: Print data for bills.
+  - Status (2026-12-13): item, batch, bill and receipt search and the dummy bill built and tested. Item search by salesman is not built, by decision D20 (2026-12-18): in the old program the salesman is chosen on the bill, not used to search items.
+- [x] **WP07-B5** `Abhay`: Print data for bills.
   - Do: build the data for the GST invoice, simple bill, and copies (FR-BIL-17). Amount in words uses `rupees_in_words` from WP16-B2 (agree the function signature with Aby first). Bill format settings (FR-BIL-19).
   - Done when: print data for one bill has all the fields of the legacy printout.
-  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Amount in words added 2026-12-15 (`amount_in_words`, from `rupees_in_words`). Waiting: bill format settings (FR-BIL-19; the old screen does nothing, to be agreed). Credit and debit note lines come with WP08.
+  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Amount in words added 2026-12-15 (`amount_in_words`, from `rupees_in_words`). Bill format settings (FR-BIL-19) are not built, by decision D21 (2026-12-18): bills print on A4 from one fixed layout. Credit and debit note lines come with WP08.
 - [ ] **WP07-T1** `Aby`: Golden bill tests.
   - Do: take 20 real legacy bills (anonymised) and recreate them in tests. Check every line, tax, and total.
   - Done when: all 20 pass.
