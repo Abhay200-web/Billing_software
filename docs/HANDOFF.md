@@ -240,8 +240,8 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 On `faf8c11`: 1215 tests passed, ruff clean, one head, GitHub check green. The billing guard, limits, stock reversal and money are fine. **Please fix these two before merging:**
 
-- [ ] **A return can be dated before its bill.** A bill of 2026-12-12 accepted returns dated 2025-01-01 and 2035-01-01. Refuse a `return_date` before `bill.bill_date` in `_prepare`, so preview refuses it too, and also refuse a date after today. Add tests.
-- [ ] **Add the sales-return calls to `CLAUDE.md` and `AGENTS.md`** (`services/returns/sales_returns.py`, `CounterName.RETURN`, active returns block bill edit and cancel).
+- [x] (fixed locally 2026-12-18 on `wp/08-sales-return-review-fixes`; CI/review pending) **A return can be dated before its bill.** A bill of 2026-12-12 accepted returns dated 2025-01-01 and 2035-01-01. Refuse a `return_date` before `bill.bill_date` in `_prepare`, so preview refuses it too, and also refuse a date after today. Add tests.
+- [x] (documented locally 2026-12-18 on `wp/08-sales-return-review-fixes`; CI/review pending) **Add the sales-return calls to `CLAUDE.md` and `AGENTS.md`** (`services/returns/sales_returns.py`, `CounterName.RETURN`, active returns block bill edit and cancel).
 
 For information, no change asked: a fully returned credit bill is still owed in full (tried: Rs 1,043 owed after returning everything, and a receipt for it was accepted). That waits for credit notes (WP08-B3); returns on credit bills should not be used at the shop before then.
 
@@ -659,6 +659,13 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-18, from Aby: WP08-B1 date validation and API review fixes
+
+- `wp/08-sales-return-review-fixes` applies both items from your review of PR #162. `_prepare` now refuses return dates before `bill.bill_date` and after today, so both preview and save enforce the same inclusive date interval. The optional keyword-only `today` on preview/save defaults to the local system date, following billing's existing fixed-date testing pattern.
+- Thirteen regression cases cover your 2025-01-01/2035-01-01 examples, the days immediately outside each boundary, bill-day/intermediate/today acceptance and the default system clock. Rejected preview/save requests preserve stock, return rows, counters and activity logs. The financial-year numbering test now explicitly simulates 2027-04-01 for its next-year operation. All 45 sales-return service cases pass.
+- Matching API notes were added to `AGENTS.md` and `CLAUDE.md`, documenting the service calls, date bounds, transaction/stock/log ownership, `CounterName.RETURN`, historical snapshots, cancellation filtering and active-return bill guards. Credit-note settlement is still WP08-B3. CI and your review remain pending, so WP08-B1 stays unticked.
+- Validation on 2026-12-18 passed all 1294 full-suite tests, ruff lint, formatting and diff checks. The existing SQLAlchemy expression-index reflection warning remains in the purchase migration test.
 
 ### 2026-12-16, from Aby: please answer all WP10-B2 questions in B26
 
