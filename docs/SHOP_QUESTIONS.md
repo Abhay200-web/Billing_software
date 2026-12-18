@@ -13,7 +13,7 @@ Collected on 2026-12-16. "Now" says what the new software does until we hear oth
 | 3 | What should "release" and "hold" do to a customer? (Q4) | Release skips the overdue warning once | |
 | 4 | Do you still give a discount on a bill when it is paid? (Q22) | No. The discount report cannot be built without this | |
 | 5 | What do you want to be able to change in the bill's layout? The old settings screen did nothing. (FR-BIL-19) | No bill layout settings | |
-| 6 | Should the item search show anything by salesman, and if so what? | Not built | |
+| 6 | Should the item search show anything by salesman, and if so what? (D20) | Not built. The salesman is chosen on the bill | |
 | 7 | Do you sell to customers outside Kerala? (Q19) | Bills charge CGST and SGST only | |
 | 8 | Do you sell anything at 12% GST? Do you still need the flood cess? (Q20, Q1) | 12% can be added; cess follows a setting | |
 
@@ -53,6 +53,7 @@ Collected on 2026-12-16. "Now" says what the new software does until we hear oth
 | 23 | Old VAT and CST reports are not needed. (D16) | |
 | 24 | The "Medical Shop Management" screen is not used. (Q12) | |
 | 31 | When expired goods are returned to the company, the stock leaves the shelf at that moment, and is put back if the return is cancelled. The old program did not reduce stock on this screen. (B26) | |
+| 32 | The old "Bill format" screen is not needed: bills print on A4 in one fixed layout with your shop details. (D21) | |
 
 ## For the accountant
 
