@@ -482,6 +482,9 @@ class DriveStorage:
             if not page:
                 return result
 
+    def delete(self, file_id: str) -> None:
+        self.files.delete(fileId=_drive_id(file_id)).execute()
+
 
 @dataclass(frozen=True)
 class DriveBackupResult:
@@ -711,3 +714,47 @@ def retry_drive_backup(
                 record.drive_file_id,
             )
         return _send_backup(session, actor, record, store, oauth)
+
+
+def delete_old_backups(
+    session: Session,
+    user: User,
+    *,
+    store: CredentialStore | None = None,
+    oauth: GoogleOAuth | None = None,
+) -> int:
+    """Delete the oldest app-created Drive backups above the retention limit.
+
+    Returns how many were deleted. Nothing is deleted unless at least one backup
+    has succeeded, and only marked app-created files are ever listed (FR-BKP-08).
+    Run on the backup worker after a successful upload.
+    """
+    with _LOCK:
+        actor = _administrator(session, user)
+        if reminder.last_drive_backup(session) is None:
+            return 0
+        deleted = 0
+        try:
+            with _private_oauth_logs():
+                transport = DriveStorage(
+                    drive_client(session, actor, store=store, oauth=oauth)
+                )
+                for old in reminder.backups_to_delete(session, transport.backups()):
+                    transport.delete(old.file_id)
+                    deleted += 1
+        except Exception as error:  # noqa: BLE001 - Sanitize external SDK/storage failures.
+            message = _failure_message(error)
+            raise SendFailed(
+                f"{message} {deleted} old backup(s) were removed before it stopped."
+            ) from None
+        finally:
+            if deleted:
+                with unit_of_work(session):
+                    activity.log(
+                        session,
+                        actor,
+                        "backup",
+                        "Delete old Google Drive backups",
+                        str(deleted),
+                    )
+        return deleted
