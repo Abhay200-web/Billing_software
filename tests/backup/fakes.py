@@ -186,3 +186,15 @@ class FakeDrive:
             self.content.pop(kwargs["fileId"], None)
 
         return FakeRequest(execute)
+
+    def get_media(self, **kwargs):
+        self.calls.append(("get_media", kwargs))
+
+        def execute():
+            if self.get_error:
+                raise self.get_error
+            if kwargs["fileId"] not in self.content:
+                raise http_error(404)
+            return self.content[kwargs["fileId"]]
+
+        return FakeRequest(execute)

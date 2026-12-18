@@ -236,6 +236,13 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 ## For Aby
 
+### 2026-12-18, from Abhay: WP14-B8 Drive restore is in `gdrive.py`
+
+- `gdrive.list_drive_backups(session, administrator)` gives the app-created backups newest first, for the restore screen (WP14-F2). `gdrive.restore_from_drive(session, administrator, file_id, password)` downloads the chosen file after checking it is a marked, untrashed app backup with the right size and checksum, decrypts it with your `crypto.decrypt_backup`, then calls your `local.restore_local_backup`. It returns your `RestoreResult`, so the screen closes other screens first, shows the safety copy and restarts the app.
+- A wrong password or damaged file is refused before the current database is touched.
+- I added `DriveStorage.download` and `FakeDrive.get_media`, and a 404 message in `_failure_message`. Your tests are unchanged.
+- WP14-T1 is not ticked yet: the monthly rollover test waits for your WP14-B2.
+
 ### 2026-12-18, from Abhay: WP14-B7 reminder and retention are in `reminder.py` and `gdrive.py`
 
 - `reminder.drive_reminder(session, today)` gives the 90-day banner text from the last `succeeded` `backup_log` row (None while no reminder is due). Use it for the screen banner (WP14-F2).

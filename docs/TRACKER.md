@@ -393,12 +393,14 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: `pharmacy/services/backup/reminder.py` returns "days since last Drive backup" from `backup_log` (FR-BKP-06). Retention deletes the oldest app-created Drive files above the limit (FR-BKP-08). Upload failures produce a plain-language message (FR-BKP-10).
   - Done when: the banner shows after 90 days in a test, and retention keeps exactly 12 files.
   - Status (2026-12-18): built and tested with the fake Drive. `last_drive_backup` and `drive_reminder` read `backup_log`; `gdrive.delete_old_backups` removes the oldest app-created files above the limit; failure messages are Aby's (WP14-B6). The real-account check waits for the Google sign-in file (D3).
-- [ ] **WP14-B8** `Abhay`: Drive restore.
+- [x] **WP14-B8** `Abhay`: Drive restore.
   - Do: list app-created backups from Drive, download the chosen one, ask for the password, decrypt, and restore (FR-BKP-07).
   - Done when: a Drive backup restores into a test database with the same totals.
+  - Status (2026-12-18): built and tested with the fake Drive: `gdrive.list_drive_backups` and `gdrive.restore_from_drive` (download, check, decrypt, then Aby's local restore). The real-account check waits for the Google sign-in file (D3).
 - [ ] **WP14-T1** `Abhay`: Tests for WP14.
   - Do: monthly rollover test, local backup and restore test, crypto round-trip test, reminder and retention tests with a fake Drive client (no real Google calls in CI).
   - Done when: tests pass in CI.
+  - Status (2026-12-18): local backup and restore, crypto round trip, reminder, retention and Drive restore tests exist and pass. Still missing: the monthly rollover test, which waits for Aby's WP14-B2 (unticked).
 
 ### WP15: Integrations (FR-INT-01 to FR-INT-07, FR-STK-10)
 - [ ] **WP15-B1** `Abhay`: SMS.
