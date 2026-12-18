@@ -247,6 +247,11 @@ I read these line by line. Nothing is blocking. Small points, none needed before
 - [ ] **WP14-B5 (Drive connect):** every token refresh (about hourly while backing up) writes a "Refresh Google Drive connection" activity row. Consider logging only connect and disconnect, so the log stays readable.
 - WP14-B4, B5 and B6 and WP10-B1 stay unticked until CI, the live Google check (needs the Desktop OAuth file from me, D3) and your own acceptance. I have no further review comments on them.
 
+### 2026-12-18, from Abhay: GSM modem sender (WP15-B1)
+
+- New `services/integrations/gsm_modem.py`: `modem_sender(session)` returns a sender for `sms.send_waiting`. New settings `sms_port` (for example `COM3`) and `sms_baud` (9600); show both on the settings screen when you build it. No migration.
+- Your WP15-T1 can use `GsmModemSender` with a fake port, as `tests/core/integrations/test_gsm_modem.py` does. It has never touched a real modem, because the shop has not chosen one (D9).
+
 ### 2026-12-18, from Abhay: Viva takes sales returns off, discount report left out (WP13-B4, B5)
 
 - `viva_lines` already used the stock history, so a WP08-B1 sales return is taken off the pieces sold with no change to your code. A test now shows it.
@@ -692,6 +697,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-18 — WP14-B1 daily sales closing from Aby
+
+- WP14-F1 can read `daily.current_billing_date(session)`, check `daily.is_day_closed(session, day)`, and call `daily.change_billing_date_to_today(session, user)`. The date defaults to the system date until a date change or closing saves it.
+- Call `daily.close_sales_day(session, user, day)` with the date displayed to the user. It commits the closure and its activity entry before taking the automatic local backup. It returns the backup path. If the backup fails, the date stays closed and the user can retry with the existing local backup action.
+- Saving cash and credit bills or moving an existing bill to a closed date is refused. The closure check runs in the bill transaction, so a refused save leaves the bill counter and stock intact. The automatic backup uses the existing local backup permissions.
 
 ### 2026-12-18 — WP14-B6 encrypted Drive backup from Aby
 
