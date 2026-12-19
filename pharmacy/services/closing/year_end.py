@@ -14,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import InvalidInput, NotAllowed
+from pharmacy.common.money import round_rupees
 from pharmacy.db.backup import (
     check_integrity,
     database_path,
@@ -27,6 +28,7 @@ from pharmacy.db.models.security import User
 from pharmacy.db.models.settings import Setting
 from pharmacy.db.models.stock import Batch, StockMovement
 from pharmacy.db.unit_of_work import unit_of_work
+from pharmacy.reports.daybook import daybook
 from pharmacy.services.backup.local import require_clean_session
 from pharmacy.services.security import activity
 from pharmacy.services.security.permissions import require_administrator
@@ -38,6 +40,7 @@ logger = logging.getLogger(__name__)
 _YEAR_START = "closing.financial_year_start"
 _BILL_DATE = "closing.bill_date"
 _MONTHLY_CLOSE_DATE = "closing.monthly_close_date"
+_CASH_OPENING = "cash_opening_balance"
 _CARRIED_TABLES = {
     "accounts",
     "batches",
@@ -146,6 +149,7 @@ def _prepare_new_database(
     closes_on: dt.date,
     opens_on: dt.date,
 ) -> None:
+    cash_in_hand = str(round_rupees(daybook(source, opens_on).opening))
     command.upgrade(migration_config(candidate), "head")
     engine = file_engine(candidate)
     try:
@@ -159,6 +163,9 @@ def _prepare_new_database(
                     [
                         Setting(key=_YEAR_START, value=opens_on.isoformat()),
                         Setting(key=_BILL_DATE, value=opens_on.isoformat()),
+                        # The cash in hand at the end of the old year, so the new
+                        # year's day book does not start from zero.
+                        Setting(key=_CASH_OPENING, value=cash_in_hand),
                     ]
                 )
                 batches = destination.scalars(select(Batch))
@@ -193,10 +200,7 @@ def _copy_continuing_data(source: Session, destination: Session) -> dict[int, in
         query = select(table)
         if table is Setting.__table__:
             query = query.where(
-                (
-                    ~Setting.key.startswith("closing.")
-                    & (Setting.key != "cash_opening_balance")
-                )
+                (~Setting.key.startswith("closing.") & (Setting.key != _CASH_OPENING))
                 | (Setting.key == _MONTHLY_CLOSE_DATE)
             )
         if table is Batch.__table__:
