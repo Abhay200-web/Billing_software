@@ -332,6 +332,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP12-B1** `Aby`: Stock reports.
   - Do: stock register, stock ledger, closing register, stock and sales status, division valuation.
   - Done when: stock valuation totals match the legacy report for the same data.
+  - Progress (2026-12-19): `wp/12-stock-reports` adds `reports/stock.py`: register for one or all companies, closing register, stock ledger with running balance, stock and sales status (BR-10 figures) and division valuation, for any past day from the stock history. Seven tests. Values use the product's latest purchase rate (the old register's rule). Not yet compared with the old program's totals; questions in HANDOFF B29. Checkbox stays open.
 - [ ] **WP12-B2** `Aby`: Batch, expiry, zero-stock reports.
   - Do: batch details, productwise batchwise, non-moving, short expiry, expiry, zero-stock report and reset.
   - Done when: each report runs and the zero-stock reset is logged.

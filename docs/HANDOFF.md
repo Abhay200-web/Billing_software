@@ -750,7 +750,23 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ---
 
+**B29 (2026-12-19). WP12-B1 stock reports: please check the columns against the old program (Abhay)**
+
+`reports/stock.py` is built from the SRS list and the old register's rule (value at the product's latest purchase rate). The old forms (`frmrptstreg`, `frmrptstockled`, `frmrptstockreg`, `frmrptstval`, `frmstocksales`) are not on Aby's PC, so these points are assumptions.
+1. **Value basis.** Latest purchase rate of the product times quantity, for the closing register and the division valuation. Should it be the batch purchase rate instead? The two differ when batches were bought at different rates.
+   - [ ] Answer (Abhay):
+2. **Stock and sales status (`frmstocksales`).** Built as the BR-10 figures (opening two months ago, last month, opening, last month's sales) beside stock now. Is that what the old form shows?
+   - [ ] Answer (Abhay):
+3. **Closing register.** Leaves out products with no stock. Should it list them with 0?
+   - [ ] Answer (Abhay):
+4. **Matching the old totals.** "Done when" needs the old valuation for the same data. Can you give a sample report (anonymised) to compare?
+   - [ ] Answer (Abhay):
+
 ## For Abhay
+
+### 2026-12-19, from Aby: WP12-B1 stock reports (no migration)
+
+- [ ] `pharmacy/reports/stock.py` is new and reads only. It uses `stock_register` from your `reports/uploads.py` without changing it. Questions are in B29. Your WP12-T1 can start on the register, closing register, ledger and valuation.
 
 ### 2026-12-19, from Aby: WP10-B2 company returns and damage entries (new migration)
 
