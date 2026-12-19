@@ -773,6 +773,10 @@ Aby asks you to answer each point, with the date, after reading `FrmsalesreturnD
 
 ## For Abhay
 
+### 2026-12-19, from Aby: reopen a closed day (WP14-B1 review point 1)
+
+- [ ] Done: `reopen_sales_day(session, administrator, day)` in `services/closing/daily.py`. Administrator only, removes the day's closure, writes an activity row, refuses a day that is not closed. It takes no backup, and other closed days stay closed. Four tests added to `tests/core/billing/test_daily_closing.py`. No migration. I left closed days in the settings table, as you said that only needs changing if reopen was added anyway; tell me if you want the small table. Your other WP14-B1 point (edit and cancel on a closed day) is still open and is my decision to give.
+
 ### 2026-12-19, from Aby: WP12-B1 stock reports (no migration)
 
 - [ ] `pharmacy/reports/stock.py` is new and reads only. It uses `stock_register` from your `reports/uploads.py` without changing it. Questions are in B29. Your WP12-T1 can start on the register, closing register, ledger and valuation.

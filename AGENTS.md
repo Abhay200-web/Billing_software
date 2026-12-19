@@ -143,6 +143,8 @@ WP12-B1 stock reports: `pharmacy/reports/stock.py` supplies `register_table` (th
 
 WP14-B4 to B7 backups: `pharmacy/services/backup/` supplies `local.create_local_backup` and `restore_local_backup`, `gdrive.connect_drive`, `drive_client`, `backup_to_drive`, `retry_drive_backup`, `delete_old_backups`, `list_drive_backups` and `restore_from_drive`, and `crypto.encrypt_backup`/`decrypt_backup`. Run Drive calls on a worker with its own session. After each successful `backup_to_drive`, call `delete_old_backups`: it removes only marked app-created files above the `drive_backup_retention` setting (12), and nothing before a first successful backup. The 90-day banner comes from `reminder.drive_reminder(session, today)`, which reads the last `succeeded` row of `backup_log`. `restore_from_drive(session, admin, file_id, password)` downloads, checks, decrypts and then calls the local restore, so the caller must close other screens first and restart afterwards. Tests use the fakes in `tests/backup/fakes.py`; never call Google.
 
+WP14-B1 closing: `pharmacy/services/closing/daily.py` supplies `current_billing_date`, `change_billing_date_to_today`, `is_day_closed`, `require_open_day`, `close_sales_day` and `reopen_sales_day(session, administrator, day)`. A reopen is administrator only, removes that day's closure, takes no backup and writes the activity row "Reopen daily sales"; other closed days stay closed.
+
 ## 5. How to add a table
 
 1. Pull `develop` first, so your migration goes on top of the newest one.

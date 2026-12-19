@@ -3,7 +3,7 @@
 import datetime as dt
 from pathlib import Path
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from pharmacy.common.errors import BusinessError, InvalidInput, NotAllowed
@@ -12,6 +12,7 @@ from pharmacy.db.models.settings import Setting
 from pharmacy.db.unit_of_work import unit_of_work
 from pharmacy.services.backup import local
 from pharmacy.services.security import activity
+from pharmacy.services.security.permissions import require_administrator
 
 _BILL_DATE = "closing.bill_date"
 _SCREEN = "sales_closing"
@@ -59,6 +60,25 @@ def require_open_day(session: Session, day: dt.date) -> None:
         raise NotAllowed(
             f"Sales for {day.isoformat()} are closed. Choose an open date."
         )
+
+
+def reopen_sales_day(session: Session, user: User, day: dt.date) -> None:
+    """Take back a mistaken close so bills can be dated that day again.
+
+    Administrator only. It does not change the billing date and takes no
+    backup. Later closed days stay closed; their figures were taken before the
+    reopen, so the activity log row is the record of what happened.
+    """
+    if type(day) is not dt.date:
+        raise InvalidInput("Enter the date to reopen.")
+    with unit_of_work(session):
+        actor = require_administrator(session, user)
+        removed = session.execute(
+            delete(Setting).where(Setting.key == _closed_key(day))
+        )
+        if removed.rowcount == 0:
+            raise NotAllowed(f"Sales for {day.isoformat()} are not closed.")
+        activity.log(session, actor, _SCREEN, "Reopen daily sales", day.isoformat())
 
 
 def close_sales_day(

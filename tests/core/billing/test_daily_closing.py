@@ -174,3 +174,70 @@ def test_backup_failure_leaves_date_closed_and_backup_can_be_retried(
     folder = tmp_path / "backups"
     settings.update_settings(migrated_session, user, {"backup_folder": folder})
     assert local.create_local_backup(migrated_session, user).is_file()
+
+
+@pytest.fixture
+def administrator(migrated_session):
+    row = User(username="boss", password_hash="x", is_administrator=True)
+    migrated_session.add(row)
+    migrated_session.commit()
+    return row
+
+
+def test_administrator_reopens_a_closed_day_and_bills_can_be_saved_again(
+    migrated_session, user, administrator, add, save, logged, tmp_path
+):
+    settings.update_settings(migrated_session, user, {"backup_folder": tmp_path})
+    add("A", 10)
+    daily.change_billing_date_to_today(migrated_session, user, today=TODAY)
+    daily.close_sales_day(migrated_session, user, TODAY, today=TODAY)
+    with pytest.raises(NotAllowed, match="closed"):
+        save(1)
+
+    daily.reopen_sales_day(migrated_session, administrator, TODAY)
+
+    assert not daily.is_day_closed(migrated_session, TODAY)
+    assert save(1).bill_date == TODAY
+    assert logged()[-2][2:] == ("Reopen daily sales", TODAY.isoformat())
+    assert logged()[-2][0] == "boss"
+    # The day can be closed again after a reopen.
+    daily.close_sales_day(migrated_session, user, TODAY, today=TODAY)
+    assert daily.is_day_closed(migrated_session, TODAY)
+
+
+def test_reopen_needs_an_available_administrator_and_changes_nothing_otherwise(
+    migrated_session, user, administrator, tmp_path
+):
+    settings.update_settings(migrated_session, user, {"backup_folder": tmp_path})
+    daily.change_billing_date_to_today(migrated_session, user, today=TODAY)
+    daily.close_sales_day(migrated_session, user, TODAY, today=TODAY)
+    with pytest.raises(NotAllowed):
+        daily.reopen_sales_day(migrated_session, user, TODAY)  # not an administrator
+    assert daily.is_day_closed(migrated_session, TODAY)
+    administrator.is_active = False
+    migrated_session.commit()
+    with pytest.raises(NotAllowed):
+        daily.reopen_sales_day(migrated_session, administrator, TODAY)
+    assert daily.is_day_closed(migrated_session, TODAY)
+
+
+def test_reopen_refuses_a_day_that_is_not_closed_and_a_bad_date(
+    migrated_session, administrator, logged
+):
+    with pytest.raises(NotAllowed, match="not closed"):
+        daily.reopen_sales_day(migrated_session, administrator, TODAY)
+    with pytest.raises(InvalidInput, match="date to reopen"):
+        daily.reopen_sales_day(migrated_session, administrator, "2026-12-12")  # type: ignore[arg-type]
+    assert [row for row in logged() if row[2] == "Reopen daily sales"] == []
+
+
+def test_reopening_one_day_leaves_other_closed_days_closed(
+    migrated_session, user, administrator, tmp_path
+):
+    settings.update_settings(migrated_session, user, {"backup_folder": tmp_path})
+    for day in (YESTERDAY, TODAY):
+        daily.change_billing_date_to_today(migrated_session, user, today=day)
+        daily.close_sales_day(migrated_session, user, day, today=day)
+    daily.reopen_sales_day(migrated_session, administrator, YESTERDAY)
+    assert not daily.is_day_closed(migrated_session, YESTERDAY)
+    assert daily.is_day_closed(migrated_session, TODAY)
