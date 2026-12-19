@@ -188,10 +188,9 @@ def test_cancel_restores_stock_keeps_record_and_number(
     assert check_stock(migrated_session) == []
 
 
-def test_cancel_is_refused_if_stock_was_sold_meanwhile_and_changes_nothing(
+def test_cancel_of_a_missing_return_is_refused(
     migrated_session, user, stocked_batch, request_
 ):
-    # Cancelling only adds stock, so it cannot fail for stock; a missing return can.
     with pytest.raises(NotFound):
         cr.cancel_return(migrated_session, user, 999)
 
