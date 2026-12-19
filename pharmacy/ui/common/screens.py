@@ -32,6 +32,42 @@ class Screen:
     administrator_only: bool = False  # never granted to a restricted user
 
 
+def _products(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.masters.products import ProductsScreen
+
+    return ProductsScreen(context)
+
+
+def _companies(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.masters.companies import CompaniesScreen
+
+    return CompaniesScreen(context)
+
+
+def _categories(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.masters.code_name import CategoriesScreen
+
+    return CategoriesScreen(context)
+
+
+def _contents(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.masters.code_name import ContentsScreen
+
+    return ContentsScreen(context)
+
+
+def _taxes(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.masters.taxes import TaxesScreen
+
+    return TaxesScreen(context)
+
+
+def _stores(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.masters.code_name import StoresScreen
+
+    return StoresScreen(context)
+
+
 def _users(context: AppContext) -> QWidget:
     from pharmacy.ui.views.security.users import UsersScreen
 
@@ -45,6 +81,12 @@ def _activity_log(context: AppContext) -> QWidget:
 
 
 SCREENS: tuple[Screen, ...] = (
+    Screen("products", "Products", "Masters", _products),
+    Screen("companies", "Companies", "Masters", _companies),
+    Screen("categories", "Categories", "Masters", _categories),
+    Screen("contents", "Contents", "Masters", _contents),
+    Screen("taxes", "Tax codes", "Masters", _taxes),
+    Screen("stores", "Stores", "Masters", _stores),
     Screen("users", "Users", "Security", _users, administrator_only=True),
     Screen(
         "activity_log",

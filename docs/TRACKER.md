@@ -460,7 +460,7 @@ Frontend starts only after Gate G3. Each screen is built by the WP's lead. The P
 
 - [x] **WP01-F1** `Abhay`: Login window, main window with menu, and user management screens (FR-SEC-01, FR-SEC-02, FR-SEC-04, FR-SEC-06). Menu shows only screens the user can access.
 - [ ] **WP02-F1** `Aby`: Settings screen (FR-SET-01). Folders picked with a folder dialog, not typed.
-- [ ] **WP03-F1** `Abhay`: Product, company, category, content, tax, store screens. Each with a table, an edit form, and a print button for the list.
+- [x] **WP03-F1** `Abhay`: Product, company, category, content, tax, store screens. Each with a table, an edit form, and a print button for the list.
 - [ ] **WP04-F1** `Aby`: Customer, supplier, salesman, route, doctor, bank, offer screens. Route change and customer change screens.
 - [ ] **WP05-F1** `Abhay`: Batch edit and split, stock verification, product transfer screens.
 - [ ] **WP06-F1** `Aby`: Purchase entry, edit, cancel, return, order, payment, supplier debit note screens.

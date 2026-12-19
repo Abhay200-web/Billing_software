@@ -18,7 +18,7 @@ from .conftest import PASSWORD
 SAMPLE = (
     Screen("billing", "Billing", "Sales", lambda context: QWidget()),
     Screen("purchase", "Purchase", "Purchases", lambda context: QWidget()),
-    *SCREENS,
+    *(screen for screen in SCREENS if screen.group == "Security"),
 )
 
 
