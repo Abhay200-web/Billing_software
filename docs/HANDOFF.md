@@ -288,6 +288,12 @@ Aby confirmed on 2026-12-19 that the remaining reports should wait for Abhay's B
 
 ## For Aby
 
+### 2026-12-19, from Abhay: master screens and list printing (WP03-F1, no migration)
+
+- [ ] **Use the same list screen for WP04-F1:** subclass `MasterScreen` in `ui/common/master_screen.py` for customers, suppliers, salesmen, routes, doctors, banks and offers. `ui/views/masters/code_name.py` is the shortest example.
+- [ ] **Printing a list:** `list_html` and `preview` in `ui/common/printing.py`.
+- [ ] `ui/common/screens.py` now has a "Masters" group with six screens; add yours below them.
+
 ### 2026-12-19, from Abhay: login, main window and user screens (WP01-F1, no migration)
 
 - [ ] **Your screens plug in now:** add each to `SCREENS` in `ui/common/screens.py` (settings, purchase, returns and the rest). `CLAUDE.md` and `AGENTS.md` say how. Use the same code as the screen name in your service's activity log.
