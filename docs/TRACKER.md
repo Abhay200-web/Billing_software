@@ -303,6 +303,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP10-T1** `Abhay`: Tests for WP10.
   - Do: claim and acknowledgment flow tests and counter tests.
   - Done when: tests pass in CI.
+  - Status (2026-12-19): claim flow and counter tests are built (`tests/core/claims/test_flow.py`). Still open: acknowledgment slip tests, which need WP10-B4.
 
 **Gate G2:** billing, returns, and receipts pass their golden tests (WP07-T1, WP05-T1).
 
