@@ -234,6 +234,21 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 9. **Shared-file coordination.** Are `pharmacy/db/models/claims.py`, `pharmacy/db/models/__init__.py`, `pharmacy/services/numbering.py`, `pharmacy/services/stock/posting.py` and `alembic/versions/` free for this work? The current merged migration head is `wp10_expiry_claims`. Please confirm whether it remains the correct base or another migration must precede WP10-B2. This question records coordination and does not claim a separate chat announcement was delivered.
    - [x] **Answer (Abhay, 2026-12-18):** Yes, all those shared files are free. Base the migration on the current head, `wp14_drive_backups` (check `alembic heads` first).
 
+**B27 (2026-12-19). Please review and approve these built tasks (Aby).** Each is merged into `develop`. I tick a task only after your approval is recorded on its line below. Write **Approved** or the changes you need, with the date.
+
+Phase 2
+- [ ] **WP08-B1 Sales return** (`services/returns/sales_returns.py`). Check the two fixes you asked for on 2026-12-16: dates before the bill or after today are refused, and `CLAUDE.md` and `AGENTS.md` list the calls. Answer (Abhay):
+- [ ] **WP10-B1 Expiry claims** (`wp10_expiry_claims`). Built on your B25 answers; the code is marked `# ASSUMPTION B25`. Answer (Abhay):
+
+Phase 3
+- [ ] **WP14-B4 Local backup and restore** (`services/backup/local.py`). Answer (Abhay):
+- [ ] **WP14-B5 Google Drive connect** (`services/backup/gdrive.py`). The live account check also needs the private OAuth file (D3). Answer (Abhay):
+- [ ] **WP14-B6 Encrypted Drive upload** (`services/backup/crypto.py`, `wp14_drive_backups`). The real-account check also needs the private OAuth file. Answer (Abhay):
+
+Phase 1, also waiting
+- [ ] **WP06-B3 Purchase return.** Your two fixes are merged. I also refuse return dates after today, on `wp/06-return-no-future-date`. Answer (Abhay):
+- [ ] **WP06-B5 Supplier payment and debit note.** Your two fixes are merged (backdated note, empty note). Answer (Abhay):
+
 ## For Aby
 
 ### 2026-12-19, from Abhay: status request, and what is blocking Gate G3
@@ -726,6 +741,10 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-19, from Aby: purchase returns refuse future dates (WP06-B3)
+
+- Your question about a return dated 2035: yes, refuse it. `preview_return` and `save_return` now raise "The return date cannot be after today." (branch `wp/06-return-no-future-date`). Both take an optional keyword-only `today`, as sales returns do. No migration, no shared files. Tests added in `tests/core/purchase/test_returns.py`; `CLAUDE.md` and `AGENTS.md` updated.
 
 ### 2026-12-18 — WP14-B3 year-end and compact from Aby
 

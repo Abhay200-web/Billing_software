@@ -114,6 +114,49 @@ def test_return_on_or_after_purchase_date_is_allowed(
     assert check_stock(migrated_session) == []
 
 
+@pytest.mark.parametrize("operation", ["preview", "save"])
+def test_return_after_today_is_refused_without_side_effects(
+    migrated_session, migrated_engine, user, return_request, operation
+):
+    request = replace(return_request, return_date=dt.date(2035, 1, 1))
+    with pytest.raises(InvalidInput, match="cannot be after today"):
+        if operation == "preview":
+            returns.preview_return(migrated_session, request)
+        else:
+            returns.save_return(migrated_session, user, request)
+    with Session(migrated_engine) as reader:
+        assert reader.scalars(select(PurchaseReturn)).all() == []
+        assert reader.scalars(select(PurchaseReturnLine)).all() == []
+        assert (
+            reader.scalars(
+                select(Counter).where(Counter.name == "purchase_return")
+            ).all()
+            == []
+        )
+        assert check_stock(reader) == []
+
+
+def test_return_dated_today_is_allowed_and_tomorrow_is_not(
+    migrated_session, user, return_request
+):
+    today = DAY + dt.timedelta(days=1)
+    tomorrow = replace(return_request, return_date=today + dt.timedelta(days=1))
+    with pytest.raises(InvalidInput, match="cannot be after today"):
+        returns.preview_return(migrated_session, tomorrow, today=today)
+    on_today = replace(return_request, return_date=today)
+    returns.preview_return(migrated_session, on_today, today=today)
+    saved = returns.save_return(migrated_session, user, on_today, today=today)
+    assert saved.return_date == today
+
+
+def test_default_today_is_the_system_date(migrated_session, return_request):
+    future = dt.date.today() + dt.timedelta(days=1)
+    with pytest.raises(InvalidInput, match="cannot be after today"):
+        returns.preview_return(
+            migrated_session, replace(return_request, return_date=future)
+        )
+
+
 def test_preview_save_cancel_stock_history_and_activity(
     migrated_session, migrated_engine, user, saved_purchase, return_request, logged
 ):
@@ -370,6 +413,7 @@ def test_numbers_are_yearly_independent_and_never_reused(
             return_date=dt.date(2027, 4, 1),
             items=[returns.ReturnItem(return_request.items[0].purchase_line_id, 1)],
         ),
+        today=dt.date(2027, 4, 2),
     )
     assert (second.financial_year, second.number) == (2026, 2)
     assert (april.financial_year, april.number) == (2027, 1)
