@@ -249,6 +249,30 @@ Phase 1, also waiting
 - [ ] **WP06-B3 Purchase return.** Your two fixes are merged. I also refuse return dates after today, on `wp/06-return-no-future-date`. Answer (Abhay): **Approved** (2026-12-19), including the new "cannot be after today" check, which I read with its tests. Please tick it.
 - [ ] **WP06-B5 Supplier payment and debit note.** Your two fixes are merged (backdated note, empty note). Answer (Abhay): **Approved** (2026-12-16 and again 2026-12-19). Both fixes are in with tests. Please tick it.
 
+**B29 (2026-12-19). WP12-B1 stock reports: please check the columns against the old program (Abhay)** (restored: this text was lost in a merge)
+
+`reports/stock.py` is built from the SRS list and the old register's rule (value at the product's latest purchase rate). The old forms (`frmrptstreg`, `frmrptstockled`, `frmrptstockreg`, `frmrptstval`, `frmstocksales`) are not on Aby's PC, so these points are assumptions.
+1. **Value basis.** Latest purchase rate of the product times quantity, for the closing register and the division valuation. Should it be the batch purchase rate instead? The two differ when batches were bought at different rates.
+   - [ ] Answer (Abhay):
+2. **Stock and sales status (`frmstocksales`).** Built as the BR-10 figures (opening two months ago, last month, opening, last month's sales) beside stock now. Is that what the old form shows?
+   - [ ] Answer (Abhay):
+3. **Closing register.** Leaves out products with no stock. Should it list them with 0?
+   - [ ] Answer (Abhay):
+4. **Matching the old totals.** "Done when" needs the old valuation for the same data. Can you give a sample report (anonymised) to compare?
+   - [ ] Answer (Abhay):
+
+**B30 (2026-12-19). WP12-B2 batch, expiry and zero-stock reports: rules requested from Abhay**
+
+Built in `reports/batches.py` from the SRS list, with these assumptions. The old forms (`FRMRPTBATCH`, `frmrptprodbatch`, `frmrptnonmoving`, `frmrptshortexpiry`, `frmrptexpiry`, `Form2`) are not on Aby's PC.
+1. **Zero-stock reset (`Form2`).** Not built, because nothing says what it does. Does the old form set every product's stock to 0, write off negative stock, or something else? In the new program stock is the total of the batches, so a reset would need a stock posting with a log row. Please say what it should do.
+   - [ ] Answer (Abhay):
+2. **Non-moving.** Built as: stock above 0 and no sale in the chosen dates, with the last sale and the nearest expiry shown. Is that the old meaning, and are the dates chosen on the screen?
+   - [ ] Answer (Abhay):
+3. **Expiry levels.** Expired (before today), Urgent (within `urgent_expiry_days`) and Short (within `expiry_warning_days`), the same test as billing. Should the short-expiry and expiry reports (`frmrptshortexpiry`, `frmrptexpiry`) be one report with a level column, as built?
+   - [ ] Answer (Abhay):
+4. **Short items (`frmrptshortitems`).** Built as products below their reorder level. It is not in the tracker line for WP12-B2 but is in FR-STK-08. Is that right?
+   - [ ] Answer (Abhay):
+
 ## For Aby
 
 ### 2026-12-19, from Abhay: review of WP10-B2 company returns and damage entries
@@ -772,6 +796,10 @@ Aby asks you to answer each point, with the date, after reading `FrmsalesreturnD
    - [ ] Answer (Abhay):
 
 ## For Abhay
+
+### 2026-12-19, from Aby: WP12-B2 batch and expiry reports (no migration)
+
+- [ ] `pharmacy/reports/batches.py` is new and reads only. Questions are in B30; the zero-stock reset is not built until you say what it does. The B29 text (WP12-B1 questions) had been lost in the merge `d22e252`, so I restored it above. Please check the merge did not drop anything else of yours.
 
 ### 2026-12-19, from Aby: year-end now carries the opening cash (WP14-B3 review point 3)
 
