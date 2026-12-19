@@ -398,10 +398,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: list app-created backups from Drive, download the chosen one, ask for the password, decrypt, and restore (FR-BKP-07).
   - Done when: a Drive backup restores into a test database with the same totals.
   - Status (2026-12-18): built and tested with the fake Drive: `gdrive.list_drive_backups` and `gdrive.restore_from_drive` (download, check, decrypt, then Aby's local restore). The real-account check waits for the Google sign-in file (D3).
-- [ ] **WP14-T1** `Abhay`: Tests for WP14.
+- [x] **WP14-T1** `Abhay`: Tests for WP14.
   - Do: monthly rollover test, local backup and restore test, crypto round-trip test, reminder and retention tests with a fake Drive client (no real Google calls in CI).
   - Done when: tests pass in CI.
-  - Status (2026-12-18): local backup and restore, crypto round trip, reminder, retention and Drive restore tests exist and pass. Still missing: the monthly rollover test, which waits for Aby's WP14-B2 (unticked).
+  - Status (2026-12-18): local backup and restore, crypto round trip, reminder, retention and Drive restore tests exist and pass. The monthly rollover test came with Aby's WP14-B2 (`tests/core/billing/test_monthly_rollover.py`: the hand-worked December example, 95 in stock, LM1 120, LM2 100, LMSALE 40, closing date 31 December). Done 2026-12-18; all WP14 cases are covered and pass. The real Google account check (D3) is separate and still pending.
 
 ### WP15: Integrations (FR-INT-01 to FR-INT-07, FR-STK-10)
 - [ ] **WP15-B1** `Abhay`: SMS.
@@ -439,6 +439,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: read the text back from the PDF (pypdf) and check totals match the database. Visual check by both devs against the legacy receipt copy.
   - Done when: totals match and the client approves the layout.
   - Status (2026-12-16): the total checks are built (`tests/pdf/test_receipt_totals.py`): bill rows, total and words read back from the PDF match the database for part payments, one page and several pages. Still open: the layout check by both developers and the client's approval.
+  - Status (2026-12-19): four sample receipts were rendered from made-up data (cash, cheque, cancelled copy, 50 bills over several pages) and shown to Abhay. Only the layout check remains: Abhay, Aby and the client (shop list questions 9 and 10: the customer's place, and Malayalam names, which print as black boxes). Left unticked until then.
 
 ### WP17: Data migration from legacy (NFR-DAT-04, section 6.3)
 **Dropped (2026-12-12, agreed by Abhay and Aby; SRS Q9).** The shop starts with an empty database, so WP17-B1, WP17-B2, WP17-B3, WP17-T1 and WP17-F1 are not built.
@@ -476,6 +477,7 @@ Frontend starts only after Gate G3. Each screen is built by the WP's lead. The P
 ## Phase 5: Testing, printing, and handover (Weeks 12 to 13)
 
 - [ ] **WP18-1** `Abhay`: UAT scripts. One test script per module, based on the golden tests. Client signs off each script.
+  - Status (2026-12-19): ten draft scripts are in `docs/uat/` (login, masters, purchases, stock, billing, sales returns, receipts, reports, accounts and exports, closing and backup), with a sign-off sheet. Figures are worked out by hand and match the golden bills and automated tests. Steps name no screen buttons yet (Phase 4). Still to write: credit and debit notes, company returns and damage entry, orders, acknowledgment slips and stock reports, once Aby builds them. Left unticked until all modules have a script and the client signs each one.
 - [ ] **WP18-2** `Aby`: Bug fixes from UAT. One bug per commit, with the bug ID in the message.
 - [ ] **WP18-3** `Abhay`: Printing tests. Compare printed bills, receipts, and reports with the sample printed bills on the real printers (laser A4 and dot-matrix or thermal, decision D9).
 - [ ] **WP18-4** `Aby`: Installer. PyInstaller bundle wrapped by Inno Setup. Creates the data folder, asks for shop settings, creates the first administrator (NFR-INS-01). Updates keep the data (NFR-INS-02).

@@ -236,6 +236,26 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 
 ## For Aby
 
+### 2026-12-19, from Abhay: status request, and what is blocking Gate G3
+
+All my backend tasks are done or waiting on you or the shop, and the frontend starts only after Gate G3. Please reply here with a line for each (done, in progress, or blocked and why), and the order you plan to build them:
+
+- [ ] **WP08-B2 to B5:** damage, expiry and breakage return; credit notes; debit notes; excess and shortage entries. WP08-B3 also unblocks the credit-note parts of my WP09-B3 and WP11-B3, and WP08-T1.
+- [ ] **WP10-B2 to B4:** company return and damage entry (B26 is answered), company-wise orders, acknowledgment slips. These block my WP10-T1.
+- [ ] **WP12-B1 to B3:** stock, batch, expiry, zero-stock, purchase, free and excess reports. These block my WP12-T1.
+- [ ] **WP15-T1:** integration tests. `tests/core/integrations/test_gsm_modem.py` shows how to use the new modem sender with a fake port.
+- [ ] **Unanswered review points** (details in my notes above): (1) reopening a closed day (WP14-B1); (2) editing and cancelling a bill on a closed day (WP14-B1); (3) year-end must carry the old year's closing cash into `cash_opening_balance` (WP14-B3); (4) monthly close date limits and sales returns in LMSALE (WP14-B2). Also the WP10-B1, WP14-B4 to B6 and WP08-B1 ticks wait for CI and the live Google check (needs my OAuth file, D3).
+- Also waiting on the shop, not on you: shop list questions 9, 10 and 13 (receipt layout, online statement) and the modem (D9).
+
+### 2026-12-19, from Abhay: review of WP14-B2 monthly rollover and WP14-B3 year-end
+
+I read both and their tests. Both are approved. Points for you:
+
+- [ ] **Year-end loses the opening cash (a gap, please fix).** `year_end.py` leaves out `cash_opening_balance` when it copies the settings, and the new file has no earlier days. So the day book in the new year starts at Rs 0 instead of the cash in hand at the end of the old year. In the old file, the cash on 1 April is `daybook(session, opens_on).opening` (from `pharmacy/reports/daybook.py`). Please write that into the new file's `cash_opening_balance` when you create it, and add a test with a cash sale in the old year. It is the same kind of gap as customer and supplier balances (Q23), which you already noted stay in the old file.
+- [ ] **Year-end is refused once any stock moves after 31 March** (`Stock has already been posted after the closing date`). That is safe, but a shop that enters a few April bills in the old file by mistake cannot close the year. Is that what you want? Another way: refuse only when bills exist after the date, and say how to fix it.
+- [ ] **Monthly close takes any date, even a future one.** A close date far in the future would block every later monthly close. Suggest refusing a date after today. The rollover counts bill quantities only, so sales returns are not taken off LMSALE. Please say whether that is intended (the old program's rule is not known).
+- Your WP14-T1 case is in `tests/core/billing/test_monthly_rollover.py`. I used it to tick WP14-T1 (my task). Thank you.
+
 ### 2026-12-18, from Abhay: review of WP14-B1 daily sales closing (PR #181)
 
 I read the PR line by line and ran its 8 tests. It is approved. Two questions and one small point; none block the merge:
