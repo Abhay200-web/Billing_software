@@ -740,6 +740,27 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ---
 
+**B28 (2026-12-19). WP08-B2 customer damage, expiry and breakage return (`FrmsalesreturnD`): rules requested from Abhay**
+
+Aby asks you to answer each point, with the date, after reading `FrmsalesreturnD` in your read-only legacy source. The tracker only says: "separate return type; stock is written off, not returned to sale stock". The source is not on Aby's PC, so each point has a **proposal**, not an agreed rule. Nothing is built until you answer. Customer returns of damaged goods are separate from the shop's own damage entry (B26 answer 7).
+
+1. **Link to the bill and quantity limit.** Proposal: like WP08-B1, linked to one saved bill, and quantities capped by what the bill sold less every earlier active return of either kind (normal and damage together).
+   - [ ] Answer (Abhay):
+2. **Stock effect.** Proposal: stock does not change, because the sale already took it and a damaged item must not go back on sale. No `StockMovement` row is written, since a row cannot have a change of 0. The document is the only record. Is a stock-history trace wanted?
+   - [ ] Answer (Abhay):
+3. **Value, GST and discount.** Proposal: use the WP08-B1 calculator unchanged (whole-bill-only GST, discount and rounding split). Does the old damage screen refund the same amounts as a normal return?
+   - [ ] Answer (Abhay):
+4. **Type and numbering.** Proposal: one document with a type per document (damage, expiry or breakage), and its own yearly series (`CounterName.DAMAGE_RETURN`), apart from `CounterName.RETURN`. Or one type per line? Or share the `RETURN` series?
+   - [ ] Answer (Abhay):
+5. **Dates and cancellation.** Proposal: date not before the bill and not after today, as WP08-B1. Cancel keeps the record and its number and changes no stock. An active damage return blocks bill edit and cancel, as normal returns do.
+   - [ ] Answer (Abhay):
+6. **Credit bills and settlement.** Proposal: the same as WP08-B1; settlement waits for credit notes (WP08-B3).
+   - [ ] Answer (Abhay):
+7. **Reports.** Proposal: the sales return reports (WP11-B2) and `net_sales` include damage returns, with the type shown. Or leave them out?
+   - [ ] Answer (Abhay):
+8. **Shared files.** New table and migration after the current head; `db/models/sales.py` and `numbering.py` change. Are they free?
+   - [ ] Answer (Abhay):
+
 ## For Abhay
 
 ### 2026-12-19, from Aby: purchase returns refuse future dates (WP06-B3)
