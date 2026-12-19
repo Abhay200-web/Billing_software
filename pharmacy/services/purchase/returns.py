@@ -59,25 +59,17 @@ class ReturnAmounts:
     net: Decimal
 
 
-def preview_return(
-    session: Session, request: ReturnRequest, *, today: dt.date | None = None
-) -> ReturnAmounts:
+def preview_return(session: Session, request: ReturnRequest) -> ReturnAmounts:
     """Validate quantities, saved amounts and stock; writes nothing."""
-    return _prepare(session, request, today=today)[2]
+    return _prepare(session, request)[2]
 
 
-def save_return(
-    session: Session,
-    user: User,
-    request: ReturnRequest,
-    *,
-    today: dt.date | None = None,
-) -> PurchaseReturn:
+def save_return(session: Session, user: User, request: ReturnRequest) -> PurchaseReturn:
     with unit_of_work(
         session, on_conflict="The purchase changed. Open it again and retry the return."
     ):
         _lock_purchase(session, request.purchase_id)
-        purchase, prepared, amounts = _prepare(session, request, today=today)
+        purchase, prepared, amounts = _prepare(session, request)
         saved = PurchaseReturn(
             number=next_number(
                 session, CounterName.PURCHASE_RETURN, request.return_date
@@ -217,8 +209,7 @@ def _lock_purchase(session: Session, purchase_id: int) -> None:
     )
 
 
-def _prepare(session: Session, request: ReturnRequest, *, today: dt.date | None = None):
-    today = dt.date.today() if today is None else today
+def _prepare(session: Session, request: ReturnRequest):
     financial_year(request.return_date)
     purchase = session.scalar(
         select(Purchase)
@@ -232,8 +223,6 @@ def _prepare(session: Session, request: ReturnRequest, *, today: dt.date | None 
         raise NotAllowed("This purchase is cancelled.")
     if request.return_date < purchase.entry_date:
         raise InvalidInput("The return date cannot be before the purchase entry date.")
-    if request.return_date > today:
-        raise InvalidInput("The return date cannot be after today.")
     if not request.items:
         raise InvalidInput("Add at least one purchase item to return.")
     sources = {line.id: line for line in purchase.lines}
