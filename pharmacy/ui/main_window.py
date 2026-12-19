@@ -66,11 +66,14 @@ class MainWindow(QMainWindow):
     def menu_codes(self) -> list[str]:
         return list(self._screens)
 
-    def open_screen(self, code: str) -> None:
+    def open_screen(self, code: str) -> bool:
         """Open a fresh copy of the screen, checking access again."""
         screen = self._screens.get(code)
         if screen is None:
-            return
+            return False
+
+        if not self._may_leave():
+            return False
 
         def build() -> None:
             if not self._may_open(screen):
@@ -85,12 +88,25 @@ class MainWindow(QMainWindow):
             self.pages.setCurrentWidget(page)
 
         messages.run_action(self, build)
+        return True
+
+    def _may_leave(self) -> bool:
+        """Ask before throwing away what a screen has not saved."""
+        unsaved = getattr(self.pages.currentWidget(), "unsaved", None)
+        return not (unsaved and unsaved()) or messages.confirm(
+            self, "This screen has details that are not saved. Leave it?"
+        )
 
     def log_off(self) -> None:
         self.logged_off = True
-        self.close()
+        if not self.close():
+            self.logged_off = False
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        if not self._may_leave():
+            event.ignore()
+            return
+
         def record() -> None:
             with self.context.session_factory() as session:
                 auth.log_off(session, self.context.user)
@@ -123,6 +139,11 @@ class MainWindow(QMainWindow):
             item.setData(Qt.ItemDataRole.UserRole, screen.code)
             self.menu.addItem(item)
 
-    def _menu_changed(self, item: QListWidgetItem | None, _previous) -> None:
-        if item is not None:
-            self.open_screen(item.data(Qt.ItemDataRole.UserRole))
+    def _menu_changed(
+        self, item: QListWidgetItem | None, previous: QListWidgetItem | None
+    ) -> None:
+        if item is None or self.open_screen(item.data(Qt.ItemDataRole.UserRole)):
+            return
+        self.menu.blockSignals(True)
+        self.menu.setCurrentItem(previous)
+        self.menu.blockSignals(False)

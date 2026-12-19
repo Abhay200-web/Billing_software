@@ -182,6 +182,31 @@ def edit_bill(
     return bill
 
 
+def preview_edit(
+    session: Session,
+    bill_id: int,
+    request: BillRequest,
+    *,
+    today: dt.date | None = None,
+) -> Bill:
+    """Work out an edited bill and keep nothing, for the screen's totals.
+
+    Unlike dummy_bill, the stock the bill already holds counts as available. It
+    undoes everything in the session.
+    """
+    _check_request(request)
+    expiry_day = max(request.bill_date, today or dt.date.today())
+    try:
+        bill = _changeable(session, bill_id)
+        previous = _Previous.of(bill)
+        _return_stock(session, bill)
+        worked = Bill(number=bill.number, financial_year=bill.financial_year)
+        _fill(session, worked, request, expiry_day, True, previous)
+    finally:
+        session.rollback()
+    return worked
+
+
 def cancel_bill(session: Session, user: User, bill_id: int) -> Bill:
     """Put the stock back and mark the bill cancelled (FR-BIL-14)."""
     with unit_of_work(session):

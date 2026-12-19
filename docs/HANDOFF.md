@@ -288,6 +288,15 @@ Aby confirmed on 2026-12-19 that the remaining reports should wait for Abhay's B
 
 ## For Aby
 
+### 2026-12-19, from Abhay: billing print and find a bill (WP07-F1 complete, no migration)
+
+- [ ] **Screens with unsaved details:** give the screen an `unsaved()` method that returns True. `ui/main_window.py` then asks before the user leaves it, logs off or exits. Use it on your entry screens (WP06-F1, WP08-F1).
+- [ ] `ui/common/screens.py` has "Find a bill" under "Sales". `services/billing/bills.py` has `preview_edit` for the totals of a bill being edited.
+
+### 2026-12-19, from Abhay: billing screen, part 1 (WP07-F1, no migration)
+
+- [ ] `ui/common/screens.py` now has a "Sales" group at the top with "New bill". It is the first screen, so it opens after login.
+
 ### 2026-12-19, from Abhay: stock screens and a product picker (WP05-F1, no migration)
 
 - [ ] **Finding a product on your screens (WP06-F1, WP08-F1, WP10-F1):** `ProductPicker` in `ui/common/product_picker.py` searches by code or name; read `product_id` and connect to `chosen`. `company_combo(context)` is a company drop-down.
