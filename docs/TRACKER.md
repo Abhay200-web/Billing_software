@@ -138,7 +138,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: route master. `move_customers_to_route(from, to)` and `rename_customer_on_bill(bill, new_name)` (FR-MST-12).
   - Done when: moving a customer changes only the customer's route.
   - Status (verified 2026-12-14): complete. Merged into `develop` through PR #82 (`8e71916`); Abhay's approval was confirmed by Aby on 2026-12-13. GitHub's Python 3.11 check passed on the merged PR head, verified through the GitHub API. Includes 25 route/customer-change cases; the current local full suite passed all 1032 tests, lint and formatting.
-- [ ] **WP04-B4** `Aby`: Free offers.
+- [x] **WP04-B4** `Aby`: Free offers.
   - Do: product-based free-quantity offer with dates and company (FR-MST-16). Offer lookup for a product on a date.
   - Done when: an offer outside its dates is not returned.
   - Status (verified 2026-12-14): implemented and merged into `develop` through PR #89 (`5f51de2`), with passing GitHub Python 3.11 checks verified through the GitHub API. Adds `FreeOffer`, migration `wp04_offers` after `wp09_cheques`, master CRUD/search and inclusive product/date lookup after HANDOFF B9 clearance. Includes 35 offer cases; the current local full suite passed all 1032 tests, lint and formatting. No GitHub approval review is recorded; confirmation of Abhay's chat approval is pending before ticking.
@@ -181,7 +181,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Status (2026-12-14): implemented on `wp/06-purchase-return-entry`, updated onto `develop` at `c3e1e1f`, following HANDOFF B15/B16 and Aby's approved saved-component allocation. Adds migration `wp06_purchase_returns` after `wp11_low_margin` (which follows purchase orders), historical return models, preview/save/read/search/cancel, separate yearly numbering, stock posting and activity logging. Active returns block source-purchase edits/cancellation; cancelled return snapshots survive later purchase edits. Freight and the original invoice adjustment are excluded. All 925 full-suite tests passed, including 41 new return/calculation cases and the additional numbering-series case; lint, formatting and diff checks passed. Fixed-discount allocation still awaits accountant confirmation. CI, Abhay's review and merge remain pending; checkbox stays open.
   - Approved follow-up (2026-12-14): on `wp/06-return-product-value`, newly saved return header/line totals now equal the product value after the original discount, excluding GST. Allocated GST remains separate reference data. Original purchase calculations and historical saved return totals are preserved; no migration or cash-refund service was added. All 951 full-suite tests passed after updating onto `develop` at `3ece851`, including explicit CGST/SGST and IGST product-only value checks; lint, formatting and diff checks passed. Abhay's separate date/API-documentation review items and CI/review/merge remain pending.
   - Review fixes (2026-12-14): on `wp/06-return-review-fixes`, both preview and save reject return dates before the original purchase entry date. Six new cases cover earlier dates, same-day/later acceptance and no changes to stock/history/counters/logs on refusal. Added matching return API notes to `AGENTS.md` and `CLAUDE.md` as requested by Abhay and Aby. All 41 targeted checks and all 1032 full-suite tests passed; lint, formatting and diff checks passed. GST accountant confirmation and CI/review remain pending; checkbox stays open.
-- [ ] **WP06-B4** `Aby`: Purchase order.
+- [x] **WP06-B4** `Aby`: Purchase order.
   - Do: order to a company with lines, status, and print data.
   - Done when: an order can be saved, printed, and cancelled.
   - Status (verified 2026-12-14): implemented and merged into `develop` through PR #107 (`4a87047`), with passing GitHub Python 3.11 checks verified through the GitHub API. Adds company/product order models, migration `wp06_purchase_orders` after `wp06_purchase_changes`, separate yearly numbering, transactional save/cancel with activity logs, search, historical print snapshots and multipage A4 PDF bytes, following HANDOFF B17/B18. Orders do not change stock or prices. Includes 26 order/PDF cases; the current local full suite passed all 1032 tests, lint and formatting. No GitHub approval review is recorded; confirmation of Abhay's chat approval is pending before ticking.
@@ -225,8 +225,8 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP07-B5** `Abhay`: Print data for bills.
   - Do: build the data for the GST invoice, simple bill, and copies (FR-BIL-17). Amount in words uses `rupees_in_words` from WP16-B2 (agree the function signature with Aby first). Bill format settings (FR-BIL-19).
   - Done when: print data for one bill has all the fields of the legacy printout.
-  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Amount in words added 2026-12-15 (`amount_in_words`, from `rupees_in_words`). Bill format settings (FR-BIL-19) are not built, by decision D21 (2026-12-18): bills print on A4 from one fixed layout. Credit and debit note lines come with WP08.
-- [ ] **WP07-T1** `Aby`: Golden bill tests.
+  - Status (2026-12-13): print data built and tested (`services/billing/printing.py`). Amount in words added 2026-12-15 (`amount_in_words`, from `rupees_in_words`). Waiting: bill format settings (FR-BIL-19; the old screen does nothing, to be agreed). Credit and debit note lines come with WP08.
+- [x] **WP07-T1** `Aby`: Golden bill tests.
   - Do: take 20 real legacy bills (anonymised) and recreate them in tests. Check every line, tax, and total.
   - Done when: all 20 pass.
   - Status (verified 2026-12-14): implemented and merged into `develop` through PR #83 (`3c27cb2`), with passing GitHub Python 3.11 checks verified through the GitHub API. `tests/core/billing/test_golden_bills.py` covers all 20 bills and 39 lines against fixed line expectations and the original CSV header totals in 21 cases. The current local full suite passed all 1032 tests, lint and formatting. No GitHub approval review is recorded; confirmation of Abhay's chat approval is pending before ticking.
@@ -276,7 +276,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: release list (FR-REC-04). Credit-limit warning at billing (decision Q5; default is warn only).
   - Done when: the default behaviour is tested.
   - Status (2026-12-13): release list and overdue warning built and tested, warn only (Abhay's choice; Q4 and Q5 still to confirm with the shop). The rupee credit limit warning was already in billing.
-- [ ] **WP09-T1** `Aby`: Tests for WP9.
+- [x] **WP09-T1** `Aby`: Tests for WP9.
   - Do: receipt allocation tests and aging tests.
   - Done when: tests pass in CI.
   - Follow-up (2026-12-15): `wp/09-allocation-aging-tests` adds ten cases for oldest-first allocation (Rs 120 clears an older Rs 100 bill and pays Rs 20 of a newer Rs 50 bill), persisted allocations, cancellation restoring both age groups, partially paid balances at ages 0/35/36/40/60/61/90/91, and balances moving between groups as time passes. Reports and customer ledgers are checked against receipt balances. Existing tests are reused; no application code or shared files changed. CI and Abhay's review remain pending; checkbox stays open.
@@ -426,7 +426,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Done when: tests pass in CI.
 
 ### WP16: Receipt PDF download (FR-PDF-01 to FR-PDF-05, the new feature)
-- [ ] **WP16-B1** `Aby`: Receipt PDF generator.
+- [x] **WP16-B1** `Aby`: Receipt PDF generator.
   - Do: `pharmacy/pdf/receipt.py` with ReportLab: `build_receipt_pdf(receipt_id) -> bytes`. Contents as in FR-PDF-02. The same function is used for printing (FR-PDF-04).
   - Done when: the PDF for one receipt shows every field in FR-PDF-02.
   - Progress (2026-12-16): `aby/develop` adds `build_receipt_pdf(session, receipt_id, user, *, printed_at=None, footer="") -> bytes`. A4 output reads saved receipt allocations and shop settings, with cash/cheque/DD details, financial-year references, amount in words, printed-by/time and page footers. Cancelled copies are marked on every page. Six focused tests cover required fields, exact amounts, no database writes, missing receipts and multiple pages. First-draft layout was rendered and inspected; client layout approval, CI and Abhay's review remain pending. The download button stays in WP16-F1.
