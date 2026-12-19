@@ -147,6 +147,8 @@ WP14-B4 to B7 backups: `pharmacy/services/backup/` supplies `local.create_local_
 
 WP14-B1 closing: `pharmacy/services/closing/daily.py` supplies `current_billing_date`, `change_billing_date_to_today`, `is_day_closed`, `require_open_day`, `close_sales_day` and `reopen_sales_day(session, administrator, day)`. A reopen is administrator only, removes that day's closure, takes no backup and writes the activity row "Reopen daily sales"; other closed days stay closed.
 
+Screens (WP01-F1): to add a screen, write its widget under `pharmacy/ui/views/` and add a `Screen(code, title, group, factory)` to `SCREENS` in `pharmacy/ui/common/screens.py`; the menu and the user access check boxes then show it. The factory gets an `AppContext` (`session_factory`, `user`): open a session for each action and close it. Use `TableScreen` (`ui/common/table_screen.py`, table with buttons below), `FormDialog` (`ui/common/forms.py`) and `run_action`, `confirm` (`ui/common/messages.py`); never call `QMessageBox` in a screen, so tests can replace the messages. `services/database.py` `open_database` creates or upgrades the database at start, copying it first.
+
 ## 5. How to add a table
 
 1. Pull `develop` first, so your migration goes on top of the newest one.

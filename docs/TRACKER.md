@@ -303,6 +303,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP10-T1** `Abhay`: Tests for WP10.
   - Do: claim and acknowledgment flow tests and counter tests.
   - Done when: tests pass in CI.
+  - Status (2026-12-19): claim flow and counter tests are built (`tests/core/claims/test_flow.py`). Still open: acknowledgment slip tests, which need WP10-B4.
 
 **Gate G2:** billing, returns, and receipts pass their golden tests (WP07-T1, WP05-T1).
 
@@ -457,7 +458,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 
 Frontend starts only after Gate G3. Each screen is built by the WP's lead. The Pair reviews the PR and builds the shared controls used by that screen. Screens use PySide6 widgets and call services only; no SQL and no business rules in the UI.
 
-- [ ] **WP01-F1** `Abhay`: Login window, main window with menu, and user management screens (FR-SEC-01, FR-SEC-02, FR-SEC-04, FR-SEC-06). Menu shows only screens the user can access.
+- [x] **WP01-F1** `Abhay`: Login window, main window with menu, and user management screens (FR-SEC-01, FR-SEC-02, FR-SEC-04, FR-SEC-06). Menu shows only screens the user can access.
 - [ ] **WP02-F1** `Aby`: Settings screen (FR-SET-01). Folders picked with a folder dialog, not typed.
 - [ ] **WP03-F1** `Abhay`: Product, company, category, content, tax, store screens. Each with a table, an edit form, and a print button for the list.
 - [ ] **WP04-F1** `Aby`: Customer, supplier, salesman, route, doctor, bank, offer screens. Route change and customer change screens.
