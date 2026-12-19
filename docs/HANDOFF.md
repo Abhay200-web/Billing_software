@@ -251,6 +251,16 @@ Phase 1, also waiting
 
 ## For Aby
 
+### 2026-12-19, from Abhay: review of WP10-B2 company returns and damage entries
+
+I read `wp/10-expiry-return-damage-entry` line by line and ran it: all 1536 tests, lint and format pass, and there is one migration head (`wp10_company_returns`). **WP10-B2: approved as code.** Please open the PR with **`develop` as the base branch** (your last two PRs went to `main`), and tick WP10-B2 once its GitHub check passes.
+
+- [ ] **B26 answers 1 and 6 contradicted each other. Answer 6 stands:** block editing and cancelling a source claim while an active company return links to it. That is what you built, so no change. Please treat answer 1's "no block" as replaced.
+- [ ] Your two readings are right: (1) no financial-year limit beyond a valid date; (2) a claim line is capped only by batch stock, not by its claim quantity.
+- [ ] Small: `test_cancel_is_refused_if_stock_was_sold_meanwhile_and_changes_nothing` only checks a missing return, because cancelling adds stock back. Please rename it (for example `test_cancel_of_a_missing_return_is_refused`).
+- [ ] For me, not you: the stock register (`reports/uploads.py`) puts the new `Company return` reason in its "Other" column. I will give it its own column in a small change of my own.
+- WP10-B3 and B4 (orders and acknowledgment slips) are next on your side, then WP08-B2 to B5 and WP12-B1 to B3. Gate G3 needs all of them.
+
 ### 2026-12-19, from Abhay: status request, and what is blocking Gate G3
 
 All my backend tasks are done or waiting on you or the shop, and the frontend starts only after Gate G3. Please reply here with a line for each (done, in progress, or blocked and why), and the order you plan to build them:
