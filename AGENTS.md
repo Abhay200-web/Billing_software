@@ -149,7 +149,7 @@ WP14-B1 closing: `pharmacy/services/closing/daily.py` supplies `current_billing_
 
 Screens (WP01-F1): to add a screen, write its widget under `pharmacy/ui/views/` and add a `Screen(code, title, group, factory)` to `SCREENS` in `pharmacy/ui/common/screens.py`; the menu and the user access check boxes then show it. The factory gets an `AppContext` (`session_factory`, `user`): open a session for each action and close it. Use `TableScreen` (`ui/common/table_screen.py`, table with buttons below), `FormDialog` (`ui/common/forms.py`) and `run_action`, `confirm` (`ui/common/messages.py`); never call `QMessageBox` in a screen, so tests can replace the messages. `services/database.py` `open_database` creates or upgrades the database at start, copying it first.
 
-List screens and printed lists (WP03-F1): for a master list, subclass `MasterScreen` (`ui/common/master_screen.py`: search, Add, Edit, Delete, Print) and give `title`, `columns`, `load`, `dialog` and `remove`; `ui/views/masters/code_name.py` is the shortest example. Print any list with `list_html` and `preview` in `ui/common/printing.py` (A4, preview first, black text even in dark mode).
+List screens and printed lists (WP03-F1): for a master list, subclass `MasterScreen` (`ui/common/master_screen.py`: search, Add, Edit, Delete, Print) and give `title`, `columns`, `load`, `dialog` and `remove`; `ui/views/masters/code_name.py` is the shortest example. Print any list with `list_html` and `preview` in `ui/common/printing.py` (A4, preview first, black text even in dark mode). To find a product on a screen use `ProductPicker`, and for a company drop-down `company_combo`, both in `ui/common/product_picker.py`.
 
 ## 5. How to add a table
 

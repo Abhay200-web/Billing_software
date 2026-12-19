@@ -31,6 +31,18 @@ STOCK_CHANGED = (
 
 
 @dataclass(frozen=True)
+class CountLine:
+    """One batch to count on the shelf, with the stock saved now."""
+
+    batch_id: int
+    product_code: str
+    product_name: str
+    batch_no: str
+    expiry_date: dt.date | None
+    stock: int
+
+
+@dataclass(frozen=True)
 class BatchCount:
     """One line of the count list: the stock shown when it was opened, and
     the stock found on the shelf."""
@@ -48,6 +60,36 @@ class StockMismatch:
     batch_no: str  # empty for a product total
     saved: int
     expected: int
+
+
+def count_lines(
+    session: Session, company_id: int, *, include_empty: bool = False
+) -> list[CountLine]:
+    """A company's batches to count, by product name, oldest entry first.
+
+    ``include_empty`` adds batches with no saved stock, for goods found on the
+    shelf.
+    """
+    query = (
+        select(Batch, Product)
+        .join(Product, Batch.product_id == Product.id)
+        .where(Product.company_id == company_id)
+        .order_by(Product.name, Product.code, Batch.entry_date, Batch.id)
+        .execution_options(populate_existing=True)
+    )
+    if not include_empty:
+        query = query.where(Batch.stock > 0)
+    return [
+        CountLine(
+            batch.id,
+            product.code,
+            product.name,
+            batch.batch_no,
+            batch.expiry_date,
+            batch.stock,
+        )
+        for batch, product in session.execute(query)
+    ]
 
 
 def count_stock(
