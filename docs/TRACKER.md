@@ -378,6 +378,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP14-B3** `Aby`: Year-end and compact.
   - Do: financial year April to March (BR-13). Opening stock carries over. Old years readable (decision Q10). Compact and repair the database (FR-SYS-01), using SQLite `VACUUM` and `PRAGMA integrity_check`.
   - Done when: opening stock for the new year equals closing stock of the old year, and the integrity check passes.
+  - Follow-up (2026-12-19): `wp/14-year-end-opening-cash` writes the old year's closing cash into the new file's `cash_opening_balance` (Abhay's review point), with two tests.
 - [x] **WP14-B4** `Aby`: Local backup and restore.
   - Do: `pharmacy/services/backup/local.py`. Uses SQLite's online backup API (FR-BKP-02) to the backup folder, with a timestamped name. Restore keeps a copy of the current database first (FR-BKP-07).
   - Done when: a backup restores into an empty database with the same totals.
