@@ -205,3 +205,55 @@ def test_year_end_requires_a_march_cutoff_and_administrator(
     with pytest.raises(NotAllowed, match="administrator"):
         year_end.close_financial_year(migrated_session, user, CLOSE, destination)
     assert not destination.exists()
+
+
+def test_the_new_year_opens_with_the_cash_in_hand_at_the_end_of_the_old_year(
+    migrated_session, administrator, product, add, hospital, save, tmp_path
+):
+    from pharmacy.reports.daybook import daybook
+    from pharmacy.services.settings import get_text, update_settings
+
+    add("A", 100)
+    update_settings(migrated_session, administrator, {"cash_opening_balance": "1000"})
+    cash_bill = save(2, bill_date=CLOSE)  # a cash sale on the last day
+    credit_bill = save(1, bill_date=CLOSE, is_cash=False, customer_id=hospital.id)
+    save_receipt(
+        migrated_session,
+        administrator,
+        ReceiptRequest(CLOSE, hospital.id, Decimal(50)),
+    )
+    expected = Decimal(1000) + cash_bill.net + Decimal(50)
+    # The credit bill is not cash, and the cash in hand is not today's total only.
+    assert credit_bill.net not in (cash_bill.net, Decimal(0))
+    assert daybook(migrated_session, OPEN).opening == expected
+
+    result = year_end.close_financial_year(
+        migrated_session, administrator, CLOSE, tmp_path / "next"
+    )
+
+    new_engine = file_engine(result.new_database)
+    try:
+        with make_session_factory(new_engine)() as new:
+            assert Decimal(get_text(new, "cash_opening_balance")) == expected
+            book = daybook(new, OPEN)
+            assert book.opening == expected and book.closing == expected
+    finally:
+        new_engine.dispose()
+
+
+def test_a_year_with_no_cash_activity_carries_the_old_opening_cash_forward(
+    migrated_session, administrator, product, add, tmp_path
+):
+    from pharmacy.services.settings import get_text, update_settings
+
+    add("A", 5)
+    update_settings(migrated_session, administrator, {"cash_opening_balance": "250.5"})
+    result = year_end.close_financial_year(
+        migrated_session, administrator, CLOSE, tmp_path / "quiet"
+    )
+    new_engine = file_engine(result.new_database)
+    try:
+        with make_session_factory(new_engine)() as new:
+            assert get_text(new, "cash_opening_balance") == "250.50"
+    finally:
+        new_engine.dispose()
