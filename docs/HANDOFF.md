@@ -273,6 +273,19 @@ Built in `reports/batches.py` from the SRS list, with these assumptions. The old
 4. **Short items (`frmrptshortitems`).** Built as products below their reorder level. It is not in the tracker line for WP12-B2 but is in FR-STK-08. Is that right?
    - [ ] Answer (Abhay):
 
+**B31 (2026-12-19). WP12-B3 remaining report rules requested from Abhay**
+
+The purchase register, purchase item ledger, purchase return ledger and supplier-wise purchase totals are built in `reports/purchase.py`. Purchases use entry dates, following `tax.bought_lines`; returns use return dates. Saved amounts are summed in Python. Please confirm the remaining reports before Aby implements their business rules. The old forms are unavailable on Aby's PC.
+
+Aby confirmed on 2026-12-19 that the remaining reports should wait for Abhay's B31 answers. Excess and shortage ledgers also await WP08-B5's document APIs.
+
+1. **Free offers, free comparison, free ledger and customer-wise free offers.** Which reports list dated offer-master records, and which list actual free quantities on purchase or bill lines? What quantities does the comparison compare? Please confirm grouping, date filters, treatment of returns, and whether expected free quantities are calculated per bill, line or whole period. Overlapping offers are returned individually by the existing offer service, so please confirm how the comparison handles them.
+   - [ ] Answer (Abhay):
+2. **Sales-purchase-stock report (`FrmRptSalesPurcStock`).** Can the existing `stock.register_table` supply this report, with opening, paid/free purchases, returns, paid/free sales, other movements and closing stock? If it needs a separate layout, please confirm columns and value bases from the old form.
+   - [ ] Answer (Abhay):
+3. **Excess and shortage ledgers.** WP08-B5 has no document models or save/cancel services yet. Please confirm the ledger columns and filters when those document interfaces are agreed. A stock-history-only list would lack saved document prices and batch snapshots.
+   - [ ] Answer (Abhay):
+
 ## For Aby
 
 ### 2026-12-19, from Abhay: review of WP10-B2 company returns and damage entries
@@ -796,6 +809,14 @@ Aby asks you to answer each point, with the date, after reading `FrmsalesreturnD
    - [ ] Answer (Abhay):
 
 ## For Abhay
+
+### 2026-12-19, from Aby: WP12-B3 purchase reports and remaining prerequisites
+
+- `reports/purchase.py` provides `register_table`, `ledger_table`, `return_ledger_table` and `supplierwise_table`, each taking a session, inclusive date range and optional `supplier_id`. Each returns an exportable `Table`. Purchase dates are entry dates, as in your tax register. Return dates are the return's own dates.
+- Cancelled documents are excluded. Register and supplier totals use saved header charges, rounding and net amounts. Item ledgers use saved line prices, amounts, batch numbers and expiry dates, with current product codes and companies through product IDs. Return GST remains separately shown for reference under the existing WP06-B3 treatment.
+- Nine tests in `tests/core/purchase/test_reports.py` cover header versus line totals, filters, cancellation, snapshots after batch edits, product transfers, IGST, financial-year references, invalid periods and empty CSV exports.
+- Local validation passed on 2026-12-19: 1574 tests, `ruff check .`, `ruff format --check .` and `git diff --check`. Pytest reported the existing SQLite expression-index reflection warning in `test_changes_migration.py`. Changes are local on `wp/12-purchase-free-excess-reports`.
+- Please answer B31 for free reports and the sales-purchase-stock layout. Excess and shortage ledgers also await the WP08-B5 document interfaces. WP12-B3 stays open. WP08-B3 continues to wait for your existing answers.
 
 ### 2026-12-19, from Aby: WP12-B2 batch and expiry reports (no migration)
 
