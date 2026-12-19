@@ -32,6 +32,18 @@ class Screen:
     administrator_only: bool = False  # never granted to a restricted user
 
 
+def _billing(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.billing.new_bill import NewBillScreen
+
+    return NewBillScreen(context)
+
+
+def _find_bill(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.billing.find_bill import FindBillScreen
+
+    return FindBillScreen(context)
+
+
 def _products(context: AppContext) -> QWidget:
     from pharmacy.ui.views.masters.products import ProductsScreen
 
@@ -68,6 +80,24 @@ def _stores(context: AppContext) -> QWidget:
     return StoresScreen(context)
 
 
+def _batches(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.stock.batches import BatchesScreen
+
+    return BatchesScreen(context)
+
+
+def _verification(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.stock.verification import VerificationScreen
+
+    return VerificationScreen(context)
+
+
+def _transfer(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.stock.transfer import TransferScreen
+
+    return TransferScreen(context)
+
+
 def _users(context: AppContext) -> QWidget:
     from pharmacy.ui.views.security.users import UsersScreen
 
@@ -81,12 +111,17 @@ def _activity_log(context: AppContext) -> QWidget:
 
 
 SCREENS: tuple[Screen, ...] = (
+    Screen("billing", "New bill", "Sales", _billing),
+    Screen("bill search", "Find a bill", "Sales", _find_bill),
     Screen("products", "Products", "Masters", _products),
     Screen("companies", "Companies", "Masters", _companies),
     Screen("categories", "Categories", "Masters", _categories),
     Screen("contents", "Contents", "Masters", _contents),
     Screen("taxes", "Tax codes", "Masters", _taxes),
     Screen("stores", "Stores", "Masters", _stores),
+    Screen("batches", "Batches", "Stock", _batches),
+    Screen("stock verification", "Stock verification", "Stock", _verification),
+    Screen("product transfer", "Product transfer", "Stock", _transfer),
     Screen("users", "Users", "Security", _users, administrator_only=True),
     Screen(
         "activity_log",

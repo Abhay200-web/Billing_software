@@ -462,9 +462,10 @@ Frontend starts only after Gate G3. Each screen is built by the WP's lead. The P
 - [ ] **WP02-F1** `Aby`: Settings screen (FR-SET-01). Folders picked with a folder dialog, not typed.
 - [x] **WP03-F1** `Abhay`: Product, company, category, content, tax, store screens. Each with a table, an edit form, and a print button for the list.
 - [ ] **WP04-F1** `Aby`: Customer, supplier, salesman, route, doctor, bank, offer screens. Route change and customer change screens.
-- [ ] **WP05-F1** `Abhay`: Batch edit and split, stock verification, product transfer screens.
+- [x] **WP05-F1** `Abhay`: Batch edit and split, stock verification, product transfer screens.
 - [ ] **WP06-F1** `Aby`: Purchase entry, edit, cancel, return, order, payment, supplier debit note screens.
-- [ ] **WP07-F1** `Abhay`: Billing screen (keyboard first, NFR-USA-01), bill search, bill edit and cancel, bill print and preview, item search popup, tear-off print steps.
+- [x] **WP07-F1** `Abhay`: Billing screen (keyboard first, NFR-USA-01), bill search, bill edit and cancel, bill print and preview, item search popup, tear-off print steps.
+  - Status (2026-12-19): built and covered by tests: new bill, item and customer search, bill print with preview, find, edit and cancel. Tear-off steps are left out: they fed dot-matrix paper, and bills print on A4 (D9). The printed layout is still to be compared with a real bill.
 - [ ] **WP08-F1** `Aby`: Sales return, damage return, credit and debit note screens (with settlement), excess and shortage screens.
 - [ ] **WP09-F1** `Abhay`: Receipt entry, cheque screen, mode-wise receipt, outstanding, aging, customer ledger, release list screens.
 - [ ] **WP10-F1** `Aby`: Claim, expiry return, order entry, acknowledgment screens.

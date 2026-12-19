@@ -47,7 +47,7 @@ def paint_document(html: str, printer: QPagedPaintDevice) -> int:
     document.documentLayout().setPaintDevice(printer)
     document.setDefaultFont(QFont("Segoe UI", 9))
     # Paper is white: without this, Windows dark mode prints white text.
-    document.setDefaultStyleSheet("h2, h3, th, td, b { color: black; }")
+    document.setDefaultStyleSheet("h2, h3, p, th, td, b { color: black; }")
     document.setHtml(html)
     area = printer.pageLayout().paintRectPixels(printer.resolution())
     footer = printer.resolution() // 3  # a third of an inch

@@ -8,7 +8,7 @@ import pytest
 
 from pharmacy.db.engine import make_session_factory
 from pharmacy.services.security import passwords, users
-from pharmacy.ui.common import messages
+from pharmacy.ui.common import messages, printing
 from pharmacy.ui.common.screens import AppContext
 
 PASSWORD = "secret-1"
@@ -43,3 +43,11 @@ def admin(session_factory):
 @pytest.fixture
 def context(session_factory, admin):
     return AppContext(session_factory, admin)
+
+
+@pytest.fixture
+def previews(monkeypatch):
+    """The pages that would have opened in the print preview."""
+    seen: list[str] = []
+    monkeypatch.setattr(printing, "preview", lambda parent, html: seen.append(html))
+    return seen
