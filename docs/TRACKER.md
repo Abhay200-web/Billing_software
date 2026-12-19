@@ -340,6 +340,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP12-B3** `Aby`: Purchase, free, excess reports.
   - Do: purchase register, purchase ledger, purchase return ledger, supplier-wise purchase, free offers and comparison and free ledger, excess and shortage ledgers, sales-purchase-stock report.
   - Done when: each report runs for a test period.
+  - Progress (2026-12-19): `wp/12-purchase-free-excess-reports` adds the purchase register, item ledger, return ledger and supplier-wise totals in `reports/purchase.py`, with nine tests. Free-report calculations and the sales-purchase-stock layout await HANDOFF B31 answers. Excess and shortage ledgers await WP08-B5 document interfaces. Checkbox stays open.
 - [ ] **WP12-T1** `Abhay`: Report tests.
   - Do: stock valuation test and a free-offer report test.
   - Done when: tests pass in CI.
