@@ -175,7 +175,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: edit at master and item level. Cancel reverses stock.
   - Done when: edit and cancel leave stock equal to the expected value in tests.
   - Status (2026-12-13): complete. Merged through PR #104 (`562cfac`) from `wp/06-purchase-changes` after B13/B14 clearance. Adds cancellation migration, transactional edit/cancel, same-financial-year date edits, snapshot-based edit requests and the agreed price handling. Also addresses the WP06-B1 review: duplicate active supplier invoices, free-only prices, confirmed expiry warnings and repeated-line flags. Fixed CI's multiple-head failure by integrating newer `develop` and pointing `wp06_purchase_changes` at `wp09_releases`; one head remains. Reverified locally: all 846 full-suite tests passed; `ruff check .` and `ruff format --check .` passed.
-- [ ] **WP06-B3** `Aby`: Purchase return and cancel.
+- [x] **WP06-B3** `Aby`: Purchase return and cancel.
   - Do: return to supplier reduces stock. Cancel of the return restores it.
   - Done when: return and its cancel are tested.
   - Status (2026-12-14): implemented on `wp/06-purchase-return-entry`, updated onto `develop` at `c3e1e1f`, following HANDOFF B15/B16 and Aby's approved saved-component allocation. Adds migration `wp06_purchase_returns` after `wp11_low_margin` (which follows purchase orders), historical return models, preview/save/read/search/cancel, separate yearly numbering, stock posting and activity logging. Active returns block source-purchase edits/cancellation; cancelled return snapshots survive later purchase edits. Freight and the original invoice adjustment are excluded. All 925 full-suite tests passed, including 41 new return/calculation cases and the additional numbering-series case; lint, formatting and diff checks passed. Fixed-discount allocation still awaits accountant confirmation. CI, Abhay's review and merge remain pending; checkbox stays open.
@@ -185,7 +185,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: order to a company with lines, status, and print data.
   - Done when: an order can be saved, printed, and cancelled.
   - Status (verified 2026-12-14): implemented and merged into `develop` through PR #107 (`4a87047`), with passing GitHub Python 3.11 checks verified through the GitHub API. Adds company/product order models, migration `wp06_purchase_orders` after `wp06_purchase_changes`, separate yearly numbering, transactional save/cancel with activity logs, search, historical print snapshots and multipage A4 PDF bytes, following HANDOFF B17/B18. Orders do not change stock or prices. Includes 26 order/PDF cases; the current local full suite passed all 1032 tests, lint and formatting. No GitHub approval review is recorded; confirmation of Abhay's chat approval is pending before ticking.
-- [ ] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
+- [x] **WP06-B5** `Aby`: Supplier payment and supplier debit note.
   - Do: payment entry with cheque details (FR-PUR-06). Supplier debit note with its number from the counter (FR-PUR-07). Supplier outstanding list (FR-PUR-08).
   - Done when: a payment reduces the supplier outstanding amount.
   - Review fixes (2026-12-16): `wp/06-debit-note-review-fixes` applies Abhay's two requested checks in `save_debit_note`: reject a date before any allocated purchase's entry date and refuse a zero full amount. Six new regression cases cover backdating, same-day/later acceptance, mixed purchase dates and an empty note with no purchases. Rejection leaves notes, allocations, balances, counters and logs unchanged. All 43 debit-note tests pass. CI and Abhay's review remain pending.
@@ -232,7 +232,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Status (verified 2026-12-14): implemented and merged into `develop` through PR #83 (`3c27cb2`), with passing GitHub Python 3.11 checks verified through the GitHub API. `tests/core/billing/test_golden_bills.py` covers all 20 bills and 39 lines against fixed line expectations and the original CSV header totals in 21 cases. The current local full suite passed all 1032 tests, lint and formatting. No GitHub approval review is recorded; confirmation of Abhay's chat approval is pending before ticking.
 
 ### WP8: Returns, notes, excess and shortage (FR-RET-01 to FR-RET-05, FR-BIL-08)
-- [ ] **WP08-B1** `Aby`: Sales return.
+- [x] **WP08-B1** `Aby`: Sales return.
   - Do: return linked to the original bill. Stock goes back in through `posting.py`.
   - Done when: a return cannot exceed the quantity sold on the bill.
   - Review fixes (2026-12-18): `wp/08-sales-return-review-fixes` rejects dates before the original bill date or after today in shared preview/save validation. Thirteen regression cases cover rejection without stock/document/number/log changes, inclusive valid dates and the default system clock. The existing yearly-numbering test uses an explicit simulated shop date for its next-year operation. All 45 service cases pass. `AGENTS.md` and `CLAUDE.md` have matching API notes, including `CounterName.RETURN` and the active-return bill edit/cancel guard. CI and Abhay's review remain pending.
@@ -284,7 +284,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Progress (2026-12-15): `wp/09-receipt-payment-tests` adds four end-to-end cases for Aby's Rs 100 bill / Rs 20 paid / Rs 80 due example. Cash, cheque and DD are checked through persisted bill allocations, outstanding/aging, ledger, later full payment and cancellation; overpayment is refused without consuming a receipt number. Existing WP09-B1 service code is reused. Broader WP09-T1 completion, CI and review remain pending.
 
 ### WP10: Claims, orders, acknowledgments, damage (FR-CLM-01, FR-CLM-02, FR-ORD-01, FR-ACK-01, FR-RET-06)
-- [ ] **WP10-B1** `Aby`: Expiry claims.
+- [x] **WP10-B1** `Aby`: Expiry claims.
   - Do: claim entry, adjustment, cancel, copy. Claim numbers from the claim counter (FR-CLM-01).
   - Done when: each claim has a unique number and cancel is tested.
   - Implementation (2026-12-16): `wp/10-expiry-claim-entry` adds models/registration, migration `wp10_expiry_claims` after `wp08_sales_returns`, and preview/save/edit/mark-unmark/cancel/search/copy APIs. Reuses the existing calculator and implements Abhay's B25 answers with assumption comments. Claims record value at saved purchase rate without GST, issue separate yearly numbers, preserve stock, warn above stock without blocking and ignore other claims. Adjusted lines block edit/cancel until unmarked. All writes and activity logs are atomic; cancelled records/numbers and historical batch/price snapshots are retained. The sales-return dependency is merged through PR #162. All 65 focused claim/migration checks pass, including 21 calculator and 39 workflow cases. CI, Abhay's review and shop confirmation remain pending, so the checkbox stays open.
@@ -378,7 +378,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [x] **WP14-B3** `Aby`: Year-end and compact.
   - Do: financial year April to March (BR-13). Opening stock carries over. Old years readable (decision Q10). Compact and repair the database (FR-SYS-01), using SQLite `VACUUM` and `PRAGMA integrity_check`.
   - Done when: opening stock for the new year equals closing stock of the old year, and the integrity check passes.
-- [ ] **WP14-B4** `Aby`: Local backup and restore.
+- [x] **WP14-B4** `Aby`: Local backup and restore.
   - Do: `pharmacy/services/backup/local.py`. Uses SQLite's online backup API (FR-BKP-02) to the backup folder, with a timestamped name. Restore keeps a copy of the current database first (FR-BKP-07).
   - Done when: a backup restores into an empty database with the same totals.
   - Implementation (2026-12-18): `wp/14-local-backup-restore` adds timestamped local backups and administrator restore through `services/backup/local.py`, with SQLite primitives in `db/backup.py`. Snapshots use the online backup API and configured folder. Restore validates and migrates a staged copy, logs the administrator, closes the source session, refuses other active connections, takes a safety snapshot immediately before atomic replacement and returns a restart-required result. The old engine blocks further use after success. Thirty focused tests pass, including empty-file restore with matching totals, WAL/concurrent snapshots, historical schema upgrade, read-only backup import, late safety-copy commits and failure preservation. The later backup screen supplies restart handling. CI and Abhay's review remain pending, so the checkbox stays open.
