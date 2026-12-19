@@ -727,6 +727,10 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-19, from Aby: purchase returns refuse future dates (WP06-B3)
+
+- Your question about a return dated 2035: yes, refuse it. `preview_return` and `save_return` now raise "The return date cannot be after today." (branch `wp/06-return-no-future-date`). Both take an optional keyword-only `today`, as sales returns do. No migration, no shared files. Tests added in `tests/core/purchase/test_returns.py`; `CLAUDE.md` and `AGENTS.md` updated.
+
 ### 2026-12-18 — WP14-B3 year-end and compact from Aby
 
 - Aby approved the written Q10 default for this backend. New-year opening stock equals the prior year's closing stock, saved stock history fields carry over, and prior invoices and balances remain readable in the prior-year database.
