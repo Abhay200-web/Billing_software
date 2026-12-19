@@ -97,6 +97,8 @@ WP10-B2 company returns and damage: `pharmacy/services/claims/company_returns.py
 
 WP12-B1 stock reports: `pharmacy/reports/stock.py` supplies `register_table` (the WP15-B3 register for one company or all, with a total row), `closing_register(session, day)`, `stock_ledger(session, product_id, date_from, date_to)` (running balance), `stock_and_sales_status` (the monthly closing figures beside stock now) and `division_valuation`. Quantities for any past day come from the stock history; values use the product's latest purchase rate, as the old register did. Company returns show under "Other" in the register. Not yet compared with the old program's totals (HANDOFF B29).
 
+WP12-B2 batch and expiry reports: `pharmacy/reports/batches.py` supplies `batch_details`, `productwise_batchwise`, `expiry_report(session, today)` (levels Expired, Urgent, Short from the `urgent_expiry_days` and `expiry_warning_days` settings, the same test as `allocate`), `expiry_level`, `non_moving` (no sale in the period; assumption, HANDOFF B30), `zero_stock` and `short_items` (below the reorder level). The zero-stock reset is not built (HANDOFF B30).
+
 ## Git and task workflow
 
 - Work on a branch named `wp/<nn>-<name>`, for example `wp/01-security`. Never commit to `develop` directly.

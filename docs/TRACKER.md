@@ -336,6 +336,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP12-B2** `Aby`: Batch, expiry, zero-stock reports.
   - Do: batch details, productwise batchwise, non-moving, short expiry, expiry, zero-stock report and reset.
   - Done when: each report runs and the zero-stock reset is logged.
+  - Progress (2026-12-19): `wp/12-batch-expiry-reports` adds `reports/batches.py`: batch details, productwise batchwise, expiry report (Expired, Urgent, Short), non-moving, zero stock and short items, with 12 tests. The zero-stock reset is not built: its rule is not known (HANDOFF B30). Checkbox stays open.
 - [ ] **WP12-B3** `Aby`: Purchase, free, excess reports.
   - Do: purchase register, purchase ledger, purchase return ledger, supplier-wise purchase, free offers and comparison and free ledger, excess and shortage ledgers, sales-purchase-stock report.
   - Done when: each report runs for a test period.
