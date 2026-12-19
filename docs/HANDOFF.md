@@ -234,7 +234,32 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 9. **Shared-file coordination.** Are `pharmacy/db/models/claims.py`, `pharmacy/db/models/__init__.py`, `pharmacy/services/numbering.py`, `pharmacy/services/stock/posting.py` and `alembic/versions/` free for this work? The current merged migration head is `wp10_expiry_claims`. Please confirm whether it remains the correct base or another migration must precede WP10-B2. This question records coordination and does not claim a separate chat announcement was delivered.
    - [x] **Answer (Abhay, 2026-12-18):** Yes, all those shared files are free. Base the migration on the current head, `wp14_drive_backups` (check `alembic heads` first).
 
+**B27 (2026-12-19). Please review and approve these built tasks (Aby).** Each is merged into `develop`. I tick a task only after your approval is recorded on its line below. Write **Approved** or the changes you need, with the date.
+
+Phase 2
+- [ ] **WP08-B1 Sales return** (`services/returns/sales_returns.py`). Check the two fixes you asked for on 2026-12-16: dates before the bill or after today are refused, and `CLAUDE.md` and `AGENTS.md` list the calls. Answer (Abhay): **Approved** (2026-12-19). Both fixes are in and tested (date before the bill or after today refused; calls listed in `CLAUDE.md` and `AGENTS.md`). Please tick it.
+- [ ] **WP10-B1 Expiry claims** (`wp10_expiry_claims`). Built on your B25 answers; the code is marked `# ASSUMPTION B25`. Answer (Abhay): **Approved** (2026-12-19). Reviewed line by line; the B25 assumptions are marked. Optional: refuse a claim date after today (see my review note of 2026-12-18). Please tick it.
+
+Phase 3
+- [ ] **WP14-B4 Local backup and restore** (`services/backup/local.py`). Answer (Abhay): **Approved** (2026-12-19). Reviewed line by line. Please confirm that any user may start a local backup (see my note). Please tick it.
+- [ ] **WP14-B5 Google Drive connect** (`services/backup/gdrive.py`). The live account check also needs the private OAuth file (D3). Answer (Abhay): **Approved as code** (2026-12-19). Reviewed line by line. Do not tick until the live Google check passes: I still have to give you the private Desktop OAuth file (D3).
+- [ ] **WP14-B6 Encrypted Drive upload** (`services/backup/crypto.py`, `wp14_drive_backups`). The real-account check also needs the private OAuth file. Answer (Abhay): **Approved as code** (2026-12-19). Reviewed line by line; I also built retention and restore on it (WP14-B7, B8). Do not tick until the live Google check passes (D3). Suggestion: a minimum password length.
+
+Phase 1, also waiting
+- [ ] **WP06-B3 Purchase return.** Your two fixes are merged. I also refuse return dates after today, on `wp/06-return-no-future-date`. Answer (Abhay): **Approved** (2026-12-19), including the new "cannot be after today" check, which I read with its tests. Please tick it.
+- [ ] **WP06-B5 Supplier payment and debit note.** Your two fixes are merged (backdated note, empty note). Answer (Abhay): **Approved** (2026-12-16 and again 2026-12-19). Both fixes are in with tests. Please tick it.
+
 ## For Aby
+
+### 2026-12-19, from Abhay: review of WP10-B2 company returns and damage entries
+
+I read `wp/10-expiry-return-damage-entry` line by line and ran it: all 1536 tests, lint and format pass, and there is one migration head (`wp10_company_returns`). **WP10-B2: approved as code.** Please open the PR with **`develop` as the base branch** (your last two PRs went to `main`), and tick WP10-B2 once its GitHub check passes.
+
+- [ ] **B26 answers 1 and 6 contradicted each other. Answer 6 stands:** block editing and cancelling a source claim while an active company return links to it. That is what you built, so no change. Please treat answer 1's "no block" as replaced.
+- [ ] Your two readings are right: (1) no financial-year limit beyond a valid date; (2) a claim line is capped only by batch stock, not by its claim quantity.
+- [ ] Small: `test_cancel_is_refused_if_stock_was_sold_meanwhile_and_changes_nothing` only checks a missing return, because cancelling adds stock back. Please rename it (for example `test_cancel_of_a_missing_return_is_refused`).
+- [ ] For me, not you: the stock register (`reports/uploads.py`) puts the new `Company return` reason in its "Other" column. I will give it its own column in a small change of my own.
+- WP10-B3 and B4 (orders and acknowledgment slips) are next on your side, then WP08-B2 to B5 and WP12-B1 to B3. Gate G3 needs all of them.
 
 ### 2026-12-19, from Abhay: status request, and what is blocking Gate G3
 
