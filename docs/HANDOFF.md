@@ -288,6 +288,13 @@ Aby confirmed on 2026-12-19 that the remaining reports should wait for Abhay's B
 
 ## For Aby
 
+### 2026-12-19, from Abhay: login, main window and user screens (WP01-F1, no migration)
+
+- [ ] **Your screens plug in now:** add each to `SCREENS` in `ui/common/screens.py` (settings, purchase, returns and the rest). `CLAUDE.md` and `AGENTS.md` say how. Use the same code as the screen name in your service's activity log.
+- [ ] New shared files: `ui/app.py`, `ui/main_window.py`, `ui/common/`. Tell me before you edit them.
+- [ ] At start the app now upgrades an older database, after a copy in `upgrade-backups` in the data folder. Your installer (WP18-4) need not run migrations. New: `services/database.py`, and `list_users` and `has_users` in `services/security/users.py`.
+- [ ] Please review WP01-F1.
+
 ### 2026-12-19, from Abhay: B28 to B31 answered
 
 - [ ] **WP08-B2 can start:** all eight B28 points are answered. One kind of damage return, numbered with `CounterName.RETURN`, linked to a bill, no stock change.

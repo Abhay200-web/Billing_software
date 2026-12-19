@@ -10,7 +10,7 @@ including its activity log entry (FR-SEC-05).
 from collections.abc import Iterable, Mapping
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from pharmacy.common.errors import InvalidInput, NotAllowed, NotFound
 from pharmacy.db.models.security import User, UserAccess
@@ -31,6 +31,23 @@ def find_user(session: Session, username: str) -> User | None:
     return session.scalars(
         select(User).where(func.lower(User.username) == key)
     ).one_or_none()
+
+
+def has_users(session: Session) -> bool:
+    """False on a new database, where the first administrator must be created."""
+    return session.scalar(select(User.id).limit(1)) is not None
+
+
+def list_users(session: Session, acting_user: User) -> list[User]:
+    """Every user by name, with screen access. Administrators only (FR-SEC-04)."""
+    require_administrator(session, acting_user)
+    query = (
+        select(User)
+        .options(selectinload(User.access))
+        .order_by(func.lower(User.username))
+        .execution_options(populate_existing=True)
+    )
+    return list(session.scalars(query))
 
 
 def other_available_administrators(session: Session, user: User) -> int:
