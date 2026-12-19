@@ -13,7 +13,7 @@ Collected on 2026-12-16. "Now" says what the new software does until we hear oth
 | 3 | What should "release" and "hold" do to a customer? (Q4) | Release skips the overdue warning once | |
 | 4 | Do you still give a discount on a bill when it is paid? (Q22) | No. The discount report cannot be built without this | |
 | 5 | What do you want to be able to change in the bill's layout? The old settings screen did nothing. (FR-BIL-19) | No bill layout settings | |
-| 6 | Should the item search show anything by salesman, and if so what? | Not built | |
+| 6 | Should the item search show anything by salesman, and if so what? (D20) | Not built. The salesman is chosen on the bill | |
 | 7 | Do you sell to customers outside Kerala? (Q19) | Bills charge CGST and SGST only | |
 | 8 | Do you sell anything at 12% GST? Do you still need the flood cess? (Q20, Q1) | 12% can be added; cess follows a setting | |
 
@@ -23,9 +23,9 @@ Collected on 2026-12-16. "Now" says what the new software does until we hear oth
 |---|---|---|---|
 | 9 | Is the sample receipt layout acceptable? Do you want the customer's place on it? | First draft | |
 | 10 | Do you type any names or addresses in Malayalam? | Malayalam would print as black boxes on the receipt | |
-| 11 | Do you want text messages? If yes, with a GSM modem (which make and model?) or an online service? (D9) | Messages are off, and none can be sent | |
+| 11 | Do you want text messages? If yes, with a GSM modem (which make and model?) or an online service? (D9) | Messages are off. A modem sender is built but not yet tried on a real modem | |
 | 12 | Is this wording right: "Received Rs 200.00, receipt 1 dated 16-12-2026. Balance Rs 430.00. Thank you." | As shown | |
-| 13 | Do you still use the online statement? If yes, can you give us a sample file? (FR-INT-04) | Not built | |
+| 13 | The old "Online" menu made a file of stock, bills, purchases and returns (`dataexport.txt`) and copied it to the E: drive. Who received it, and do you still send it? If yes, can you give us a sample file? (FR-INT-04) | Not built. The company-wise stock and sales files already exist | |
 
 ### Suppliers and expired goods
 
@@ -52,6 +52,8 @@ Collected on 2026-12-16. "Now" says what the new software does until we hear oth
 | 22 | The new software starts empty, and you type in the data. Nothing is copied from the old program. (Q9) | |
 | 23 | Old VAT and CST reports are not needed. (D16) | |
 | 24 | The "Medical Shop Management" screen is not used. (Q12) | |
+| 31 | When expired goods are returned to the company, the stock leaves the shelf at that moment, and is put back if the return is cancelled. The old program did not reduce stock on this screen. (B26) | |
+| 32 | The old "Bill format" screen is not needed: bills print on A4 in one fixed layout with your shop details. (D21) | |
 
 ## For the accountant
 

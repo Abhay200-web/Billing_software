@@ -216,25 +216,92 @@ Aby's support is for this proposed workflow, not confirmation of the unresolved 
 Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR-RET-06. The tracker already requires stock reduction and reversal on expiry-return cancellation. B25 covers claim requests and adjustment flags. Please review `FrmRetToCompany`, `FrmGReturnCancel` and `frmdmgentry` in your read-only legacy source, answer each topic with the date, and identify any answer requiring shop/accountant confirmation. These questions propose no approved defaults.
 
 1. **Links to claims and adjustment flags.** Must every company-return line link to an active claim line, or may the user select a batch directly? If linked, may a claim be returned in parts or through several return documents? Does saving or cancelling a return mark/unmark claim lines as adjusted, and may an already adjusted claim line be returned? While returns exist, must editing/cancelling the source claim be blocked?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Optional link. The old screen had none. Allow a link to a claim line, and a claim line may be returned in parts and over several returns. Saving or cancelling a return does NOT mark claim lines adjusted (that stays the manual step in B25). No block on editing a claim for now. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 2. **Batch eligibility and quantities.** Must company-return stock be expired on the document date? Are unexpired, no-expiry and locked batches allowed? Beyond the existing available-stock limit, must quantities be capped by remaining claim quantities or earlier returns? Are paid/free quantities entered separately? For damage entries, are quantities positive whole numbers and may locked batches be written off?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Any batch with stock, expired or not, locked or not. Quantities are whole numbers above 0 and not above the batch stock (refuse, as in the old screen). Paid and free quantities are entered separately. Damage entry: same rules, locked batches allowed. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 3. **Saved prices, values and taxes.** For each document type, which rate is used — the saved claim rate, the original purchase-line rate, the current batch purchase rate, or a user-entered rate? Are GST and discounts included, excluded or saved separately? How are partial-return values and remaining paise allocated? Does a damage entry require a monetary total, or quantities and reference prices only?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Use the batch's saved purchase rate and let the user change it. Save the CGST, SGST and IGST rates on each line and show GST separately; do not add it to the value. The last line takes the remaining paise. Damage entry keeps quantity and rate for reference and has no money total. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 4. **Number series and stock-history reasons.** Please confirm separate financial-year counter names for company returns and damage entries, following D19. Which stock-history reasons identify each type? `Reason.DAMAGE` already exists, while there is no company-return reason. These documents must remain distinguishable from supplier purchase returns and customer sales returns.
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Separate financial-year counters for company returns and damage entries (D19). Add a new stock reason for company returns. Use the existing `Reason.DAMAGE` for damage. Keep both apart from purchase and sales returns.
 5. **Cancellation and editing.** Expiry-return cancellation must restore stock. Are there additional restrictions after a company settles the return or a linked claim is adjusted? Does damage entry support cancellation that restores stock? May either document be edited, or must it be cancelled and re-entered? Please confirm that cancelled records and issued numbers are retained.
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Cancelling restores stock and keeps the record and its number. Editing means cancel and enter again (the old screen deleted and rewrote). Damage entries: the old screen had no cancel; we allow cancel that restores stock, with the same rules. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 6. **Dates and source-document changes.** Must a return date be on or after its claim or original purchase date? Are earlier-day entries allowed? If editing is supported, may the date change within the original financial year? Which source documents must be protected against editing or cancellation while an active company return exists?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Return date on or after the batch's purchase date and not after today, within one financial year. Block editing or cancelling a source claim while an active company return links to it.
 7. **Damage-entry scope and fields.** Please confirm how stock damage entry under WP10-B2 differs from the customer damage/expiry/breakage return under WP08-B2, so the two tasks share the intended stock behaviour. Does damage entry belong to one company? Which fields are required besides date, batch and quantity, such as reason or salesman? Is any customer, bill or supplier link required?
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Damage entry is the shop's own stock write-off: date, batch, quantity, rate, with no company, customer, bill or reason in the old screen. Customer returns of damaged goods are WP08-B2 and separate.
 8. **Copies, reports and accounting effects.** Which columns and filters must the expiry-return report show, and is copy data needed for both document types? Does a company return change supplier dues, create a credit/debit note, or only record value and stock pending separate settlement work? Please confirm any accounts/tax reporting integration needed in this task.
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Report by date and company with a reprint copy for both documents. Value and stock only: no change to supplier dues and no debit or credit note (the old return was a supplier debit note; that settlement is separate later work). No accounts or tax reporting in this task. Pending shop confirmation; mark with `# ASSUMPTION B26`.
 9. **Shared-file coordination.** Are `pharmacy/db/models/claims.py`, `pharmacy/db/models/__init__.py`, `pharmacy/services/numbering.py`, `pharmacy/services/stock/posting.py` and `alembic/versions/` free for this work? The current merged migration head is `wp10_expiry_claims`. Please confirm whether it remains the correct base or another migration must precede WP10-B2. This question records coordination and does not claim a separate chat announcement was delivered.
-   - [ ] **Answer (Abhay, date)** Pending.
+   - [x] **Answer (Abhay, 2026-12-18):** Yes, all those shared files are free. Base the migration on the current head, `wp14_drive_backups` (check `alembic heads` first).
 
 ## For Aby
+
+### 2026-12-19, from Abhay: status request, and what is blocking Gate G3
+
+All my backend tasks are done or waiting on you or the shop, and the frontend starts only after Gate G3. Please reply here with a line for each (done, in progress, or blocked and why), and the order you plan to build them:
+
+- [ ] **WP08-B2 to B5:** damage, expiry and breakage return; credit notes; debit notes; excess and shortage entries. WP08-B3 also unblocks the credit-note parts of my WP09-B3 and WP11-B3, and WP08-T1.
+- [ ] **WP10-B2 to B4:** company return and damage entry (B26 is answered), company-wise orders, acknowledgment slips. These block my WP10-T1.
+- [ ] **WP12-B1 to B3:** stock, batch, expiry, zero-stock, purchase, free and excess reports. These block my WP12-T1.
+- [ ] **WP15-T1:** integration tests. `tests/core/integrations/test_gsm_modem.py` shows how to use the new modem sender with a fake port.
+- [ ] **Unanswered review points** (details in my notes above): (1) reopening a closed day (WP14-B1); (2) editing and cancelling a bill on a closed day (WP14-B1); (3) year-end must carry the old year's closing cash into `cash_opening_balance` (WP14-B3); (4) monthly close date limits and sales returns in LMSALE (WP14-B2). Also the WP10-B1, WP14-B4 to B6 and WP08-B1 ticks wait for CI and the live Google check (needs my OAuth file, D3).
+- Also waiting on the shop, not on you: shop list questions 9, 10 and 13 (receipt layout, online statement) and the modem (D9).
+
+### 2026-12-19, from Abhay: review of WP14-B2 monthly rollover and WP14-B3 year-end
+
+I read both and their tests. Both are approved. Points for you:
+
+- [ ] **Year-end loses the opening cash (a gap, please fix).** `year_end.py` leaves out `cash_opening_balance` when it copies the settings, and the new file has no earlier days. So the day book in the new year starts at Rs 0 instead of the cash in hand at the end of the old year. In the old file, the cash on 1 April is `daybook(session, opens_on).opening` (from `pharmacy/reports/daybook.py`). Please write that into the new file's `cash_opening_balance` when you create it, and add a test with a cash sale in the old year. It is the same kind of gap as customer and supplier balances (Q23), which you already noted stay in the old file.
+- [ ] **Year-end is refused once any stock moves after 31 March** (`Stock has already been posted after the closing date`). That is safe, but a shop that enters a few April bills in the old file by mistake cannot close the year. Is that what you want? Another way: refuse only when bills exist after the date, and say how to fix it.
+- [ ] **Monthly close takes any date, even a future one.** A close date far in the future would block every later monthly close. Suggest refusing a date after today. The rollover counts bill quantities only, so sales returns are not taken off LMSALE. Please say whether that is intended (the old program's rule is not known).
+- Your WP14-T1 case is in `tests/core/billing/test_monthly_rollover.py`. I used it to tick WP14-T1 (my task). Thank you.
+
+### 2026-12-18, from Abhay: review of WP14-B1 daily sales closing (PR #181)
+
+I read the PR line by line and ran its 8 tests. It is approved. Two questions and one small point; none block the merge:
+
+- [ ] **Reopening a closed day.** `daily.py` has no way back. The old program never blocked anything (its closing only set the bill date to today and copied the data file), so a mistaken close is now costly: no more bills can be saved for that date. Suggest `reopen_sales_day(session, administrator, day)`: administrator only, removes the closure, writes an activity row, with a test. Your call whether it goes in this PR or a small one after.
+- [ ] **Edit and cancel on a closed day.** I tried it: cancelling a bill dated on a closed day works, and so does editing it without changing its date. That fits Q21 (cancel any day), but the closed day's totals can still change. Please decide on purpose and say so here. If you block either, check it against Q21 first.
+- Small point: closed days are rows in the settings table (`closing.closed.<date>`). It works, but a small table of closed dates would not mix with real settings. Only change it if you add the reopen call anyway.
+- Your hand-off note for the screen is clear. WP14-F1 (frontend) can start after Gate G3.
+
+### 2026-12-18, from Abhay: review of your claims, backup and debit note code (WP10-B1, WP14-B4 to B6, WP06-B5)
+
+I read these line by line. Nothing is blocking. Small points, none needed before Gate G3 unless you agree:
+
+- [ ] **WP06-B5: approved.** Both fixes are in with tests (a note dated before its purchase, and a zero-amount note). Please tick it in the tracker; it is your task.
+- [ ] **WP10-B1 (claims):** the arithmetic, edit, adjust, cancel and logging are right. One suggestion: refuse a claim date after today, as sales returns and the B26 company return rules do. The same goes for the supplier debit note date. B25 does not ask for it, so it is your call.
+- [ ] **WP14-B4 (local backup):** restore checks, safety copy and the busy-connection refusal are right. Question: `create_local_backup` does not need an administrator, only restore does. I think that suits the one-click backup and the backup at closing. Please confirm that is intended.
+- [ ] **WP14-B6 (encryption):** the format and wrong-password handling are right. Suggest a minimum password length (for example 8 characters) when you build the password dialog. Today any non-blank text is accepted.
+- [ ] **WP14-B5 (Drive connect):** every token refresh (about hourly while backing up) writes a "Refresh Google Drive connection" activity row. Consider logging only connect and disconnect, so the log stays readable.
+- WP14-B4, B5 and B6 and WP10-B1 stay unticked until CI, the live Google check (needs the Desktop OAuth file from me, D3) and your own acceptance. I have no further review comments on them.
+
+### 2026-12-18, from Abhay: GSM modem sender (WP15-B1)
+
+- New `services/integrations/gsm_modem.py`: `modem_sender(session)` returns a sender for `sms.send_waiting`. New settings `sms_port` (for example `COM3`) and `sms_baud` (9600); show both on the settings screen when you build it. No migration.
+- Your WP15-T1 can use `GsmModemSender` with a fake port, as `tests/core/integrations/test_gsm_modem.py` does. It has never touched a real modem, because the shop has not chosen one (D9).
+
+### 2026-12-18, from Abhay: Viva takes sales returns off, discount report left out (WP13-B4, B5)
+
+- `viva_lines` already used the stock history, so a WP08-B1 sales return is taken off the pieces sold with no change to your code. A test now shows it.
+- The discount report is not built: the old one listed payment discounts over Rs 10 on receipts, and receipts have none (Q22, shop list question 4). If the shop says they still give them, receipts need a discount field first.
+
+### 2026-12-18, from Abhay: sales return reports are built (WP11-B2)
+
+- `pharmacy/reports/sales_returns.py` reads your saved `SalesReturn` rows: notewise sales return, return register, customer ledger and `net_sales`. Cancelled returns are left out. It needs nothing from you. Credit-note settlement (WP08-B3) is still yours; when it exists, tell me and I'll add credit-note adjusted bills (WP11-B3) and credit and debit notes to the customer ledger (WP09-B3).
+
+### 2026-12-18, from Abhay: WP14-B8 Drive restore is in `gdrive.py`
+
+- `gdrive.list_drive_backups(session, administrator)` gives the app-created backups newest first, for the restore screen (WP14-F2). `gdrive.restore_from_drive(session, administrator, file_id, password)` downloads the chosen file after checking it is a marked, untrashed app backup with the right size and checksum, decrypts it with your `crypto.decrypt_backup`, then calls your `local.restore_local_backup`. It returns your `RestoreResult`, so the screen closes other screens first, shows the safety copy and restarts the app.
+- A wrong password or damaged file is refused before the current database is touched.
+- I added `DriveStorage.download` and `FakeDrive.get_media`, and a 404 message in `_failure_message`. Your tests are unchanged.
+- WP14-T1 is not ticked yet: the monthly rollover test waits for your WP14-B2.
+
+### 2026-12-18, from Abhay: WP14-B7 reminder and retention are in `reminder.py` and `gdrive.py`
+
+- `reminder.drive_reminder(session, today)` gives the 90-day banner text from the last `succeeded` `backup_log` row (None while no reminder is due). Use it for the screen banner (WP14-F2).
+- `gdrive.delete_old_backups(session, administrator, store=None, oauth=None)` deletes the oldest marked app-created Drive files above the `drive_backup_retention` setting and returns how many. It does nothing before the first successful backup. Call it after `backup_to_drive` succeeds. It lists the files again itself, so `retention_candidates` on the upload result is only for display.
+- I added `DriveStorage.delete` and a `delete` method on `FakeDrive` in `tests/backup/fakes.py`. Your B5 and B6 tests are unchanged and pass.
 
 ### 2026-12-16, from Abhay: review of WP08-B1 sales returns (PR #162), not approved yet
 
@@ -659,6 +726,24 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 ---
 
 ## For Abhay
+
+### 2026-12-18 — WP14-B3 year-end and compact from Aby
+
+- Aby approved the written Q10 default for this backend. New-year opening stock equals the prior year's closing stock, saved stock history fields carry over, and prior invoices and balances remain readable in the prior-year database.
+- WP14-F1 can call `year_end.close_financial_year(session, administrator, march_31, new_data_folder)` with a new folder under an existing parent. It validates the cut-off and stock history, creates and checks a separate migrated database, and returns its path, the previous database path and 1 April. The existing database stays available. WP14-F1 owns selection of the active year and opening prior files. Prior-year receivables and payables remain in the prior-year file.
+- `compact.compact_database(session, administrator)` checks integrity and references before and after SQLite compaction. It refuses pending changes and reports failed checks. It logs a completed compact in the same database.
+
+### 2026-12-18 — WP14-B2 monthly rollover from Aby
+
+- Aby confirmed that he notified you before the shared product model and migration edits. Migration `wp14_monthly_rollover` follows `wp14_drive_backups`. It adds four whole-unit counters with zero defaults to existing products.
+- WP14-F1 can use `monthly.last_monthly_close_date(session)` and `monthly.close_month(session, user, close_date)`. Closing copies the live product stock to opening stock, shifts both opening stock snapshots, and stores paid units from active bills dated from the start of the month through the closing date. The snapshots, closing date and log entry commit together. A second close for the same or an earlier month is refused.
+- The December example is in `tests/core/billing/test_monthly_rollover.py`: an opening stock of 120, 15 units added and 40 sold leave an opening stock of 95. LM1 becomes 120, LM2 becomes 100, LMSALE becomes 40, and the close date becomes 31 December 2026. This provides the monthly rollover case for WP14-T1.
+
+### 2026-12-18 — WP14-B1 daily sales closing from Aby
+
+- WP14-F1 can read `daily.current_billing_date(session)`, check `daily.is_day_closed(session, day)`, and call `daily.change_billing_date_to_today(session, user)`. The date defaults to the system date until a date change or closing saves it.
+- Call `daily.close_sales_day(session, user, day)` with the date displayed to the user. It commits the closure and its activity entry before taking the automatic local backup. It returns the backup path. If the backup fails, the date stays closed and the user can retry with the existing local backup action.
+- Saving cash and credit bills or moving an existing bill to a closed date is refused. The closure check runs in the bill transaction, so a refused save leaves the bill counter and stock intact. The automatic backup uses the existing local backup permissions.
 
 ### 2026-12-18 — WP14-B6 encrypted Drive backup from Aby
 

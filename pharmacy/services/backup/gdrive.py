@@ -15,6 +15,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import RLock
 from typing import NoReturn, Protocol
 from uuid import uuid4
@@ -42,6 +43,7 @@ from pharmacy.db.base import local_now
 from pharmacy.db.models.backup import BackupLog
 from pharmacy.db.models.security import User
 from pharmacy.db.unit_of_work import unit_of_work
+from pharmacy.services import settings
 from pharmacy.services.backup import crypto, local, reminder
 from pharmacy.services.backup.reminder import DriveBackup
 from pharmacy.services.security import activity
@@ -355,6 +357,7 @@ BACKUP_FOLDER = "PharmacyBackups"
 BACKUP_PROPERTIES = {"billing_software_backup": "v1"}
 FOLDER_PROPERTIES = {"billing_software_backup_folder": "v1"}
 _UPLOAD_FIELDS = "id,size,md5Checksum,appProperties,parents,trashed"
+_DOWNLOAD_FIELDS = "id,size,md5Checksum,appProperties,trashed"
 
 
 def _drive_id(value: object) -> str:
@@ -482,6 +485,25 @@ class DriveStorage:
             if not page:
                 return result
 
+    def download(self, file_id: str, destination: Path) -> None:
+        """Save one marked app-created backup to a new file, after checking it."""
+        file_id = _drive_id(file_id)
+        found = self.files.get(fileId=file_id, fields=_DOWNLOAD_FIELDS).execute()
+        marked = found.get("appProperties", {}).get("billing_software_backup") == "v1"
+        if found.get("id") != file_id or found.get("trashed", False) or not marked:
+            raise NotFound("That backup is no longer in Google Drive.")
+        content = self.files.get_media(fileId=file_id).execute()
+        checksum = hashlib.md5(content, usedforsecurity=False).hexdigest()
+        if checksum != found.get("md5Checksum") or len(content) != int(
+            found.get("size", -1)
+        ):
+            raise SendFailed("The downloaded backup could not be verified.")
+        with destination.open("xb") as output:
+            output.write(content)
+
+    def delete(self, file_id: str) -> None:
+        self.files.delete(fileId=_drive_id(file_id)).execute()
+
 
 @dataclass(frozen=True)
 class DriveBackupResult:
@@ -528,6 +550,8 @@ def _failure_message(error: Exception) -> str:
     if isinstance(error, HttpError):
         if error.resp.status == 401:
             return "Google access has expired. Connect Google Drive again."
+        if error.resp.status == 404:
+            return "That backup is no longer in Google Drive."
         if error.resp.status == 403:
             return "Google refused the upload. Check Drive storage space and account permissions."
         if error.resp.status in {429, 500, 502, 503, 504}:
@@ -711,3 +735,118 @@ def retry_drive_backup(
                 record.drive_file_id,
             )
         return _send_backup(session, actor, record, store, oauth)
+
+
+def delete_old_backups(
+    session: Session,
+    user: User,
+    *,
+    store: CredentialStore | None = None,
+    oauth: GoogleOAuth | None = None,
+) -> int:
+    """Delete the oldest app-created Drive backups above the retention limit.
+
+    Returns how many were deleted. Nothing is deleted unless at least one backup
+    has succeeded, and only marked app-created files are ever listed (FR-BKP-08).
+    Run on the backup worker after a successful upload.
+    """
+    with _LOCK:
+        actor = _administrator(session, user)
+        if reminder.last_drive_backup(session) is None:
+            return 0
+        deleted = 0
+        try:
+            with _private_oauth_logs():
+                transport = DriveStorage(
+                    drive_client(session, actor, store=store, oauth=oauth)
+                )
+                for old in reminder.backups_to_delete(session, transport.backups()):
+                    transport.delete(old.file_id)
+                    deleted += 1
+        except Exception as error:  # noqa: BLE001 - Sanitize external SDK/storage failures.
+            message = _failure_message(error)
+            raise SendFailed(
+                f"{message} {deleted} old backup(s) were removed before it stopped."
+            ) from None
+        finally:
+            if deleted:
+                with unit_of_work(session):
+                    activity.log(
+                        session,
+                        actor,
+                        "backup",
+                        "Delete old Google Drive backups",
+                        str(deleted),
+                    )
+        return deleted
+
+
+def list_drive_backups(
+    session: Session,
+    user: User,
+    *,
+    store: CredentialStore | None = None,
+    oauth: GoogleOAuth | None = None,
+) -> list[DriveBackup]:
+    """App-created backups in Drive, newest first, for the restore screen."""
+    with _LOCK:
+        actor = _administrator(session, user)
+        try:
+            with _private_oauth_logs():
+                transport = DriveStorage(
+                    drive_client(session, actor, store=store, oauth=oauth)
+                )
+                found = transport.backups()
+        except Exception as error:  # noqa: BLE001 - Sanitize external SDK/storage failures.
+            raise SendFailed(_failure_message(error)) from None
+    return sorted(found, key=lambda item: item.created_at, reverse=True)
+
+
+def restore_from_drive(
+    session: Session,
+    user: User,
+    file_id: str,
+    password: str,
+    *,
+    store: CredentialStore | None = None,
+    oauth: GoogleOAuth | None = None,
+) -> local.RestoreResult:
+    """Download one Drive backup, decrypt it and restore it (FR-BKP-07).
+
+    Call with other screens closed, like `local.restore_local_backup`, which does
+    the replacement after taking its safety copy. A wrong password or damaged
+    file is refused before the current database is touched.
+    """
+    with _LOCK:
+        actor = _administrator(session, user)
+        crypto.validate_password(password)
+        folder = settings.get_path(session, "backup_folder")
+        if folder is None:
+            raise InvalidInput("Choose a backup folder in Settings.")
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            work = TemporaryDirectory(
+                prefix=".billing-drive-restore-",
+                dir=folder,
+                ignore_cleanup_errors=True,
+            )
+        except OSError:
+            raise InvalidInput(
+                "The backup folder cannot be used. Check it and the free disk space."
+            ) from None
+        with work:
+            encrypted = Path(work.name) / "download.enc"
+            try:
+                with _private_oauth_logs():
+                    transport = DriveStorage(
+                        drive_client(session, actor, store=store, oauth=oauth)
+                    )
+                    transport.download(file_id, encrypted)
+            except BusinessError:
+                raise
+            except Exception as error:  # noqa: BLE001 - Sanitize external SDK/storage failures.
+                raise SendFailed(_failure_message(error)) from None
+            database = crypto.decrypt_backup(
+                encrypted, Path(work.name) / "google-drive-backup.db", password
+            )
+            return local.restore_local_backup(session, actor, database)

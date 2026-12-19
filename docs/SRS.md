@@ -3,7 +3,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 2.14 (Python + SQLite; draft until client sign-off) |
+| Version | 2.15 (Python + SQLite; draft until client sign-off) |
 | Date | 2026-12-12 |
 | Developers | Abhay (Developer 1), Aby (Developer 2) |
 | Client | Shop name to confirm (legacy settings say "SP Surgicals, Aranattukara" in the folder name) |
@@ -173,7 +173,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 
 | ID | Requirement | Legacy |
 |---|---|---|
-| FR-BIL-01 | Billing screen: search items by code or name, and by company, supplier, or salesman. Item help popup. | FRMBILLING, FrmSearchItem |
+| FR-BIL-01 | Billing screen: search items by code or name, and by company or supplier. Item help popup. The salesman is chosen on the bill, not used to search items (D20). | FRMBILLING, FrmSearchItem |
 | FR-BIL-02 | Line calculation and totals as in BR-03 and BR-04. | FRMBILLING |
 | FR-BIL-03 | Automatic batch allocation (FIFO, BR-01). | FRMBILLING |
 | FR-BIL-04 | Short-expiry warning when a batch expires within the warning period. Default answer is No (BR-02). | FRMBILLING |
@@ -191,7 +191,7 @@ Every master has: add, edit, delete (only if not used), search, and a sorted pri
 | FR-BIL-16 | Dummy (training) bill that does not change stock. | DummyBill.bas |
 | FR-BIL-17 | Bill copies and prints: GST invoice, simple bill, invoice copy, bill copy, order copy, claim copy, excess and short copies, receipt copy. Amounts in words. | frmbillcopy, frminvcopy, PrintInvoice, GSTBILLFORM |
 | FR-BIL-18 | Tear-off printing: prints, asks the user to tear, then continues. | MnuTear_Click, ADV.BAT, REV.BAT |
-| FR-BIL-19 | Bill format: column layout per printed bill, editable by the administrator. | frmbillformat |
+| FR-BIL-19 | Removed (D21): the old bill format screen only set text columns for dot-matrix printing and did nothing. Bills print on A4 from one fixed layout using the shop details in Settings. Client to confirm in writing. | frmbillformat |
 | FR-RET-01 | Sales return linked to the original bill; stock goes back in. | frmsalesreturn |
 | FR-RET-02 | Damage, expiry, or breakage return. | FrmsalesreturnD |
 | FR-RET-03 | Credit note: create, edit, cancel, copy. Settle against bills. Adjust to bills. | Frmcreditnote, FrmEditCreditnote, frmcreditcancel, frmcreditcopy, frmcreditsettle, frmcreditsettleR, frmcrnadj |
@@ -507,6 +507,8 @@ Each question has a default assumption. The build proceeds on the default until 
 | Q21 | Cancelling a bill from an earlier day: cancel it, or make a credit note as the old program did (with a password) | Cancel it; any day | WP07-B3, WP08-B3 | | Open |
 | Q22 | Is a discount still given on a bill at the time of payment, as the old program allowed | No discount at payment | WP09-B1 | | Open |
 | Q23 | Opening balances: on what date are old unpaid bills taken, and do they need a due date | Not decided; needed before balances are built | Opening balances | | Open |
+
+- Removed by decision D21 (2026-12-18, client to confirm in writing): bill format screen (`frmbillformat`, FR-BIL-19).
 
 Any feature the client removes must be recorded here, with the date and the client's written approval.
 
