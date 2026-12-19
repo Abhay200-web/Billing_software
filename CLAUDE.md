@@ -99,6 +99,8 @@ WP12-B1 stock reports: `pharmacy/reports/stock.py` supplies `register_table` (th
 
 WP12-B2 batch and expiry reports: `pharmacy/reports/batches.py` supplies `batch_details`, `productwise_batchwise`, `expiry_report(session, today)` (levels Expired, Urgent, Short from the `urgent_expiry_days` and `expiry_warning_days` settings, the same test as `allocate`), `expiry_level`, `non_moving` (no sale in the period; assumption, HANDOFF B30), `zero_stock` and `short_items` (below the reorder level). The zero-stock reset is not built (HANDOFF B30).
 
+Screens (WP01-F1): to add a screen, write its widget under `pharmacy/ui/views/` and add a `Screen(code, title, group, factory)` to `SCREENS` in `pharmacy/ui/common/screens.py`; the menu and the user access check boxes then show it. The factory gets an `AppContext` (`session_factory`, `user`): open a session for each action and close it. Use `TableScreen` (`ui/common/table_screen.py`, table with buttons below), `FormDialog` (`ui/common/forms.py`) and `run_action`, `confirm` (`ui/common/messages.py`); never call `QMessageBox` in a screen, so tests can replace the messages. `services/database.py` `open_database` creates or upgrades the database at start, copying it first.
+
 ## Git and task workflow
 
 - Work on a branch named `wp/<nn>-<name>`, for example `wp/01-security`. Never commit to `develop` directly.
