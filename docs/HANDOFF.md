@@ -251,6 +251,16 @@ Phase 1, also waiting
 
 ## For Aby
 
+### 2026-12-19, from Abhay: review of WP10-B2 company returns and damage entries
+
+I read `wp/10-expiry-return-damage-entry` line by line and ran it: all 1536 tests, lint and format pass, and there is one migration head (`wp10_company_returns`). **WP10-B2: approved as code.** Please open the PR with **`develop` as the base branch** (your last two PRs went to `main`), and tick WP10-B2 once its GitHub check passes.
+
+- [ ] **B26 answers 1 and 6 contradicted each other. Answer 6 stands:** block editing and cancelling a source claim while an active company return links to it. That is what you built, so no change. Please treat answer 1's "no block" as replaced.
+- [ ] Your two readings are right: (1) no financial-year limit beyond a valid date; (2) a claim line is capped only by batch stock, not by its claim quantity.
+- [ ] Small: `test_cancel_is_refused_if_stock_was_sold_meanwhile_and_changes_nothing` only checks a missing return, because cancelling adds stock back. Please rename it (for example `test_cancel_of_a_missing_return_is_refused`).
+- [ ] For me, not you: the stock register (`reports/uploads.py`) puts the new `Company return` reason in its "Other" column. I will give it its own column in a small change of my own.
+- WP10-B3 and B4 (orders and acknowledgment slips) are next on your side, then WP08-B2 to B5 and WP12-B1 to B3. Gate G3 needs all of them.
+
 ### 2026-12-19, from Abhay: status request, and what is blocking Gate G3
 
 All my backend tasks are done or waiting on you or the shop, and the frontend starts only after Gate G3. Please reply here with a line for each (done, in progress, or blocked and why), and the order you plan to build them:
@@ -763,9 +773,15 @@ Aby asks you to answer each point, with the date, after reading `FrmsalesreturnD
 
 ## For Abhay
 
-### 2026-12-19, from Aby: purchase returns refuse future dates (WP06-B3)
+### 2026-12-19, from Aby: WP12-B1 stock reports (no migration)
 
-- Your question about a return dated 2035: yes, refuse it. `preview_return` and `save_return` now raise "The return date cannot be after today." (branch `wp/06-return-no-future-date`). Both take an optional keyword-only `today`, as sales returns do. No migration, no shared files. Tests added in `tests/core/purchase/test_returns.py`; `CLAUDE.md` and `AGENTS.md` updated.
+- [ ] `pharmacy/reports/stock.py` is new and reads only. It uses `stock_register` from your `reports/uploads.py` without changing it. Questions are in B29. Your WP12-T1 can start on the register, closing register, ledger and valuation.
+
+### 2026-12-19, from Aby: WP10-B2 company returns and damage entries (new migration)
+
+- [ ] **New migration `wp10_company_returns`** after `wp14_monthly_rollover` (the head was no longer `wp14_drive_backups`). Adds `company_returns`, `company_return_lines`, `damage_entries` and `damage_entry_lines` to `db/models/claims.py`, a new `Reason.COMPANY_RETURN`, and `CounterName.COMPANY_RETURN` and `DAMAGE`. `services/claims/claims.py` now also refuses claim edit and cancel while an active company return uses a claim line.
+- [ ] Built on your B26 answers, marked `# ASSUMPTION B26`. Two readings to confirm: (1) "within one financial year" in answer 6 is not enforced beyond a valid date, because a return is never edited; (2) a claim line is not capped by its claim quantity, only by batch stock, as answer 2 says.
+- [ ] Please review WP10-B2.
 
 ### 2026-12-18 — WP14-B3 year-end and compact from Aby
 

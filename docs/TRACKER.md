@@ -292,6 +292,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP10-B2** `Aby`: Expiry return to company and damage entry.
   - Do: expiry return and its cancel (FR-CLM-02). Damage entry (FR-RET-06).
   - Done when: stock is reduced and the cancel restores it.
+  - Implementation (2026-12-19): `wp/10-expiry-return-damage-entry` builds both documents on Abhay's B26 answers (2026-12-18): company returns (`services/claims/company_returns.py`) and damage entries (`damage.py`), with stock posting, cancel that restores stock, separate yearly numbers, activity log, search, reprint data and date reports (`reports/company_returns.py`). Migration `wp10_company_returns` after `wp14_monthly_rollover`. An active company return blocks claim edit/cancel. Value and stock only, as agreed. CI and Abhay's review remain pending, so the checkbox stays open.
   - Coordination (2026-12-16): `wp/10-expiry-return-damage` records HANDOFF B26 at Aby's request for Abhay to answer all open rules. Topics cover claim linkage/adjustment, eligibility/quantities, valuation/GST/discounts, separate number series and stock reasons, cancellation/editing, dates, damage scope/fields, reports/settlement and shared-file availability. Application implementation awaits these answers. The existing merged migration head is `wp10_expiry_claims`; no new migration or stock behaviour has been introduced. Checkbox stays open.
 - [ ] **WP10-B3** `Aby`: Company-wise customer orders.
   - Do: order entry grouped by company, copy, cancel, remove pending orders (FR-ORD-01).
@@ -331,6 +332,7 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
 - [ ] **WP12-B1** `Aby`: Stock reports.
   - Do: stock register, stock ledger, closing register, stock and sales status, division valuation.
   - Done when: stock valuation totals match the legacy report for the same data.
+  - Progress (2026-12-19): `wp/12-stock-reports` adds `reports/stock.py`: register for one or all companies, closing register, stock ledger with running balance, stock and sales status (BR-10 figures) and division valuation, for any past day from the stock history. Seven tests. Values use the product's latest purchase rate (the old register's rule). Not yet compared with the old program's totals; questions in HANDOFF B29. Checkbox stays open.
 - [ ] **WP12-B2** `Aby`: Batch, expiry, zero-stock reports.
   - Do: batch details, productwise batchwise, non-moving, short expiry, expiry, zero-stock report and reset.
   - Done when: each report runs and the zero-stock reset is logged.

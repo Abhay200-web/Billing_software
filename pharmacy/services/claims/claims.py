@@ -24,6 +24,7 @@ from pharmacy.services.claims.calculator import (
     ClaimLineInput,
     calculate_claim,
 )
+from pharmacy.services.claims.company_returns import claim_has_active_return
 from pharmacy.services.masters._common import clean_text, get_or_not_found
 from pharmacy.services.numbering import CounterName, financial_year, next_number
 from pharmacy.services.security import activity
@@ -98,7 +99,7 @@ def preview_edit(
     session: Session, claim_id: int, items: Sequence[ClaimItem]
 ) -> ClaimPreview:
     saved = claim_for_id(session, claim_id)
-    _changeable(saved)
+    _changeable(session, saved)
     return _prepare(session, saved.company_id, items, saved)[1]
 
 
@@ -108,7 +109,7 @@ def edit_claim(
     """Edit quantities, prices and lines while retaining the issued header/number."""
     with unit_of_work(session, on_conflict="The claim changed. Reopen it and retry."):
         saved = _locked_claim(session, claim_id)
-        _changeable(saved)
+        _changeable(session, saved)
         lines, preview = _prepare(session, saved.company_id, items, saved)
         saved.lines.clear()
         session.flush()
@@ -142,7 +143,7 @@ def set_adjusted(
 def cancel_claim(session: Session, user: User, claim_id: int) -> ExpiryClaim:
     with unit_of_work(session, on_conflict="The claim changed. Open it again."):
         saved = _locked_claim(session, claim_id)
-        _changeable(saved)
+        _changeable(session, saved)
         saved.is_cancelled = True
         _log(session, user, "Cancel expiry claim", saved)
     return saved
@@ -206,11 +207,14 @@ def _active(saved: ExpiryClaim) -> None:
         raise NotAllowed("This expiry claim is cancelled.")
 
 
-def _changeable(saved: ExpiryClaim) -> None:
+def _changeable(session: Session, saved: ExpiryClaim) -> None:
     _active(saved)
     # ASSUMPTION B25: adjusted lines block edit/cancel until unmarked.
     if any(line.is_adjusted for line in saved.lines):
         raise NotAllowed("This claim has adjusted lines. Unmark them first.")
+    # ASSUMPTION B26: an active company return that uses a claim line blocks edit/cancel.
+    if claim_has_active_return(session, [line.id for line in saved.lines]):
+        raise NotAllowed("A company return uses this claim. Cancel the return first.")
 
 
 def _prepare(

@@ -31,6 +31,7 @@ class Reason(StrEnum):
     EXCESS = "Excess"
     SHORTAGE = "Shortage"
     DAMAGE = "Damage"
+    COMPANY_RETURN = "Company return"
     VERIFICATION = "Stock verification"
     BATCH_SPLIT = "Batch split"
     OPENING_STOCK = "Opening stock"
