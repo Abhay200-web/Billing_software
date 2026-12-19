@@ -30,6 +30,8 @@ class CounterName(StrEnum):
     SHORTAGE = "shortage"
     SUPPLIER_DEBIT_NOTE = "supplier_debit_note"
     RETURN = "return"
+    COMPANY_RETURN = "company_return"
+    DAMAGE = "damage"
 
 
 def financial_year(document_date: dt.date) -> int:
