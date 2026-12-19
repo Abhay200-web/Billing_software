@@ -32,6 +32,12 @@ class Screen:
     administrator_only: bool = False  # never granted to a restricted user
 
 
+def _billing(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.billing.new_bill import NewBillScreen
+
+    return NewBillScreen(context)
+
+
 def _products(context: AppContext) -> QWidget:
     from pharmacy.ui.views.masters.products import ProductsScreen
 
@@ -99,6 +105,7 @@ def _activity_log(context: AppContext) -> QWidget:
 
 
 SCREENS: tuple[Screen, ...] = (
+    Screen("billing", "New bill", "Sales", _billing),
     Screen("products", "Products", "Masters", _products),
     Screen("companies", "Companies", "Masters", _companies),
     Screen("categories", "Categories", "Masters", _categories),
