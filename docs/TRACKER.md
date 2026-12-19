@@ -398,10 +398,10 @@ Open decisions are listed in `docs/DECISIONS.md` with the tasks they block. Work
   - Do: list app-created backups from Drive, download the chosen one, ask for the password, decrypt, and restore (FR-BKP-07).
   - Done when: a Drive backup restores into a test database with the same totals.
   - Status (2026-12-18): built and tested with the fake Drive: `gdrive.list_drive_backups` and `gdrive.restore_from_drive` (download, check, decrypt, then Aby's local restore). The real-account check waits for the Google sign-in file (D3).
-- [ ] **WP14-T1** `Abhay`: Tests for WP14.
+- [x] **WP14-T1** `Abhay`: Tests for WP14.
   - Do: monthly rollover test, local backup and restore test, crypto round-trip test, reminder and retention tests with a fake Drive client (no real Google calls in CI).
   - Done when: tests pass in CI.
-  - Status (2026-12-18): local backup and restore, crypto round trip, reminder, retention and Drive restore tests exist and pass. Still missing: the monthly rollover test, which waits for Aby's WP14-B2 (unticked).
+  - Status (2026-12-18): local backup and restore, crypto round trip, reminder, retention and Drive restore tests exist and pass. The monthly rollover test came with Aby's WP14-B2 (`tests/core/billing/test_monthly_rollover.py`: the hand-worked December example, 95 in stock, LM1 120, LM2 100, LMSALE 40, closing date 31 December). Done 2026-12-18; all WP14 cases are covered and pass. The real Google account check (D3) is separate and still pending.
 
 ### WP15: Integrations (FR-INT-01 to FR-INT-07, FR-STK-10)
 - [ ] **WP15-B1** `Abhay`: SMS.
