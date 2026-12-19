@@ -68,6 +68,24 @@ def _stores(context: AppContext) -> QWidget:
     return StoresScreen(context)
 
 
+def _batches(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.stock.batches import BatchesScreen
+
+    return BatchesScreen(context)
+
+
+def _verification(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.stock.verification import VerificationScreen
+
+    return VerificationScreen(context)
+
+
+def _transfer(context: AppContext) -> QWidget:
+    from pharmacy.ui.views.stock.transfer import TransferScreen
+
+    return TransferScreen(context)
+
+
 def _users(context: AppContext) -> QWidget:
     from pharmacy.ui.views.security.users import UsersScreen
 
@@ -87,6 +105,9 @@ SCREENS: tuple[Screen, ...] = (
     Screen("contents", "Contents", "Masters", _contents),
     Screen("taxes", "Tax codes", "Masters", _taxes),
     Screen("stores", "Stores", "Masters", _stores),
+    Screen("batches", "Batches", "Stock", _batches),
+    Screen("stock verification", "Stock verification", "Stock", _verification),
+    Screen("product transfer", "Product transfer", "Stock", _transfer),
     Screen("users", "Users", "Security", _users, administrator_only=True),
     Screen(
         "activity_log",

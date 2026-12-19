@@ -288,6 +288,12 @@ Aby confirmed on 2026-12-19 that the remaining reports should wait for Abhay's B
 
 ## For Aby
 
+### 2026-12-19, from Abhay: stock screens and a product picker (WP05-F1, no migration)
+
+- [ ] **Finding a product on your screens (WP06-F1, WP08-F1, WP10-F1):** `ProductPicker` in `ui/common/product_picker.py` searches by code or name; read `product_id` and connect to `chosen`. `company_combo(context)` is a company drop-down.
+- [ ] `ui/common/screens.py` now has a "Stock" group (batches, stock verification, product transfer).
+- [ ] `services/stock/verification.py` has a new read function, `count_lines`.
+
 ### 2026-12-19, from Abhay: master screens and list printing (WP03-F1, no migration)
 
 - [ ] **Use the same list screen for WP04-F1:** subclass `MasterScreen` in `ui/common/master_screen.py` for customers, suppliers, salesmen, routes, doctors, banks and offers. `ui/views/masters/code_name.py` is the shortest example.
