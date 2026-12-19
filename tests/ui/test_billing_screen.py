@@ -134,7 +134,7 @@ def test_too_little_stock_is_refused_and_an_item_can_be_removed(qtbot, context, 
     assert [(r[1], r[3]) for r in rows(screen)] == [("OLD", "3")]
 
 
-def test_training_bill_and_bad_entries_save_nothing(qtbot, context, shown):
+def test_training_bill_and_bad_entries_save_nothing(qtbot, context, shown, previews):
     product_id = stocked(context)
     screen = screen_with(qtbot, context)
     screen.choose_item(product_id)
@@ -146,7 +146,7 @@ def test_training_bill_and_bad_entries_save_nothing(qtbot, context, shown):
     screen.add_item()
     screen.customer.setText("walk in")
     screen.training_bill()
-    assert shown[-1].startswith("NOT A BILL. Training total: Rs 21.00")
+    assert "NOT A BILL" in previews[-1] and "Net Rs 21.00" in previews[-1]
 
     screen.kind.setCurrentIndex(1)
     screen.save()  # a credit bill needs a customer record

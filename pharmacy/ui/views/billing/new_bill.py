@@ -9,7 +9,7 @@ import datetime as dt
 from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 
-from PySide6.QtCore import QDate, QEvent, QObject, Qt, QTimer
+from PySide6.QtCore import QDate, QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import (
     QComboBox,
@@ -24,12 +24,14 @@ from PySide6.QtWidgets import (
 )
 
 from pharmacy.common.errors import ConfirmationNeeded, InvalidInput, NotFound
+from pharmacy.db.models.billing import Bill
 from pharmacy.db.models.masters import Customer, Product
 from pharmacy.services.billing import bills, printing
 from pharmacy.services.closing.daily import current_billing_date
 from pharmacy.services.masters import customers, parties, products
 from pharmacy.ui.common import messages
 from pharmacy.ui.common.screens import AppContext
+from pharmacy.ui.views.billing.bill_print import preview_bill
 from pharmacy.ui.views.billing.item_search import (
     ENTER_KEYS,
     CustomerSearchDialog,
@@ -94,9 +96,15 @@ def _items_of_lines(
 
 
 class NewBillScreen(QWidget):
-    def __init__(self, context: AppContext) -> None:
+    """A new bill, or with ``bill_id`` the changes to a saved one."""
+
+    saved = Signal()
+
+    def __init__(self, context: AppContext, bill_id: int | None = None) -> None:
         super().__init__()
         self.context = context
+        self.bill_id = bill_id
+        self.editing = False  # set once the saved bill is on the screen
         self.items: list[bills.SaleItem] = []
         self.preview: _Preview | None = None
         self.customer_id: int | None = None
@@ -105,7 +113,8 @@ class NewBillScreen(QWidget):
         self._enter_moves: list[QWidget] = []
 
         layout = QVBoxLayout(self)
-        heading = QLabel("New bill")
+        heading = QLabel("New bill" if bill_id is None else "Edit bill")
+        self.heading = heading
         font = heading.font()
         font.setPointSize(font.pointSize() + 4)
         font.setBold(True)
@@ -136,12 +145,52 @@ class NewBillScreen(QWidget):
             ("F3", self.find_customer),
             ("F4", self.find_batch),
             ("F9", self.save),
+            ("F12", self.save_and_print),
             ("Esc", self.clear_entry),
         ):
             shortcut = QShortcut(QKeySequence(keys), self)
             shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
             shortcut.activated.connect(action)
         messages.run_action(self, self.new_bill)
+        if bill_id is not None:
+            messages.run_action(self, lambda: self._load(bill_id))
+
+    def unsaved(self) -> bool:
+        return bool(self.items)
+
+    def _load(self, bill_id: int) -> None:
+        """Put a saved bill on the screen, one item for each of its lines."""
+        with self.context.session_factory() as session:
+            bill = session.get(Bill, bill_id)
+            if bill is None:
+                raise NotFound("The bill was not found.")
+            items = [
+                bills.SaleItem(
+                    product_id=line.product_id,
+                    quantity=line.quantity,
+                    free_quantity=line.free_quantity,
+                    rate=line.rate,
+                    item_discount_percent=line.item_discount_percent,
+                    discount_percent=line.discount_percent,
+                    batch_id=line.batch_id,
+                )
+                for line in bill.lines
+            ]
+            self.heading.setText(f"Edit bill {bill.number}")
+            day = bill.bill_date
+            self.date.setDate(QDate(day.year, day.month, day.day))
+            self.kind.setCurrentIndex(0 if bill.is_cash else 1)
+            self.customer_id = bill.customer_id
+            self.customer.setText(bill.customer_name)
+            self.salesman.setCurrentIndex(self.salesman.findData(bill.salesman_id))
+            self.route.setCurrentIndex(self.route.findData(bill.route_id))
+            self.supplied_by.setText(bill.supplied_by)
+            if bill.delivery_date:
+                self.delivery.setText(f"{bill.delivery_date:%d-%m-%Y}")
+            if bill.bill_discount:
+                self.bill_discount.setText(str(bill.bill_discount))
+        self._show(items)
+        self.editing = True
 
     def _build_header(self, layout: QVBoxLayout) -> None:
         with self.context.session_factory() as session:
@@ -238,12 +287,13 @@ class NewBillScreen(QWidget):
 
         buttons = QHBoxLayout()
         buttons.addStretch()
-        for text, action in (
-            ("Remove item", self.remove_item),
-            ("Clear bill", self.clear_bill),
-            ("Training bill", self.training_bill),
-            ("Save (F9)", self.save),
-        ):
+        actions = [("Remove item", self.remove_item)]
+        if self.bill_id is None:
+            actions.append(("Clear bill", self.clear_bill))
+            actions.append(("Training bill", self.training_bill))
+        actions.append(("Save and print (F12)", self.save_and_print))
+        actions.append(("Save (F9)", self.save))
+        for text, action in actions:
             button = QPushButton(text)
             button.clicked.connect(lambda _checked=False, run=action: run())
             buttons.addWidget(button)
@@ -431,7 +481,10 @@ class NewBillScreen(QWidget):
                     customer_name=request.customer_name.strip() or PREVIEW_NAME,
                 )
             with self.context.session_factory() as session:
-                bill = bills.dummy_bill(session, request)
+                if self.bill_id is None:
+                    bill = bills.dummy_bill(session, request)
+                else:
+                    bill = bills.preview_edit(session, self.bill_id, request)
                 owners = _items_of_lines(
                     items, [(ln.quantity, ln.free_quantity) for ln in bill.lines]
                 )
@@ -479,37 +532,52 @@ class NewBillScreen(QWidget):
             with self.context.session_factory() as session:
                 bill = bills.dummy_bill(session, request)
                 data = printing.dummy_print_data(session, bill)
-            messages.show_info(
-                self,
-                f"NOT A BILL. Training total: Rs {data.net} "
-                f"({data.amount_in_words}). Nothing was saved.",
-            )
+            preview_bill(self, data)
 
         messages.run_action(self, run)
 
     def save(self) -> None:
         messages.run_action(self, self._save)
 
-    def _save(self) -> None:
+    def save_and_print(self) -> None:
+        messages.run_action(self, lambda: self._save(print_it=True))
+
+    def _save(self, *, print_it: bool = False) -> None:
         request = self.request(self.items)
         try:
-            number, net = self._store(request, confirmed=False)
+            bill_id, number, net = self._store(request, confirmed=False)
         except ConfirmationNeeded as needed:
             question = "\n".join(needed.warnings) + "\n\nSave the bill anyway?"
             if not messages.confirm(self, question):
                 return
-            number, net = self._store(request, confirmed=True)
-        self.new_bill()
+            bill_id, number, net = self._store(request, confirmed=True)
+        self.items = []
+        if self.bill_id is None:
+            self.new_bill()
         messages.show_info(self, f"Bill {number} saved. Net Rs {net}.")
+        if print_it:
+            with self.context.session_factory() as session:
+                data = printing.bill_print_data(session, bill_id)
+            preview_bill(self, data)
+        self.saved.emit()
 
     def _store(
         self, request: bills.BillRequest, *, confirmed: bool
-    ) -> tuple[int, Decimal]:
+    ) -> tuple[int, int, Decimal]:
         with self.context.session_factory() as session:
-            bill = bills.save_bill(
-                session, self.context.user, request, confirmed=confirmed
-            )
-            return bill.number, bill.net
+            if self.bill_id is None:
+                bill = bills.save_bill(
+                    session, self.context.user, request, confirmed=confirmed
+                )
+            else:
+                bill = bills.edit_bill(
+                    session,
+                    self.context.user,
+                    self.bill_id,
+                    request,
+                    confirmed=confirmed,
+                )
+            return bill.id, bill.number, bill.net
 
     def clear_bill(self) -> None:
         if self.items and not messages.confirm(
