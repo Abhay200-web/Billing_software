@@ -477,6 +477,7 @@ Frontend starts only after Gate G3. Each screen is built by the WP's lead. The P
 ## Phase 5: Testing, printing, and handover (Weeks 12 to 13)
 
 - [ ] **WP18-1** `Abhay`: UAT scripts. One test script per module, based on the golden tests. Client signs off each script.
+  - Status (2026-12-19): ten draft scripts are in `docs/uat/` (login, masters, purchases, stock, billing, sales returns, receipts, reports, accounts and exports, closing and backup), with a sign-off sheet. Figures are worked out by hand and match the golden bills and automated tests. Steps name no screen buttons yet (Phase 4). Still to write: credit and debit notes, company returns and damage entry, orders, acknowledgment slips and stock reports, once Aby builds them. Left unticked until all modules have a script and the client signs each one.
 - [ ] **WP18-2** `Aby`: Bug fixes from UAT. One bug per commit, with the bug ID in the message.
 - [ ] **WP18-3** `Abhay`: Printing tests. Compare printed bills, receipts, and reports with the sample printed bills on the real printers (laser A4 and dot-matrix or thermal, decision D9).
 - [ ] **WP18-4** `Aby`: Installer. PyInstaller bundle wrapped by Inno Setup. Creates the data folder, asks for shop settings, creates the first administrator (NFR-INS-01). Updates keep the data (NFR-INS-02).
