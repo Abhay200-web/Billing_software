@@ -237,17 +237,17 @@ Aby asks you to confirm all the rules below before implementing FR-CLM-02 and FR
 **B27 (2026-12-19). Please review and approve these built tasks (Aby).** Each is merged into `develop`. I tick a task only after your approval is recorded on its line below. Write **Approved** or the changes you need, with the date.
 
 Phase 2
-- [ ] **WP08-B1 Sales return** (`services/returns/sales_returns.py`). Check the two fixes you asked for on 2026-12-16: dates before the bill or after today are refused, and `CLAUDE.md` and `AGENTS.md` list the calls. Answer (Abhay):
-- [ ] **WP10-B1 Expiry claims** (`wp10_expiry_claims`). Built on your B25 answers; the code is marked `# ASSUMPTION B25`. Answer (Abhay):
+- [ ] **WP08-B1 Sales return** (`services/returns/sales_returns.py`). Check the two fixes you asked for on 2026-12-16: dates before the bill or after today are refused, and `CLAUDE.md` and `AGENTS.md` list the calls. Answer (Abhay): **Approved** (2026-12-19). Both fixes are in and tested (date before the bill or after today refused; calls listed in `CLAUDE.md` and `AGENTS.md`). Please tick it.
+- [ ] **WP10-B1 Expiry claims** (`wp10_expiry_claims`). Built on your B25 answers; the code is marked `# ASSUMPTION B25`. Answer (Abhay): **Approved** (2026-12-19). Reviewed line by line; the B25 assumptions are marked. Optional: refuse a claim date after today (see my review note of 2026-12-18). Please tick it.
 
 Phase 3
-- [ ] **WP14-B4 Local backup and restore** (`services/backup/local.py`). Answer (Abhay):
-- [ ] **WP14-B5 Google Drive connect** (`services/backup/gdrive.py`). The live account check also needs the private OAuth file (D3). Answer (Abhay):
-- [ ] **WP14-B6 Encrypted Drive upload** (`services/backup/crypto.py`, `wp14_drive_backups`). The real-account check also needs the private OAuth file. Answer (Abhay):
+- [ ] **WP14-B4 Local backup and restore** (`services/backup/local.py`). Answer (Abhay): **Approved** (2026-12-19). Reviewed line by line. Please confirm that any user may start a local backup (see my note). Please tick it.
+- [ ] **WP14-B5 Google Drive connect** (`services/backup/gdrive.py`). The live account check also needs the private OAuth file (D3). Answer (Abhay): **Approved as code** (2026-12-19). Reviewed line by line. Do not tick until the live Google check passes: I still have to give you the private Desktop OAuth file (D3).
+- [ ] **WP14-B6 Encrypted Drive upload** (`services/backup/crypto.py`, `wp14_drive_backups`). The real-account check also needs the private OAuth file. Answer (Abhay): **Approved as code** (2026-12-19). Reviewed line by line; I also built retention and restore on it (WP14-B7, B8). Do not tick until the live Google check passes (D3). Suggestion: a minimum password length.
 
 Phase 1, also waiting
-- [ ] **WP06-B3 Purchase return.** Your two fixes are merged. I also refuse return dates after today, on `wp/06-return-no-future-date`. Answer (Abhay):
-- [ ] **WP06-B5 Supplier payment and debit note.** Your two fixes are merged (backdated note, empty note). Answer (Abhay):
+- [ ] **WP06-B3 Purchase return.** Your two fixes are merged. I also refuse return dates after today, on `wp/06-return-no-future-date`. Answer (Abhay): **Approved** (2026-12-19), including the new "cannot be after today" check, which I read with its tests. Please tick it.
+- [ ] **WP06-B5 Supplier payment and debit note.** Your two fixes are merged (backdated note, empty note). Answer (Abhay): **Approved** (2026-12-16 and again 2026-12-19). Both fixes are in with tests. Please tick it.
 
 ## For Aby
 
