@@ -727,6 +727,12 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 
 ## For Abhay
 
+### 2026-12-19, from Aby: WP10-B2 company returns and damage entries (new migration)
+
+- [ ] **New migration `wp10_company_returns`** after `wp14_monthly_rollover` (the head was no longer `wp14_drive_backups`). Adds `company_returns`, `company_return_lines`, `damage_entries` and `damage_entry_lines` to `db/models/claims.py`, a new `Reason.COMPANY_RETURN`, and `CounterName.COMPANY_RETURN` and `DAMAGE`. `services/claims/claims.py` now also refuses claim edit and cancel while an active company return uses a claim line.
+- [ ] Built on your B26 answers, marked `# ASSUMPTION B26`. Two readings to confirm: (1) "within one financial year" in answer 6 is not enforced beyond a valid date, because a return is never edited; (2) a claim line is not capped by its claim quantity, only by batch stock, as answer 2 says.
+- [ ] Please review WP10-B2.
+
 ### 2026-12-18 — WP14-B3 year-end and compact from Aby
 
 - Aby approved the written Q10 default for this backend. New-year opening stock equals the prior year's closing stock, saved stock history fields carry over, and prior invoices and balances remain readable in the prior-year database.
