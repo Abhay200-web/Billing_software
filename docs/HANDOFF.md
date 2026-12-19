@@ -253,25 +253,25 @@ Phase 1, also waiting
 
 `reports/stock.py` is built from the SRS list and the old register's rule (value at the product's latest purchase rate). The old forms (`frmrptstreg`, `frmrptstockled`, `frmrptstockreg`, `frmrptstval`, `frmstocksales`) are not on Aby's PC, so these points are assumptions.
 1. **Value basis.** Latest purchase rate of the product times quantity, for the closing register and the division valuation. Should it be the batch purchase rate instead? The two differ when batches were bought at different rates.
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): The old program uses two rules. The closing register values stock at the product's latest purchase rate: keep yours as built. The valuation report uses each batch's own rate, with a choice of purchase rate or sale rate: change the division valuation to that. (Abhay, 2026-12-19)
 2. **Stock and sales status (`frmstocksales`).** Built as the BR-10 figures (opening two months ago, last month, opening, last month's sales) beside stock now. Is that what the old form shows?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): No. The old form shows, per product: closing stock, its value (batch stock x batch purchase or sale rate), sales quantity, free and sales value for the chosen dates, then the sales quantity of each of the two months before the start date. Optional: days to the nearest expiry, and an order quantity. Order from past months = average of the two months x the typed factor, less current sales, less stock. Order from current sales = sales x the factor, less stock. Change to these columns. (Abhay, 2026-12-19)
 3. **Closing register.** Leaves out products with no stock. Should it list them with 0?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): The old closing register lists every product, including those with no stock. List them with 0. (Abhay, 2026-12-19)
 4. **Matching the old totals.** "Done when" needs the old valuation for the same data. Can you give a sample report (anonymised) to compare?
-   - [ ] Answer (Abhay):
+   - [ ] Answer (Abhay): Not yet available. I have to get one printed valuation report from the shop, with names removed. Still open. (Abhay, 2026-12-19)
 
 **B30 (2026-12-19). WP12-B2 batch, expiry and zero-stock reports: rules requested from Abhay**
 
 Built in `reports/batches.py` from the SRS list, with these assumptions. The old forms (`FRMRPTBATCH`, `frmrptprodbatch`, `frmrptnonmoving`, `frmrptshortexpiry`, `frmrptexpiry`, `Form2`) are not on Aby's PC.
 1. **Zero-stock reset (`Form2`).** Not built, because nothing says what it does. Does the old form set every product's stock to 0, write off negative stock, or something else? In the new program stock is the total of the batches, so a reset would need a stock posting with a log row. Please say what it should do.
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): It is not a reset. The old form is a report, "Zero stock items tried to bill": each product and how many times someone tried to bill it with no stock. Do not build a reset. The report needs billing to count those tries, which the new program does not do. Whether the shop wants it is still open; if yes, I add the count in billing. (Abhay, 2026-12-19)
 2. **Non-moving.** Built as: stock above 0 and no sale in the chosen dates, with the last sale and the nearest expiry shown. Is that the old meaning, and are the dates chosen on the screen?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): The old program lists batches with stock that were entered at least N days ago, whether or not they sold, with invoice, entry date and value at the batch purchase rate, grouped by company. Keep your "no sale in the chosen dates" rule and add those columns. (Abhay, 2026-12-19)
 3. **Expiry levels.** Expired (before today), Urgent (within `urgent_expiry_days`) and Short (within `expiry_warning_days`), the same test as billing. Should the short-expiry and expiry reports (`frmrptshortexpiry`, `frmrptexpiry`) be one report with a level column, as built?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): The old program has two reports: (a) batches expiring within a typed number of days, expired ones included, with supplier and invoice; (b) per product, quantities due within 30, 31-150, 151-180 and 181-210 days, and expired 45-90 days ago and over 90 days ago. Keep one report with the level column, and add a days box, supplier and invoice. Whether the shop uses the day-range report is still open. (Abhay, 2026-12-19)
 4. **Short items (`frmrptshortitems`).** Built as products below their reorder level. It is not in the tracker line for WP12-B2 but is in FR-STK-08. Is that right?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): No. The old "Short items" form is an expiry list: batches expiring between two chosen dates (and those with no expiry), with supplier and invoice. Keep your reorder-level report, because FR-STK-08 asks for it, but it is not that form. (Abhay, 2026-12-19)
 
 **B31 (2026-12-19). WP12-B3 remaining report rules requested from Abhay**
 
@@ -280,13 +280,20 @@ The purchase register, purchase item ledger, purchase return ledger and supplier
 Aby confirmed on 2026-12-19 that the remaining reports should wait for Abhay's B31 answers. Excess and shortage ledgers also await WP08-B5's document APIs.
 
 1. **Free offers, free comparison, free ledger and customer-wise free offers.** Which reports list dated offer-master records, and which list actual free quantities on purchase or bill lines? What quantities does the comparison compare? Please confirm grouping, date filters, treatment of returns, and whether expected free quantities are calculated per bill, line or whole period. Overlapping offers are returned individually by the existing offer service, so please confirm how the comparison handles them.
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): Old program: "Free Offers" lists the offer records (product, from, to, for how many, how many free). "Free Comparison" is unfinished and prints nothing. "Free Ledger" shows by company the opening, purchased and sold free quantities, closing, and value at the latest purchase rate. The customer-wise report shows actual free quantities on bills, by date, company and division, with a "free only" choice. Build the offer list, the free ledger (opening = free bought less free given before the start date; returns not counted) and the customer-wise list from actual bill lines. Do not build the comparison. No expected-free calculation. (Abhay, 2026-12-19)
 2. **Sales-purchase-stock report (`FrmRptSalesPurcStock`).** Can the existing `stock.register_table` supply this report, with opening, paid/free purchases, returns, paid/free sales, other movements and closing stock? If it needs a separate layout, please confirm columns and value bases from the old form.
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): No. The old report shows values, not quantities, by company and division: sales, purchases, stock as on today (batch purchase rate), and sales for each of the two months before the start date. `stock.register_table` cannot supply it: build a separate report with those five value columns. (Abhay, 2026-12-19)
 3. **Excess and shortage ledgers.** WP08-B5 has no document models or save/cancel services yet. Please confirm the ledger columns and filters when those document interfaces are agreed. A stock-history-only list would lack saved document prices and batch snapshots.
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): We agree the columns when the WP08-B5 documents exist. I have not read the old excess and shortage ledger forms. (Abhay, 2026-12-19)
 
 ## For Aby
+
+### 2026-12-19, from Abhay: B28 to B31 answered
+
+- [ ] **WP08-B2 can start:** all eight B28 points are answered. One kind of damage return, numbered with `CounterName.RETURN`, linked to a bill, no stock change.
+- [ ] **Changes to built reports:** division valuation at batch rates (B29.1), stock and sales status columns (B29.2), closing register lists zero stock (B29.3), non-moving and expiry columns (B30.2, B30.3).
+- [ ] **WP12-B3:** build the offer list, free ledger, customer-wise free list and a separate sales-purchase-stock report (B31). Not the free comparison.
+- [ ] **Still open:** an old valuation report to compare (B29.4), and whether the shop wants the zero-stock count and the day-range expiry report (B30).
 
 ### 2026-12-19, from Abhay: review of WP10-B2 company returns and damage entries
 
@@ -792,21 +799,21 @@ The sums match B12, stock and numbering work, and all 799 tests pass on `develop
 Aby asks you to answer each point, with the date, after reading `FrmsalesreturnD` in your read-only legacy source. The tracker only says: "separate return type; stock is written off, not returned to sale stock". The source is not on Aby's PC, so each point has a **proposal**, not an agreed rule. Nothing is built until you answer. Customer returns of damaged goods are separate from the shop's own damage entry (B26 answer 7).
 
 1. **Link to the bill and quantity limit.** Proposal: like WP08-B1, linked to one saved bill, and quantities capped by what the bill sold less every earlier active return of either kind (normal and damage together).
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): Link to one saved bill and cap the quantity, as you propose. Note: the old program needs no bill (the reference number is optional and there is no limit), so goods sold before the new program starts cannot be returned this way. (Abhay, 2026-12-19)
 2. **Stock effect.** Proposal: stock does not change, because the sale already took it and a damaged item must not go back on sale. No `StockMovement` row is written, since a row cannot have a change of 0. The document is the only record. Is a stock-history trace wanted?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): Agreed. No stock change and no stock movement row; the document is the record. The old screen adds nothing to stock, and the stock register leaves these returns out. (Abhay, 2026-12-19)
 3. **Value, GST and discount.** Proposal: use the WP08-B1 calculator unchanged (whole-bill-only GST, discount and rounding split). Does the old damage screen refund the same amounts as a normal return?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): Use the WP08-B1 calculator unchanged, so both return screens refund the same way. This is not the old calculation (quantity x sale rate, less line discount, plus GST when "GST applicable" is ticked, less a typed discount percentage). (Abhay, 2026-12-19)
 4. **Type and numbering.** Proposal: one document with a type per document (damage, expiry or breakage), and its own yearly series (`CounterName.DAMAGE_RETURN`), apart from `CounterName.RETURN`. Or one type per line? Or share the `RETURN` series?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): One kind only, marked as a damage return, sharing `CounterName.RETURN`. No separate damage, expiry or breakage choice and no new series, as in the old program. (Abhay, 2026-12-19)
 5. **Dates and cancellation.** Proposal: date not before the bill and not after today, as WP08-B1. Cancel keeps the record and its number and changes no stock. An active damage return blocks bill edit and cancel, as normal returns do.
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): Agreed. (The old program cancels a note only while it is not used in a bill or receipt, and keeps it marked cancelled.) (Abhay, 2026-12-19)
 6. **Credit bills and settlement.** Proposal: the same as WP08-B1; settlement waits for credit notes (WP08-B3).
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): Agreed. A cash note is settled at once; a credit note is adjusted later against bills or receipts. Settlement waits for WP08-B3. (Abhay, 2026-12-19)
 7. **Reports.** Proposal: the sales return reports (WP11-B2) and `net_sales` include damage returns, with the type shown. Or leave them out?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): Include them in the bill-wise return report and in `net_sales`, with the kind shown. Leave them out of the return register, as the old program does. (Abhay, 2026-12-19)
 8. **Shared files.** New table and migration after the current head; `db/models/sales.py` and `numbering.py` change. Are they free?
-   - [ ] Answer (Abhay):
+   - [x] Answer (Abhay): Yes, free. No open branch of mine changes `db/models/sales.py` or `numbering.py`. (Abhay, 2026-12-19)
 
 ## For Abhay
 
